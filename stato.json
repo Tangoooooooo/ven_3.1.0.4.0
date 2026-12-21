@@ -61,9 +61,14 @@
   },
   "FVG_18_24": {
     "nome": "Caltea",
+    "corpo_idrico": "Caltea",
+    "sensore": "Idrometro",
     "soglia": 0,
     "val": 1.13,
-    "ora": "21/12/26 21:33"
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_21_23": {
     "nome": "Casera Pradut",
@@ -73,9 +78,14 @@
   },
   "FVG_7_24": {
     "nome": "Attimis",
+    "corpo_idrico": "Attimis",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.71,
-    "ora": "21/12/26 21:33"
+    "val": 0.7,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_22_23": {
     "nome": "Casera Zoufplan bassa",
@@ -85,33 +95,58 @@
   },
   "FVG_9_24": {
     "nome": "Azzida",
+    "corpo_idrico": "Azzida",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.61,
-    "ora": "21/12/26 21:33"
+    "val": 0.62,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_12_24": {
     "nome": "Basaldella",
+    "corpo_idrico": "Basaldella",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.83,
-    "ora": "21/12/26 21:33"
+    "val": 0.69,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_587_24": {
     "nome": "Gorgazzo Idro",
+    "corpo_idrico": "Gorgazzo Idro",
+    "sensore": "Idrometro",
     "soglia": 0,
     "val": 1.2,
-    "ora": "21/12/26 21:33"
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_17_24": {
     "nome": "Cà Zul invaso",
+    "corpo_idrico": "Cà Zul invaso",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 588.23,
-    "ora": "21/12/26 21:33"
+    "val": 588.2,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_49_24": {
     "nome": "Corno di Rosazzo",
+    "corpo_idrico": "Corno di Rosazzo",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.43,
-    "ora": "21/12/26 21:33"
+    "val": 0.39,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_19_23": {
     "nome": "Campone",
@@ -121,9 +156,14 @@
   },
   "FVG_573_24": {
     "nome": "Chiarisacco F. Corno",
+    "corpo_idrico": "Chiarisacco F. Corno",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 1.26,
-    "ora": "21/12/26 21:33"
+    "val": 1.25,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_530_23": {
     "nome": "Forni di sopra",
@@ -133,21 +173,36 @@
   },
   "FVG_16_24": {
     "nome": "Cà Selva invaso",
+    "corpo_idrico": "Cà Selva invaso",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 466.75,
-    "ora": "21/12/26 21:33"
+    "val": 466.84,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_68_24": {
     "nome": "Grado Marea",
+    "corpo_idrico": "Grado Marea",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.733333333333333,
-    "ora": "21/12/26 21:33"
+    "val": 0.643333333333333,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_68_86": {
     "nome": "Grado Marea",
+    "corpo_idrico": "Grado Marea",
+    "sensore": "Livello mare IGM",
     "soglia": 0,
-    "val": 0.533333333333333,
-    "ora": "21/12/26 21:33"
+    "val": 0.443333333333333,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_42_23": {
     "nome": "Collina",
@@ -163,15 +218,25 @@
   },
   "FVG_630_24": {
     "nome": "Medea F.Judrio",
+    "corpo_idrico": "Medea F.Judrio",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 1.12,
-    "ora": "21/12/26 21:34"
+    "val": 1.11,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_11_24": {
     "nome": "Barcis invaso",
+    "corpo_idrico": "Barcis invaso",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 399.11,
-    "ora": "21/12/26 21:33"
+    "val": 399.09,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_589_24": {
     "nome": "Foce Isonzo",
@@ -181,9 +246,14 @@
   },
   "FVG_50_24": {
     "nome": "Coseano",
+    "corpo_idrico": "Coseano",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.28,
-    "ora": "21/12/26 21:33"
+    "val": 0.27,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_61_23": {
     "nome": "Forni Avoltri",
@@ -193,9 +263,14 @@
   },
   "FVG_39_24": {
     "nome": "Codroipo",
+    "corpo_idrico": "Codroipo",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.89,
-    "ora": "21/12/26 21:33"
+    "val": 0.9,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_598_23": {
     "nome": "Ampezzo",
@@ -205,21 +280,36 @@
   },
   "FVG_51_24": {
     "nome": "Dignano",
+    "corpo_idrico": "Dignano",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 2.84,
-    "ora": "21/12/26 21:33"
+    "val": 2.81,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_58_24": {
     "nome": "Fiaschetti",
+    "corpo_idrico": "Fiaschetti",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 3.81,
-    "ora": "21/12/26 21:33"
+    "val": 3.76,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_53_24": {
     "nome": "Dogna",
+    "corpo_idrico": "Dogna",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": -0.75,
-    "ora": "21/12/26 21:33"
+    "val": -0.8,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_54_23": {
     "nome": "Erto e Casso",
@@ -229,21 +319,36 @@
   },
   "FVG_55_24": {
     "nome": "Faedis T. Grivò",
+    "corpo_idrico": "Faedis T. Grivò",
+    "sensore": "Idrometro",
     "soglia": 0,
     "val": -0.05,
-    "ora": "21/12/26 21:33"
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_25_24": {
     "nome": "Cedarchis",
+    "corpo_idrico": "Cedarchis",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.97,
-    "ora": "21/12/26 21:33"
+    "val": 0.95,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_25_25": {
     "nome": "Cedarchis",
+    "corpo_idrico": "Cedarchis",
+    "sensore": "Idrometro_2",
     "soglia": 0,
-    "val": 1.19,
-    "ora": "21/12/26 21:33"
+    "val": 1.2,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_604_23": {
     "nome": "Passo della Mauria",
@@ -253,15 +358,25 @@
   },
   "FVG_596_24": {
     "nome": "Ovaro Muina",
+    "corpo_idrico": "Ovaro Muina",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.56,
-    "ora": "21/12/26 21:33"
+    "val": 0.52,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_97_24": {
     "nome": "Muscoli",
+    "corpo_idrico": "Muscoli",
+    "sensore": "Idrometro",
     "soglia": 0,
     "val": 0.5,
-    "ora": "21/12/26 21:33"
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_127_23": {
     "nome": "Pontebba T. P.",
@@ -271,27 +386,47 @@
   },
   "FVG_89_24": {
     "nome": "Meduno",
+    "corpo_idrico": "Meduno",
+    "sensore": "Idrometro",
     "soglia": 0,
     "val": 2.98,
-    "ora": "21/12/26 21:33"
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_24_24": {
     "nome": "Cave del Predil Idro",
+    "corpo_idrico": "Cave del Predil Idro",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.59,
-    "ora": "21/12/26 21:33"
+    "val": 0.56,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_27_24": {
     "nome": "Cellina Vajont",
+    "corpo_idrico": "Cellina Vajont",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 4.21,
-    "ora": "21/12/26 21:33"
+    "val": 4.13,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_85_24": {
     "nome": "Maniago",
+    "corpo_idrico": "Maniago",
+    "sensore": "Idrometro",
     "soglia": 0,
     "val": 2.14,
-    "ora": "21/12/26 21:34"
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_109_23": {
     "nome": "Passo Predil",
@@ -307,21 +442,36 @@
   },
   "FVG_87_24": {
     "nome": "Marano Lagunare",
+    "corpo_idrico": "Marano Lagunare",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.423333333333333,
-    "ora": "21/12/26 21:34"
+    "val": 0.34,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_87_86": {
     "nome": "Marano Lagunare",
+    "corpo_idrico": "Marano Lagunare",
+    "sensore": "Livello mare IGM",
     "soglia": 0,
-    "val": 0.423333333333333,
-    "ora": "21/12/26 21:34"
+    "val": 0.34,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_104_24": {
     "nome": "Palazzolo dello Stella",
+    "corpo_idrico": "Palazzolo dello Stella",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": -1.03,
-    "ora": "21/12/26 21:34"
+    "val": -1.0,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_82_23": {
     "nome": "Malga Acomizza",
@@ -331,9 +481,14 @@
   },
   "FVG_135_24": {
     "nome": "Pramollo",
+    "corpo_idrico": "Pramollo",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": -0.34,
-    "ora": "21/12/26 21:34"
+    "val": -0.32,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_575_50": {
     "nome": "Largo di Grado - DWRG1",
@@ -349,33 +504,58 @@
   },
   "FVG_114_24": {
     "nome": "Pescincanna",
+    "corpo_idrico": "Pescincanna",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 1.34,
-    "ora": "21/12/26 21:34"
+    "val": 1.33,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_128_24": {
     "nome": "Pontebba T. Pontebbana",
+    "corpo_idrico": "Pontebba T. Pontebbana",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": -0.94,
-    "ora": "21/12/26 21:34"
+    "val": -0.96,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_96_24": {
     "nome": "Mure",
+    "corpo_idrico": "Mure",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 1.49,
-    "ora": "21/12/26 21:34"
+    "val": 1.51,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_76_24": {
     "nome": "Lestizza",
+    "corpo_idrico": "Lestizza",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 9.11,
-    "ora": "21/12/26 21:34"
+    "val": 9.13,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_91_24": {
     "nome": "Molmentet",
+    "corpo_idrico": "Molmentet",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.54,
-    "ora": "21/12/26 21:34"
+    "val": 0.53,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_136_23": {
     "nome": "Pramosio",
@@ -385,9 +565,14 @@
   },
   "FVG_29_24": {
     "nome": "Cerneglons",
+    "corpo_idrico": "Cerneglons",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 6.39,
-    "ora": "21/12/26 21:34"
+    "val": 6.42,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_576_50": {
     "nome": "Isola Sant'Andrea - DWRG2",
@@ -409,15 +594,25 @@
   },
   "FVG_88_24": {
     "nome": "Mariano del Friuli (IDRO)",
+    "corpo_idrico": "Mariano del Friuli (IDRO)",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.97,
-    "ora": "21/12/26 21:34"
+    "val": 0.96,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_99_24": {
     "nome": "Muzzana Rio Revonchio",
+    "corpo_idrico": "Muzzana Rio Revonchio",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.12,
-    "ora": "21/12/26 21:34"
+    "val": 0.11,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_35_24": {
     "nome": "Cividale idro",
@@ -433,15 +628,25 @@
   },
   "FVG_77_24": {
     "nome": "Lignano marea",
+    "corpo_idrico": "Lignano marea",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.493333333333333,
-    "ora": "21/12/26 21:34"
+    "val": 0.44,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_77_86": {
     "nome": "Lignano marea",
+    "corpo_idrico": "Lignano marea",
+    "sensore": "Livello mare IGM",
     "soglia": 0,
-    "val": 0.493333333333333,
-    "ora": "21/12/26 21:34"
+    "val": 0.44,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_108_23": {
     "nome": "Passo Pramollo",
@@ -451,57 +656,102 @@
   },
   "FVG_141_24": {
     "nome": "Prepotto",
+    "corpo_idrico": "Prepotto",
+    "sensore": "Idrometro",
     "soglia": 0,
     "val": 0.52,
-    "ora": "21/12/26 21:34"
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_130_24": {
     "nome": "Pordenone Meduna",
+    "corpo_idrico": "Pordenone Meduna",
+    "sensore": "Idrometro",
     "soglia": 0,
     "val": 17.12,
-    "ora": "21/12/26 21:34"
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_117_24": {
     "nome": "Pocenia",
+    "corpo_idrico": "Pocenia",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 1.76,
-    "ora": "21/12/26 21:34"
+    "val": 1.75,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_86_24": {
     "nome": "Manzano",
+    "corpo_idrico": "Manzano",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.85,
-    "ora": "21/12/26 21:34"
+    "val": 0.83,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_81_24": {
     "nome": "Malborghetto F. Fella",
+    "corpo_idrico": "Malborghetto F. Fella",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": -2.2,
-    "ora": "21/12/26 21:34"
+    "val": -2.19,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_75_24": {
     "nome": "Lesis (ex Claut)",
+    "corpo_idrico": "Lesis (ex Claut)",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": -0.15,
-    "ora": "21/12/26 21:34"
+    "val": -0.17,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_92_24": {
     "nome": "Monfalcone",
+    "corpo_idrico": "Monfalcone",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.48,
-    "ora": "21/12/26 21:34"
+    "val": 0.256666666666667,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_92_86": {
     "nome": "Monfalcone",
+    "corpo_idrico": "Monfalcone",
+    "sensore": "Livello mare IGM",
     "soglia": 0,
-    "val": 0.48,
-    "ora": "21/12/26 21:34"
+    "val": 0.256666666666667,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_125_24": {
     "nome": "Ponte di Versa",
+    "corpo_idrico": "Ponte di Versa",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.03,
-    "ora": "21/12/26 21:34"
+    "val": 0.0,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_105_23": {
     "nome": "Paluzza",
@@ -511,21 +761,36 @@
   },
   "FVG_79_24": {
     "nome": "Madrisio",
+    "corpo_idrico": "Madrisio",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 2.62,
-    "ora": "21/12/26 21:34"
+    "val": 2.5,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_79_25": {
     "nome": "Madrisio",
+    "corpo_idrico": "Madrisio",
+    "sensore": "Idrometro_2",
     "soglia": 0,
-    "val": 2.59,
-    "ora": "21/12/26 21:34"
+    "val": 2.46,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_79_26": {
     "nome": "Madrisio",
+    "corpo_idrico": "Madrisio",
+    "sensore": "Idrometro_3",
     "soglia": 0,
-    "val": 2.72,
-    "ora": "21/12/26 21:34"
+    "val": 2.6,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_121_24": {
     "nome": "Ponte della Muda",
@@ -541,15 +806,25 @@
   },
   "FVG_209_24": {
     "nome": "Zuiano",
+    "corpo_idrico": "Zuiano",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 1.73,
-    "ora": "21/12/26 21:34"
+    "val": 1.71,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_30_24": {
     "nome": "Cerneglons T.Torre",
+    "corpo_idrico": "Cerneglons T.Torre",
+    "sensore": "Idrometro",
     "soglia": 0,
     "val": 1.16,
-    "ora": "21/12/26 21:34"
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_184_23": {
     "nome": "Tramonti di Sotto",
@@ -565,63 +840,113 @@
   },
   "FVG_171_24": {
     "nome": "Squarzare",
+    "corpo_idrico": "Squarzare",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 2.75,
-    "ora": "21/12/26 21:34"
+    "val": 2.69,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_644_24": {
     "nome": "ISPRA Muggia marea",
+    "corpo_idrico": "ISPRA Muggia marea",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.723333333333333,
-    "ora": "21/12/26 21:34"
+    "val": 0.623333333333333,
+    "ora": "21/12/26 22:30",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_644_86": {
     "nome": "ISPRA Muggia marea",
+    "corpo_idrico": "ISPRA Muggia marea",
+    "sensore": "Livello mare IGM",
     "soglia": 0,
-    "val": 0.443333333333333,
-    "ora": "21/12/26 21:34"
+    "val": 0.343333333333333,
+    "ora": "21/12/26 22:30",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_513_24": {
     "nome": "Scolmatore Corno Tag.",
+    "corpo_idrico": "Scolmatore Corno Tag.",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 2.19,
-    "ora": "21/12/26 21:34"
+    "val": 2.15,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_32_24": {
     "nome": "Chiusaforte",
+    "corpo_idrico": "Chiusaforte",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": -0.34,
-    "ora": "21/12/26 21:34"
+    "val": -0.31,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_597_24": {
     "nome": "Ariis Idro",
+    "corpo_idrico": "Ariis Idro",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.76,
-    "ora": "21/12/26 21:34"
+    "val": 0.74,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_67_24": {
     "nome": "Gradisca",
+    "corpo_idrico": "Gradisca",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 6.36,
-    "ora": "21/12/26 21:34"
+    "val": 6.23,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_156_24": {
     "nome": "San Francesco idro",
+    "corpo_idrico": "San Francesco idro",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.99,
-    "ora": "21/12/26 21:34"
+    "val": 0.98,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_168_24": {
     "nome": "Selvis",
+    "corpo_idrico": "Selvis",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.95,
-    "ora": "21/12/26 21:34"
+    "val": 0.94,
+    "ora": "21/12/26 22:30",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_199_24": {
     "nome": "Villa Santina T. Degano",
+    "corpo_idrico": "Villa Santina T. Degano",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": -0.72,
-    "ora": "21/12/26 21:34"
+    "val": -0.73,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_145_23": {
     "nome": "Ravascletto",
@@ -631,33 +956,58 @@
   },
   "FVG_118_24": {
     "nome": "Ponte armistizio",
+    "corpo_idrico": "Ponte armistizio",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 1.11,
-    "ora": "21/12/26 21:34"
+    "val": 1.06,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_122_24": {
     "nome": "Ponte di Nimis",
+    "corpo_idrico": "Ponte di Nimis",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.55,
-    "ora": "21/12/26 21:34"
+    "val": 0.54,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_119_24": {
     "nome": "Ponte Avons",
+    "corpo_idrico": "Ponte Avons",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.09,
-    "ora": "21/12/26 21:34"
+    "val": 0.1,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_5_24": {
     "nome": "Arba",
+    "corpo_idrico": "Arba",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 5.53,
-    "ora": "21/12/26 21:34"
+    "val": 5.56,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_112_24": {
     "nome": "Pentina",
+    "corpo_idrico": "Pentina",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.32,
-    "ora": "21/12/26 21:34"
+    "val": 0.3,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_151_23": {
     "nome": "Rifugio Pordenone",
@@ -667,15 +1017,25 @@
   },
   "FVG_185_24": {
     "nome": "Tramonti invaso",
+    "corpo_idrico": "Tramonti invaso",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 312.6,
-    "ora": "21/12/26 21:34"
+    "val": 312.63,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_200_24": {
     "nome": "Villesse",
+    "corpo_idrico": "Villesse",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 1.84,
-    "ora": "21/12/26 21:34"
+    "val": 1.81,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_166_23": {
     "nome": "Sella Chianzutan",
@@ -691,15 +1051,25 @@
   },
   "FVG_526_24": {
     "nome": "Venzone Tagliamento",
+    "corpo_idrico": "Venzone Tagliamento",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.5,
-    "ora": "21/12/26 21:37"
+    "val": 0.46,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_526_25": {
     "nome": "Venzone Tagliamento",
+    "corpo_idrico": "Venzone Tagliamento",
+    "sensore": "Idrometro_2",
     "soglia": 0,
-    "val": 0.4,
-    "ora": "21/12/26 21:37"
+    "val": 0.36,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_526_26": {
     "nome": "Venzone Tagliamento",
@@ -709,27 +1079,47 @@
   },
   "FVG_583_24": {
     "nome": "Bevazzana",
+    "corpo_idrico": "Bevazzana",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": -17.07,
-    "ora": "21/12/26 21:37"
+    "val": 1.07,
+    "ora": "21/12/26 22:15",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_583_86": {
     "nome": "Bevazzana",
+    "corpo_idrico": "Bevazzana",
+    "sensore": "Livello mare IGM",
     "soglia": 0,
-    "val": -17.49,
-    "ora": "21/12/26 21:37"
+    "val": 0.65,
+    "ora": "21/12/26 22:15",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_241_24": {
     "nome": "Cellina Prescudin idro",
+    "corpo_idrico": "Cellina Prescudin idro",
+    "sensore": "Idrometro",
     "soglia": 0,
     "val": 0.47,
-    "ora": "21/12/26 21:37"
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_572_24": {
     "nome": "Tarvisio Cave",
+    "corpo_idrico": "Tarvisio Cave",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.79,
-    "ora": "21/12/26 21:37"
+    "val": 0.75,
+    "ora": "21/12/26 22:45",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_541_23": {
     "nome": "Livinal Lunc",
@@ -757,15 +1147,25 @@
   },
   "FVG_626_24": {
     "nome": "Porto Nogaro Marea",
+    "corpo_idrico": "Porto Nogaro Marea",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.53,
-    "ora": "21/12/26 21:37"
+    "val": 0.433333333333333,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_626_86": {
     "nome": "Porto Nogaro Marea",
+    "corpo_idrico": "Porto Nogaro Marea",
+    "sensore": "Livello mare IGM",
     "soglia": 0,
-    "val": 0.53,
-    "ora": "21/12/26 21:37"
+    "val": 0.433333333333333,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_633_24": {
     "nome": "SGRI Porto Buso",
@@ -775,9 +1175,14 @@
   },
   "FVG_628_24": {
     "nome": "Resia idro",
+    "corpo_idrico": "Resia idro",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": -0.37,
-    "ora": "21/12/26 21:37"
+    "val": -0.34,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_63_23": {
     "nome": "Fusine Alpe del lago",
@@ -787,9 +1192,14 @@
   },
   "FVG_612_24": {
     "nome": "Comeglians (new)",
+    "corpo_idrico": "Comeglians (new)",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 1.5,
-    "ora": "21/12/26 21:37"
+    "val": 1.47,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_611_23": {
     "nome": "Val dei Sass NIVO",
@@ -805,15 +1215,25 @@
   },
   "FVG_34_24": {
     "nome": "Cimolais",
+    "corpo_idrico": "Cimolais",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 0.31,
-    "ora": "21/12/26 21:37"
+    "val": 0.33,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_204_24": {
     "nome": "Visinale di Sopra",
+    "corpo_idrico": "Visinale di Sopra",
+    "sensore": "Idrometro",
     "soglia": 0,
-    "val": 2.62,
-    "ora": "21/12/26 21:37"
+    "val": 2.54,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
   },
   "FVG_149_23": {
     "nome": "Rifugio Maniago",
@@ -1885,6 +2305,534 @@
     "soglia": 0,
     "val": 6.92,
     "ora": "21/12/26 22:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_6_24": {
+    "nome": "Arzenutto",
+    "corpo_idrico": "Arzenutto",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 1.72,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_71_24": {
+    "nome": "La Baita Idro",
+    "corpo_idrico": "La Baita Idro",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 0.17,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_90_24": {
+    "nome": "Moggio Udinese",
+    "corpo_idrico": "Moggio Udinese",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 1.07,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_98_24": {
+    "nome": "Musi (nivometrica)",
+    "corpo_idrico": "Musi (nivometrica)",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": -0.25,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_100_24": {
+    "nome": "Oblino",
+    "corpo_idrico": "Oblino",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 0.66,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_106_24": {
+    "nome": "Panigai",
+    "corpo_idrico": "Panigai",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 4.76,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_115_24": {
+    "nome": "Pieris",
+    "corpo_idrico": "Pieris",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 3.51,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_120_24": {
+    "nome": "Ponte Delizia",
+    "corpo_idrico": "Ponte Delizia",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 0.93,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_124_24": {
+    "nome": "Ponte Sambo",
+    "corpo_idrico": "Ponte Sambo",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 0.85,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_126_24": {
+    "nome": "Pontebba Idro Fella",
+    "corpo_idrico": "Pontebba Idro Fella",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 0.44,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_132_24": {
+    "nome": "Pordenone Noncello",
+    "corpo_idrico": "Pordenone Noncello",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 1.76,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_137_24": {
+    "nome": "Prata di Pordenone F. Meduna",
+    "corpo_idrico": "Prata di Pordenone F. Meduna",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 3.49,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_138_24": {
+    "nome": "Prata di Sopra",
+    "corpo_idrico": "Prata di Sopra",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 2.92,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_139_24": {
+    "nome": "Prato Carnico",
+    "corpo_idrico": "Prato Carnico",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 0.32,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_144_24": {
+    "nome": "Pulfero",
+    "corpo_idrico": "Pulfero",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 1.04,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_147_24": {
+    "nome": "Resiutta",
+    "corpo_idrico": "Resiutta",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 1.25,
+    "ora": "21/12/26 22:15",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_154_24": {
+    "nome": "Sant'Andrat del Cormor",
+    "corpo_idrico": "Sant'Andrat del Cormor",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 0.57,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_155_24": {
+    "nome": "San Cassiano",
+    "corpo_idrico": "San Cassiano",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 3.65,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_165_24": {
+    "nome": "Savogna d'Isonzo",
+    "corpo_idrico": "Savogna d'Isonzo",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 3.17,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_169_24": {
+    "nome": "Settimana Briglia",
+    "corpo_idrico": "Settimana Briglia",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 0.03,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_172_24": {
+    "nome": "Stalis",
+    "corpo_idrico": "Stalis",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 0.98,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_175_24": {
+    "nome": "Tavagnacco",
+    "corpo_idrico": "Tavagnacco",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 0.39,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_176_24": {
+    "nome": "Terme di Arta",
+    "corpo_idrico": "Terme di Arta",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 0.69,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_176_25": {
+    "nome": "Terme di Arta",
+    "corpo_idrico": "Terme di Arta",
+    "sensore": "Idrometro_2",
+    "soglia": 0,
+    "val": 0.01,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_181_24": {
+    "nome": "Torreano T. Chiarò",
+    "corpo_idrico": "Torreano T. Chiarò",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 0.66,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_182_24": {
+    "nome": "Torrente Alba",
+    "corpo_idrico": "Torrente Alba",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 0.43,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_186_24": {
+    "nome": "Travesio",
+    "corpo_idrico": "Travesio",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 1.54,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_187_24": {
+    "nome": "Tremeacque Livenza",
+    "corpo_idrico": "Tremeacque Livenza",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 6.66,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_188_24": {
+    "nome": "Tremeacque Meduna",
+    "corpo_idrico": "Tremeacque Meduna",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 7.24,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_192_24": {
+    "nome": "Turriaco",
+    "corpo_idrico": "Turriaco",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 3.57,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_195_24": {
+    "nome": "Ugovizza Uque",
+    "corpo_idrico": "Ugovizza Uque",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 0.05,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_196_24": {
+    "nome": "Vacile",
+    "corpo_idrico": "Vacile",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 34.61,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_201_24": {
+    "nome": "Villotta di Chions",
+    "corpo_idrico": "Villotta di Chions",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 0.49,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_202_24": {
+    "nome": "Villuzza",
+    "corpo_idrico": "Villuzza",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 1.59,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_203_24": {
+    "nome": "Viscone",
+    "corpo_idrico": "Viscone",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 1.37,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_205_24": {
+    "nome": "Zavattina T. Cormor",
+    "corpo_idrico": "Zavattina T. Cormor",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 1.54,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_207_24": {
+    "nome": "Zompitta idro",
+    "corpo_idrico": "Zompitta idro",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 0.74,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_239_24": {
+    "nome": "Latisana 2 ss14 idro",
+    "corpo_idrico": "Latisana 2 ss14 idro",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 2.61,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_240_24": {
+    "nome": "Latisana 1 idro",
+    "corpo_idrico": "Latisana 1 idro",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 2.12,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_502_24": {
+    "nome": "Trieste Marea",
+    "corpo_idrico": "Trieste Marea",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 1.95566666666667,
+    "ora": "21/12/26 22:45",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_502_86": {
+    "nome": "Trieste Marea",
+    "corpo_idrico": "Trieste Marea",
+    "sensore": "Livello mare IGM",
+    "soglia": 0,
+    "val": 0.296666666666667,
+    "ora": "21/12/26 22:45",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_524_24": {
+    "nome": "Ravedis invaso",
+    "corpo_idrico": "Ravedis invaso",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 309.37,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_529_24": {
+    "nome": "Forni di sopra idro",
+    "corpo_idrico": "Forni di sopra idro",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": -0.27,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_540_24": {
+    "nome": "Invillino F. Tagliamento",
+    "corpo_idrico": "Invillino F. Tagliamento",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 1.66,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_543_24": {
+    "nome": "Sacile",
+    "corpo_idrico": "Sacile",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 3.86,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_550_24": {
+    "nome": "Tarcento Idro",
+    "corpo_idrico": "Tarcento Idro",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 0.42,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_571_24": {
+    "nome": "Tarvisio Coccau",
+    "corpo_idrico": "Tarvisio Coccau",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 1.29,
+    "ora": "21/12/26 23:00",
+    "s1": null,
+    "s2": null,
+    "s3": null
+  },
+  "FVG_579_24": {
+    "nome": "Ponte di Corva sul fiume Meduna",
+    "corpo_idrico": "Ponte di Corva sul fiume Meduna",
+    "sensore": "Idrometro",
+    "soglia": 0,
+    "val": 9.05,
+    "ora": "21/12/26 23:00",
     "s1": null,
     "s2": null,
     "s3": null

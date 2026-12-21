@@ -1,7 +1,4483 @@
 {
   "filtri": [],
-  "last_update_id": 944242140,
-  "pending_cmd": "",
+  "last_update_id": 944242141,
+  "pending_cmd": "aggiungi",
   "soglie_manuali": {},
-  "pending_staz": ""
+  "pending_staz": "",
+  "_cache_fvg_metadata": {
+    "cached_at": 1797890951.315404,
+    "stations": [
+      {
+        "id": 18,
+        "name": "Caltea",
+        "istat": 93006,
+        "lat": 46.15263,
+        "lon": 12.539739,
+        "alt": 833.0,
+        "status": "W"
+      },
+      {
+        "id": 584,
+        "name": "Gorgazzo",
+        "istat": 93031,
+        "lat": 46.036896805409,
+        "lon": 12.496647834778,
+        "alt": 50.0,
+        "status": "N"
+      },
+      {
+        "id": 21,
+        "name": "Casera Pradut",
+        "istat": 93015,
+        "lat": 46.256859,
+        "lon": 12.563928,
+        "alt": 1425.0,
+        "status": "N"
+      },
+      {
+        "id": 1,
+        "name": "Adegliacco",
+        "istat": 30118,
+        "lat": 46.115211,
+        "lon": 13.229024,
+        "alt": 139.0,
+        "status": "N"
+      },
+      {
+        "id": 519,
+        "name": "Matajur",
+        "istat": 30108,
+        "lat": 46.211698,
+        "lon": 13.529182,
+        "alt": 1630.0,
+        "status": "N"
+      },
+      {
+        "id": 48,
+        "name": "Cormons",
+        "istat": 31002,
+        "lat": 45.976776,
+        "lon": 13.453358,
+        "alt": 84.0,
+        "status": "N"
+      },
+      {
+        "id": 7,
+        "name": "Attimis",
+        "istat": 30007,
+        "lat": 46.188316,
+        "lon": 13.30582,
+        "alt": 197.0,
+        "status": "N"
+      },
+      {
+        "id": 2,
+        "name": "Alesso",
+        "istat": 30124,
+        "lat": 46.309217,
+        "lon": 13.055607,
+        "alt": 198.0,
+        "status": "N"
+      },
+      {
+        "id": 56,
+        "name": "Fagagna",
+        "istat": 30037,
+        "lat": 46.1143,
+        "lon": 13.09823,
+        "alt": 202.0,
+        "status": "N"
+      },
+      {
+        "id": 22,
+        "name": "Casera Zoufplan bassa",
+        "istat": 30071,
+        "lat": 46.557692,
+        "lon": 12.983371,
+        "alt": 1671.0,
+        "status": "N"
+      },
+      {
+        "id": 9,
+        "name": "Azzida",
+        "istat": 30103,
+        "lat": 46.118391,
+        "lon": 13.494746,
+        "alt": 165.0,
+        "status": "N"
+      },
+      {
+        "id": 12,
+        "name": "Basaldella",
+        "istat": 30016,
+        "lat": 46.028068,
+        "lon": 13.207894,
+        "alt": 83.0,
+        "status": "N"
+      },
+      {
+        "id": 587,
+        "name": "Gorgazzo Idro",
+        "istat": 93031,
+        "lat": 46.038706616508,
+        "lon": 12.49664247036,
+        "alt": 50.0,
+        "status": "M"
+      },
+      {
+        "id": 28,
+        "name": "Cellino",
+        "istat": 93015,
+        "lat": 46.246394,
+        "lon": 12.471192,
+        "alt": 508.0,
+        "status": "N"
+      },
+      {
+        "id": 65,
+        "name": "Gorizia aeroporto",
+        "istat": 31007,
+        "lat": 45.910395,
+        "lon": 13.595503,
+        "alt": 68.0,
+        "status": "N"
+      },
+      {
+        "id": 17,
+        "name": "Cà Zul invaso",
+        "istat": 93045,
+        "lat": 46.292178,
+        "lon": 12.716113,
+        "alt": 600.0,
+        "status": "N"
+      },
+      {
+        "id": 588,
+        "name": "Tarcento Meteo",
+        "istat": 30116,
+        "lat": 46.21651923701,
+        "lon": 13.224266767502,
+        "alt": 230.0,
+        "status": "N"
+      },
+      {
+        "id": 629,
+        "name": "Pordenone Comina",
+        "istat": 93033,
+        "lat": 45.98689,
+        "lon": 12.65388,
+        "alt": 23.0,
+        "status": "N"
+      },
+      {
+        "id": 49,
+        "name": "Corno di Rosazzo",
+        "istat": 30030,
+        "lat": 46.01576,
+        "lon": 13.44556,
+        "alt": 100.0,
+        "status": "N"
+      },
+      {
+        "id": 19,
+        "name": "Campone",
+        "istat": 93046,
+        "lat": 46.259451,
+        "lon": 12.831403,
+        "alt": 430.0,
+        "status": "N"
+      },
+      {
+        "id": 573,
+        "name": "Chiarisacco F. Corno",
+        "istat": 30100,
+        "lat": 45.83388,
+        "lon": 13.214675,
+        "alt": 10.0,
+        "status": "N"
+      },
+      {
+        "id": 38,
+        "name": "Cleulis",
+        "istat": 30071,
+        "lat": 46.56766,
+        "lon": 13.00538,
+        "alt": 812.0,
+        "status": "F"
+      },
+      {
+        "id": 530,
+        "name": "Forni di sopra",
+        "istat": 30041,
+        "lat": 46.409755,
+        "lon": 12.593751,
+        "alt": 922.0,
+        "status": "N"
+      },
+      {
+        "id": 69,
+        "name": "Grado Meteo",
+        "istat": 31009,
+        "lat": 45.680255,
+        "lon": 13.373272,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 16,
+        "name": "Cà Selva invaso",
+        "istat": 93045,
+        "lat": 46.258478,
+        "lon": 12.700746,
+        "alt": 498.0,
+        "status": "N"
+      },
+      {
+        "id": 57,
+        "name": "Farra d'Isonzo",
+        "istat": 31005,
+        "lat": 45.908252,
+        "lon": 13.5343,
+        "alt": 57.0,
+        "status": "N"
+      },
+      {
+        "id": 23,
+        "name": "Cason di Lanza",
+        "istat": 30073,
+        "lat": 46.567936,
+        "lon": 13.168694,
+        "alt": 1554.0,
+        "status": "X"
+      },
+      {
+        "id": 8,
+        "name": "Aviano",
+        "istat": 93004,
+        "lat": 46.064625,
+        "lon": 12.603369,
+        "alt": 150.0,
+        "status": "F"
+      },
+      {
+        "id": 62,
+        "name": "Forni di sotto",
+        "istat": 30042,
+        "lat": 46.392896,
+        "lon": 12.714826,
+        "alt": 660.0,
+        "status": "N"
+      },
+      {
+        "id": 68,
+        "name": "Grado Marea",
+        "istat": 31009,
+        "lat": 45.683121,
+        "lon": 13.38345,
+        "alt": 2.0,
+        "status": "N"
+      },
+      {
+        "id": 42,
+        "name": "Collina",
+        "istat": 30040,
+        "lat": 46.585563,
+        "lon": 12.839013,
+        "alt": 1276.0,
+        "status": "N"
+      },
+      {
+        "id": 64,
+        "name": "Gemona del Friuli",
+        "istat": 30043,
+        "lat": 46.278771,
+        "lon": 13.141196,
+        "alt": 307.0,
+        "status": "N"
+      },
+      {
+        "id": 46,
+        "name": "Comeglians",
+        "istat": 30029,
+        "lat": 46.50568,
+        "lon": 12.864595,
+        "alt": 520.0,
+        "status": "M"
+      },
+      {
+        "id": 3,
+        "name": "Alnicco",
+        "istat": 30063,
+        "lat": 46.117875,
+        "lon": 13.165936,
+        "alt": 186.0,
+        "status": "N"
+      },
+      {
+        "id": 580,
+        "name": "Attimis B.go Faris",
+        "istat": 30007,
+        "lat": 46.173115,
+        "lon": 13.317904,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 4,
+        "name": "Andreis",
+        "istat": 93001,
+        "lat": 46.198832,
+        "lon": 12.611949,
+        "alt": 455.0,
+        "status": "N"
+      },
+      {
+        "id": 630,
+        "name": "Medea F.Judrio",
+        "istat": 31011,
+        "lat": 45.917333,
+        "lon": 13.411914,
+        "alt": 30.0,
+        "status": "N"
+      },
+      {
+        "id": 593,
+        "name": "Tamai test Sommer",
+        "istat": 30112,
+        "lat": 46.501449753803,
+        "lon": 12.931777238846,
+        "alt": 1700.0,
+        "status": "N"
+      },
+      {
+        "id": 11,
+        "name": "Barcis invaso",
+        "istat": 93006,
+        "lat": 46.187855,
+        "lon": 12.575168,
+        "alt": 405.0,
+        "status": "N"
+      },
+      {
+        "id": 26,
+        "name": "Cellina Prescudin",
+        "istat": 93006,
+        "lat": 46.202707010983,
+        "lon": 12.515782460327,
+        "alt": 425.0,
+        "status": "N"
+      },
+      {
+        "id": 594,
+        "name": "Gorizia Consorzio di Bonifica",
+        "istat": 31007,
+        "lat": 45.93393,
+        "lon": 13.59649,
+        "alt": 46.0,
+        "status": "N"
+      },
+      {
+        "id": 589,
+        "name": "Foce Isonzo",
+        "istat": 31018,
+        "lat": 45.761667,
+        "lon": 13.496333,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 585,
+        "name": "Gorizia ARPA",
+        "istat": 31007,
+        "lat": 45.93043,
+        "lon": 13.62839,
+        "alt": 70.0,
+        "status": "N"
+      },
+      {
+        "id": 50,
+        "name": "Coseano",
+        "istat": 30031,
+        "lat": 46.085097,
+        "lon": 13.026109,
+        "alt": 113.0,
+        "status": "N"
+      },
+      {
+        "id": 13,
+        "name": "Basaldella di Vivaro",
+        "istat": 93050,
+        "lat": 46.088296,
+        "lon": 12.790575,
+        "alt": 140.0,
+        "status": "N"
+      },
+      {
+        "id": 595,
+        "name": "Gorizia T. Corno",
+        "istat": 31007,
+        "lat": 45.952778,
+        "lon": 13.633889,
+        "alt": 90.0,
+        "status": null
+      },
+      {
+        "id": 581,
+        "name": "Clodig",
+        "istat": 30045,
+        "lat": 46.155714,
+        "lon": 13.592415,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 61,
+        "name": "Forni Avoltri",
+        "istat": 30040,
+        "lat": 46.586742,
+        "lon": 12.773752,
+        "alt": 888.0,
+        "status": "N"
+      },
+      {
+        "id": 39,
+        "name": "Codroipo",
+        "istat": 30027,
+        "lat": 45.956636,
+        "lon": 12.992555,
+        "alt": 39.0,
+        "status": "N"
+      },
+      {
+        "id": 615,
+        "name": "Cavasso Nuovo",
+        "istat": 93012,
+        "lat": 46.194425,
+        "lon": 12.775264,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 598,
+        "name": "Ampezzo",
+        "istat": 30003,
+        "lat": 46.414287,
+        "lon": 12.804309,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 14,
+        "name": "Bevorchians",
+        "istat": 30059,
+        "lat": 46.485876,
+        "lon": 13.189084,
+        "alt": 744.0,
+        "status": "N"
+      },
+      {
+        "id": 51,
+        "name": "Dignano",
+        "istat": 30032,
+        "lat": 46.084672,
+        "lon": 12.930306,
+        "alt": 112.0,
+        "status": "P"
+      },
+      {
+        "id": 70,
+        "name": "Grions",
+        "istat": 30109,
+        "lat": 46.047548,
+        "lon": 12.981692,
+        "alt": 95.0,
+        "status": "N"
+      },
+      {
+        "id": 616,
+        "name": "Sauris di sotto",
+        "istat": 30107,
+        "lat": 46.466196,
+        "lon": 12.710435,
+        "alt": 0.0,
+        "status": "F"
+      },
+      {
+        "id": 58,
+        "name": "Fiaschetti",
+        "istat": 93022,
+        "lat": 45.985306,
+        "lon": 12.483269,
+        "alt": 30.0,
+        "status": "W"
+      },
+      {
+        "id": 53,
+        "name": "Dogna",
+        "istat": 30025,
+        "lat": 46.442496,
+        "lon": 13.312559,
+        "alt": 424.0,
+        "status": "N"
+      },
+      {
+        "id": 54,
+        "name": "Erto e Casso",
+        "istat": 93019,
+        "lat": 46.277792,
+        "lon": 12.370662,
+        "alt": 851.0,
+        "status": "N"
+      },
+      {
+        "id": 55,
+        "name": "Faedis T. Grivò",
+        "istat": 30036,
+        "lat": 46.148137,
+        "lon": 13.345018,
+        "alt": 159.0,
+        "status": "N"
+      },
+      {
+        "id": 59,
+        "name": "Forcate",
+        "istat": 93022,
+        "lat": 45.998401,
+        "lon": 12.588671,
+        "alt": 40.0,
+        "status": "M"
+      },
+      {
+        "id": 52,
+        "name": "Doberdò",
+        "istat": 31003,
+        "lat": 45.842959,
+        "lon": 13.547246,
+        "alt": 134.0,
+        "status": "N"
+      },
+      {
+        "id": 586,
+        "name": "Rigolato",
+        "istat": 30094,
+        "lat": 46.554586,
+        "lon": 12.853858,
+        "alt": 746.0,
+        "status": "N"
+      },
+      {
+        "id": 25,
+        "name": "Cedarchis",
+        "istat": 30121,
+        "lat": 46.456389,
+        "lon": 13.035886,
+        "alt": 402.0,
+        "status": "N"
+      },
+      {
+        "id": 78,
+        "name": "Lignano Sabbiadoro",
+        "istat": 30049,
+        "lat": 45.686555,
+        "lon": 13.121167,
+        "alt": 15.0,
+        "status": "N"
+      },
+      {
+        "id": 582,
+        "name": "Savogna",
+        "istat": 30108,
+        "lat": 46.155630081339,
+        "lon": 13.527176678181,
+        "alt": 207.0,
+        "status": "N"
+      },
+      {
+        "id": 604,
+        "name": "Passo della Mauria",
+        "istat": null,
+        "lat": 46.454024,
+        "lon": 12.514507,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 596,
+        "name": "Ovaro Muina",
+        "istat": 30067,
+        "lat": 46.45983,
+        "lon": 12.87169,
+        "alt": 460.0,
+        "status": "N"
+      },
+      {
+        "id": 97,
+        "name": "Muscoli",
+        "istat": 30023,
+        "lat": 45.835787,
+        "lon": 13.340433,
+        "alt": 5.0,
+        "status": "N"
+      },
+      {
+        "id": 127,
+        "name": "Pontebba T. P.",
+        "istat": 30076,
+        "lat": 46.506062,
+        "lon": 13.307569,
+        "alt": 560.0,
+        "status": "N"
+      },
+      {
+        "id": 89,
+        "name": "Meduno",
+        "istat": 93026,
+        "lat": 46.217903,
+        "lon": 12.77291,
+        "alt": 255.0,
+        "status": "P"
+      },
+      {
+        "id": 24,
+        "name": "Cave del Predil Idro",
+        "istat": 30117,
+        "lat": 46.442183745955,
+        "lon": 13.57064626968,
+        "alt": 900.0,
+        "status": "W"
+      },
+      {
+        "id": 27,
+        "name": "Cellina Vajont",
+        "istat": 93025,
+        "lat": 46.147997,
+        "lon": 12.681553,
+        "alt": 263.0,
+        "status": "A"
+      },
+      {
+        "id": 85,
+        "name": "Maniago",
+        "istat": 93025,
+        "lat": 46.173929,
+        "lon": 12.718688,
+        "alt": 283.0,
+        "status": "N"
+      },
+      {
+        "id": 617,
+        "name": "SIAPMICROS",
+        "istat": 93027,
+        "lat": 45.899465582191,
+        "lon": 12.342843412989,
+        "alt": 0.0,
+        "status": "F"
+      },
+      {
+        "id": 36,
+        "name": "Cividale T. P.",
+        "istat": 30026,
+        "lat": 46.096666,
+        "lon": 13.41823,
+        "alt": 130.0,
+        "status": "N"
+      },
+      {
+        "id": 109,
+        "name": "Passo Predil",
+        "istat": 30117,
+        "lat": 46.419232,
+        "lon": 13.573856,
+        "alt": 1148.0,
+        "status": "P"
+      },
+      {
+        "id": 84,
+        "name": "Malga Plotta",
+        "istat": 30071,
+        "lat": 46.594863,
+        "lon": 12.8996,
+        "alt": 1983.0,
+        "status": "N"
+      },
+      {
+        "id": 87,
+        "name": "Marano Lagunare",
+        "istat": 30056,
+        "lat": 45.762016242642,
+        "lon": 13.166840672493,
+        "alt": 2.0,
+        "status": "N"
+      },
+      {
+        "id": 101,
+        "name": "Orzano",
+        "istat": 30083,
+        "lat": 46.06176,
+        "lon": 13.357942,
+        "alt": 106.0,
+        "status": "N"
+      },
+      {
+        "id": 140,
+        "name": "Prato Carnico Agazzo",
+        "istat": 30081,
+        "lat": 46.519926,
+        "lon": 12.811408,
+        "alt": 673.0,
+        "status": "F"
+      },
+      {
+        "id": 104,
+        "name": "Palazzolo dello Stella",
+        "istat": 30069,
+        "lat": 45.803232,
+        "lon": 13.074126,
+        "alt": 5.0,
+        "status": "N"
+      },
+      {
+        "id": 82,
+        "name": "Malga Acomizza",
+        "istat": 30054,
+        "lat": 46.547986,
+        "lon": 13.515642,
+        "alt": 1720.0,
+        "status": "N"
+      },
+      {
+        "id": 95,
+        "name": "Muggia",
+        "istat": 32003,
+        "lat": 45.600676,
+        "lon": 13.775738,
+        "alt": 26.0,
+        "status": "N"
+      },
+      {
+        "id": 601,
+        "name": "Faedis",
+        "istat": 30036,
+        "lat": 46.1315,
+        "lon": 13.352652,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 135,
+        "name": "Pramollo",
+        "istat": 30076,
+        "lat": 46.529829,
+        "lon": 13.303484,
+        "alt": 900.0,
+        "status": "N"
+      },
+      {
+        "id": 575,
+        "name": "Largo di Grado - DWRG1",
+        "istat": null,
+        "lat": 45.565719,
+        "lon": 13.247944,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 600,
+        "name": "Canebola",
+        "istat": 30036,
+        "lat": 46.181545,
+        "lon": 13.393231,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 512,
+        "name": "San Mauro",
+        "istat": 30095,
+        "lat": 46.14688,
+        "lon": 13.026494,
+        "alt": 149.0,
+        "status": "N"
+      },
+      {
+        "id": 574,
+        "name": "Boa Paloma",
+        "istat": null,
+        "lat": 45.61858,
+        "lon": 13.5653,
+        "alt": 23.0,
+        "status": "N"
+      },
+      {
+        "id": 114,
+        "name": "Pescincanna",
+        "istat": 93051,
+        "lat": 45.942808,
+        "lon": 12.749362,
+        "alt": 26.0,
+        "status": "N"
+      },
+      {
+        "id": 128,
+        "name": "Pontebba T. Pontebbana",
+        "istat": 30076,
+        "lat": 46.510575,
+        "lon": 13.30019,
+        "alt": 589.0,
+        "status": "N"
+      },
+      {
+        "id": 96,
+        "name": "Mure",
+        "istat": 93043,
+        "lat": 45.840301,
+        "lon": 12.80522,
+        "alt": 8.0,
+        "status": "N"
+      },
+      {
+        "id": 76,
+        "name": "Lestizza",
+        "istat": 30048,
+        "lat": 45.951091,
+        "lon": 13.135254,
+        "alt": 45.0,
+        "status": "N"
+      },
+      {
+        "id": 91,
+        "name": "Molmentet",
+        "istat": 30078,
+        "lat": 46.189847,
+        "lon": 13.266738,
+        "alt": 193.0,
+        "status": "N"
+      },
+      {
+        "id": 136,
+        "name": "Pramosio",
+        "istat": 30071,
+        "lat": 46.587240514442,
+        "lon": 13.02948474884,
+        "alt": 1522.0,
+        "status": "N"
+      },
+      {
+        "id": 29,
+        "name": "Cerneglons",
+        "istat": 30091,
+        "lat": 46.055799,
+        "lon": 13.317992,
+        "alt": 91.0,
+        "status": "N"
+      },
+      {
+        "id": 576,
+        "name": "Isola Sant'Andrea - DWRG2",
+        "istat": null,
+        "lat": 45.699489,
+        "lon": 13.209042,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 129,
+        "name": "Porcia",
+        "istat": 93032,
+        "lat": 45.921867,
+        "lon": 12.614163,
+        "alt": 19.0,
+        "status": "N"
+      },
+      {
+        "id": 110,
+        "name": "Paularo",
+        "istat": 30073,
+        "lat": 46.526109,
+        "lon": 13.121217,
+        "alt": 690.0,
+        "status": "N"
+      },
+      {
+        "id": 88,
+        "name": "Mariano del Friuli (IDRO)",
+        "istat": 31010,
+        "lat": 45.921081,
+        "lon": 13.456102,
+        "alt": 35.0,
+        "status": "N"
+      },
+      {
+        "id": 99,
+        "name": "Muzzana Rio Revonchio",
+        "istat": 30064,
+        "lat": 45.818172,
+        "lon": 13.129493,
+        "alt": 6.0,
+        "status": "N"
+      },
+      {
+        "id": 35,
+        "name": "Cividale idro",
+        "istat": 30026,
+        "lat": 46.091179,
+        "lon": 13.430171,
+        "alt": 123.0,
+        "status": "M"
+      },
+      {
+        "id": 45,
+        "name": "Colugna",
+        "istat": 30068,
+        "lat": 46.09271,
+        "lon": 13.192559,
+        "alt": 141.0,
+        "status": "N"
+      },
+      {
+        "id": 77,
+        "name": "Lignano marea",
+        "istat": 30056,
+        "lat": 45.697699,
+        "lon": 13.143481,
+        "alt": 2.0,
+        "status": "A"
+      },
+      {
+        "id": 74,
+        "name": "Latisana 1",
+        "istat": 30046,
+        "lat": 45.772858,
+        "lon": 12.996778,
+        "alt": 11.0,
+        "status": "N"
+      },
+      {
+        "id": 108,
+        "name": "Passo Pramollo",
+        "istat": null,
+        "lat": 46.559887,
+        "lon": 13.275248,
+        "alt": 1530.0,
+        "status": "A"
+      },
+      {
+        "id": 141,
+        "name": "Prepotto",
+        "istat": 30085,
+        "lat": 46.048288,
+        "lon": 13.489992,
+        "alt": 105.0,
+        "status": "N"
+      },
+      {
+        "id": 130,
+        "name": "Pordenone Meduna",
+        "istat": 93017,
+        "lat": 45.945969,
+        "lon": 12.699206,
+        "alt": 23.0,
+        "status": "N"
+      },
+      {
+        "id": 117,
+        "name": "Pocenia",
+        "istat": 30075,
+        "lat": 45.836288,
+        "lon": 13.086272,
+        "alt": 9.0,
+        "status": "N"
+      },
+      {
+        "id": 86,
+        "name": "Manzano",
+        "istat": 30055,
+        "lat": 45.99165,
+        "lon": 13.390948,
+        "alt": 60.0,
+        "status": "N"
+      },
+      {
+        "id": 81,
+        "name": "Malborghetto F. Fella",
+        "istat": 30054,
+        "lat": 46.505812,
+        "lon": 13.440331,
+        "alt": 733.0,
+        "status": "N"
+      },
+      {
+        "id": 75,
+        "name": "Lesis (ex Claut)",
+        "istat": 93015,
+        "lat": 46.272132,
+        "lon": 12.5446,
+        "alt": 620.0,
+        "status": "N"
+      },
+      {
+        "id": 92,
+        "name": "Monfalcone",
+        "istat": 31012,
+        "lat": 45.780302,
+        "lon": 13.54963,
+        "alt": 3.0,
+        "status": "N"
+      },
+      {
+        "id": 93,
+        "name": "Monfalcone pluvio",
+        "istat": 31012,
+        "lat": 45.796465,
+        "lon": 13.511528,
+        "alt": 4.0,
+        "status": "N"
+      },
+      {
+        "id": 603,
+        "name": "Oseacco",
+        "istat": 30092,
+        "lat": 46.363551,
+        "lon": 13.313233,
+        "alt": 476.0,
+        "status": "N"
+      },
+      {
+        "id": 131,
+        "name": "Pordenone meteo",
+        "istat": 93033,
+        "lat": 45.958694,
+        "lon": 12.649633,
+        "alt": 23.0,
+        "status": "A"
+      },
+      {
+        "id": 125,
+        "name": "Ponte di Versa",
+        "istat": 31015,
+        "lat": 45.897875,
+        "lon": 13.421991,
+        "alt": 23.0,
+        "status": "P"
+      },
+      {
+        "id": 105,
+        "name": "Paluzza",
+        "istat": 30071,
+        "lat": 46.527965,
+        "lon": 13.012166,
+        "alt": 576.0,
+        "status": "N"
+      },
+      {
+        "id": 605,
+        "name": "Stupizza",
+        "istat": 30086,
+        "lat": 46.201317,
+        "lon": 13.469899,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 79,
+        "name": "Madrisio",
+        "istat": 93028,
+        "lat": 45.860782,
+        "lon": 12.975227,
+        "alt": 14.0,
+        "status": "A"
+      },
+      {
+        "id": 80,
+        "name": "Magnano in Riviera",
+        "istat": 30052,
+        "lat": 46.228391,
+        "lon": 13.161542,
+        "alt": 184.0,
+        "status": "P"
+      },
+      {
+        "id": 121,
+        "name": "Ponte della Muda",
+        "istat": 93009,
+        "lat": 45.946083305714,
+        "lon": 12.439315640873,
+        "alt": 56.0,
+        "status": "X"
+      },
+      {
+        "id": 40,
+        "name": "Col della Gallina meteo",
+        "istat": 93031,
+        "lat": 46.055336,
+        "lon": 12.462044,
+        "alt": 1336.0,
+        "status": "N"
+      },
+      {
+        "id": 609,
+        "name": "Val Saisera",
+        "istat": 30117,
+        "lat": 46.46771,
+        "lon": 13.49666,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 33,
+        "name": "Cilia",
+        "istat": 93026,
+        "lat": 46.225803,
+        "lon": 12.795091,
+        "alt": 555.0,
+        "status": "X"
+      },
+      {
+        "id": 607,
+        "name": "Pinzano",
+        "istat": 93030,
+        "lat": 46.181142,
+        "lon": 12.950781,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 209,
+        "name": "Zuiano",
+        "istat": 93005,
+        "lat": 45.874009,
+        "lon": 12.713078,
+        "alt": 9.0,
+        "status": "W"
+      },
+      {
+        "id": 599,
+        "name": "Avosacco",
+        "istat": 30005,
+        "lat": 46.475051,
+        "lon": 13.017616,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 170,
+        "name": "Spilimbergo",
+        "istat": 93044,
+        "lat": 46.108589,
+        "lon": 12.882468,
+        "alt": 126.0,
+        "status": "N"
+      },
+      {
+        "id": 30,
+        "name": "Cerneglons T.Torre",
+        "istat": 30080,
+        "lat": 46.042519,
+        "lon": 13.310481,
+        "alt": 92.0,
+        "status": "N"
+      },
+      {
+        "id": 184,
+        "name": "Tramonti di Sotto",
+        "istat": 93046,
+        "lat": 46.298232,
+        "lon": 12.793013,
+        "alt": 370.0,
+        "status": "N"
+      },
+      {
+        "id": 167,
+        "name": "Sella di Sompdogna",
+        "istat": 30033,
+        "lat": 46.462104,
+        "lon": 13.448507,
+        "alt": 1392.0,
+        "status": "N"
+      },
+      {
+        "id": 214,
+        "name": "Monte Zoncolan",
+        "istat": 30112,
+        "lat": 46.502444,
+        "lon": 12.926266,
+        "alt": 1750.0,
+        "status": "N"
+      },
+      {
+        "id": 210,
+        "name": "Capriva",
+        "istat": 31001,
+        "lat": 45.958076,
+        "lon": 13.51241,
+        "alt": 85.0,
+        "status": "N"
+      },
+      {
+        "id": 171,
+        "name": "Squarzare",
+        "istat": 93029,
+        "lat": 45.843915,
+        "lon": 12.617717,
+        "alt": 13.0,
+        "status": "N"
+      },
+      {
+        "id": 183,
+        "name": "Torviscosa",
+        "istat": 30123,
+        "lat": 45.818806,
+        "lon": 13.275533,
+        "alt": 7.0,
+        "status": "N"
+      },
+      {
+        "id": 212,
+        "name": "Trieste",
+        "istat": 32006,
+        "lat": 45.649981,
+        "lon": 13.752239,
+        "alt": 1.0,
+        "status": "N"
+      },
+      {
+        "id": 31,
+        "name": "Chiout",
+        "istat": 30033,
+        "lat": 46.45213,
+        "lon": 13.371963,
+        "alt": 804.0,
+        "status": "N"
+      },
+      {
+        "id": 644,
+        "name": "ISPRA Muggia marea",
+        "istat": null,
+        "lat": 45.6045,
+        "lon": 13.7698,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 157,
+        "name": "San Francesco T. P.",
+        "istat": 93049,
+        "lat": 46.312548,
+        "lon": 12.9365,
+        "alt": 389.0,
+        "status": "N"
+      },
+      {
+        "id": 143,
+        "name": "Prosecco",
+        "istat": 32005,
+        "lat": 45.703935,
+        "lon": 13.756735,
+        "alt": 263.0,
+        "status": "N"
+      },
+      {
+        "id": 513,
+        "name": "Scolmatore Corno Tag.",
+        "istat": 30099,
+        "lat": 46.144039,
+        "lon": 13.024471,
+        "alt": 146.0,
+        "status": "N"
+      },
+      {
+        "id": 32,
+        "name": "Chiusaforte",
+        "istat": 30025,
+        "lat": 46.40467,
+        "lon": 13.317505,
+        "alt": 400.0,
+        "status": "N"
+      },
+      {
+        "id": 163,
+        "name": "San Simeone Meteo",
+        "istat": 30012,
+        "lat": 46.344524,
+        "lon": 13.10502,
+        "alt": 1504.0,
+        "status": "N"
+      },
+      {
+        "id": 160,
+        "name": "San Daniele del Friuli",
+        "istat": 30099,
+        "lat": 46.15697,
+        "lon": 13.014047,
+        "alt": 190.0,
+        "status": "X"
+      },
+      {
+        "id": 190,
+        "name": "Tricesimo",
+        "istat": 30127,
+        "lat": 46.151582,
+        "lon": 13.213877,
+        "alt": 200.0,
+        "status": "N"
+      },
+      {
+        "id": 597,
+        "name": "Ariis Idro",
+        "istat": 30188,
+        "lat": 45.871958,
+        "lon": 13.08393,
+        "alt": 13.0,
+        "status": "N"
+      },
+      {
+        "id": 67,
+        "name": "Gradisca",
+        "istat": 31008,
+        "lat": 45.886131,
+        "lon": 13.504433,
+        "alt": 37.0,
+        "status": "W"
+      },
+      {
+        "id": 156,
+        "name": "San Francesco idro",
+        "istat": 93049,
+        "lat": 46.313412,
+        "lon": 12.933999,
+        "alt": 389.0,
+        "status": "N"
+      },
+      {
+        "id": 168,
+        "name": "Selvis",
+        "istat": 30091,
+        "lat": 46.069532,
+        "lon": 13.333655,
+        "alt": 110.0,
+        "status": "N"
+      },
+      {
+        "id": 199,
+        "name": "Villa Santina T. Degano",
+        "istat": 30035,
+        "lat": 46.411276,
+        "lon": 12.906771,
+        "alt": 375.0,
+        "status": "N"
+      },
+      {
+        "id": 169,
+        "name": "Settimana Briglia",
+        "istat": 93015,
+        "lat": 46.282569,
+        "lon": 12.500402,
+        "alt": 608.0,
+        "status": "N"
+      },
+      {
+        "id": 608,
+        "name": "Poffabro",
+        "istat": 93024,
+        "lat": 46.215047,
+        "lon": 12.707587,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 145,
+        "name": "Ravascletto",
+        "istat": 30088,
+        "lat": 46.519455,
+        "lon": 12.917373,
+        "alt": 940.0,
+        "status": "N"
+      },
+      {
+        "id": 164,
+        "name": "Sauris di sopra",
+        "istat": 30107,
+        "lat": 46.467221,
+        "lon": 12.681982,
+        "alt": 1414.0,
+        "status": "N"
+      },
+      {
+        "id": 118,
+        "name": "Ponte armistizio",
+        "istat": 30137,
+        "lat": 46.211487,
+        "lon": 12.956284,
+        "alt": 300.0,
+        "status": "W"
+      },
+      {
+        "id": 122,
+        "name": "Ponte di Nimis",
+        "istat": 30065,
+        "lat": 46.189187,
+        "lon": 13.251327,
+        "alt": 187.0,
+        "status": "N"
+      },
+      {
+        "id": 111,
+        "name": "Pavia di Udine",
+        "istat": 30074,
+        "lat": 45.992595,
+        "lon": 13.295932,
+        "alt": 65.0,
+        "status": "N"
+      },
+      {
+        "id": 37,
+        "name": "Clauzetto",
+        "istat": 93016,
+        "lat": 46.229907,
+        "lon": 12.917954,
+        "alt": 562.0,
+        "status": "P"
+      },
+      {
+        "id": 153,
+        "name": "Ruda",
+        "istat": 30098,
+        "lat": 45.832037,
+        "lon": 13.404023,
+        "alt": 9.0,
+        "status": "N"
+      },
+      {
+        "id": 119,
+        "name": "Ponte Avons",
+        "istat": 30121,
+        "lat": 46.391172,
+        "lon": 13.013347,
+        "alt": 310.0,
+        "status": "W"
+      },
+      {
+        "id": 148,
+        "name": "Rest",
+        "istat": 93045,
+        "lat": 46.35198,
+        "lon": 12.802418,
+        "alt": 1781.0,
+        "status": "N"
+      },
+      {
+        "id": 5,
+        "name": "Arba",
+        "istat": 93002,
+        "lat": 46.142589,
+        "lon": 12.808347,
+        "alt": 199.0,
+        "status": "N"
+      },
+      {
+        "id": 10,
+        "name": "Barcis",
+        "istat": 93006,
+        "lat": 46.192811,
+        "lon": 12.563615,
+        "alt": 410.0,
+        "status": "N"
+      },
+      {
+        "id": 112,
+        "name": "Pentina",
+        "istat": 93006,
+        "lat": 46.187209,
+        "lon": 12.537651,
+        "alt": 410.0,
+        "status": "N"
+      },
+      {
+        "id": 151,
+        "name": "Rifugio Pordenone",
+        "istat": 93014,
+        "lat": 46.378862,
+        "lon": 12.489489,
+        "alt": 1173.0,
+        "status": "M"
+      },
+      {
+        "id": 185,
+        "name": "Tramonti invaso",
+        "istat": 93045,
+        "lat": 46.240651,
+        "lon": 12.750119,
+        "alt": 318.0,
+        "status": "N"
+      },
+      {
+        "id": 200,
+        "name": "Villesse",
+        "istat": 31025,
+        "lat": 45.851242,
+        "lon": 13.419959,
+        "alt": 15.0,
+        "status": "N"
+      },
+      {
+        "id": 203,
+        "name": "Viscone",
+        "istat": 30024,
+        "lat": 45.925195,
+        "lon": 13.378875,
+        "alt": 36.0,
+        "status": "N"
+      },
+      {
+        "id": 166,
+        "name": "Sella Chianzutan",
+        "istat": 30132,
+        "lat": 46.358906,
+        "lon": 12.940325,
+        "alt": 954.0,
+        "status": "A"
+      },
+      {
+        "id": 41,
+        "name": "Collalto borgo di sotto",
+        "istat": 30116,
+        "lat": 46.19208,
+        "lon": 13.203442,
+        "alt": 192.0,
+        "status": "N"
+      },
+      {
+        "id": 213,
+        "name": "Lignano",
+        "istat": 30056,
+        "lat": 45.701878,
+        "lon": 13.147102,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 175,
+        "name": "Tavagnacco",
+        "istat": 30118,
+        "lat": 46.128436,
+        "lon": 13.204853,
+        "alt": 140.0,
+        "status": "N"
+      },
+      {
+        "id": 188,
+        "name": "Tremeacque Meduna",
+        "istat": 93029,
+        "lat": 45.828229,
+        "lon": 12.57035,
+        "alt": 10.0,
+        "status": "N"
+      },
+      {
+        "id": 206,
+        "name": "Zeglianutto",
+        "istat": 30126,
+        "lat": 46.195981,
+        "lon": 13.153527,
+        "alt": 217.0,
+        "status": "N"
+      },
+      {
+        "id": 207,
+        "name": "Zompitta idro",
+        "istat": 30090,
+        "lat": 46.163771,
+        "lon": 13.257275,
+        "alt": 155.0,
+        "status": "N"
+      },
+      {
+        "id": 198,
+        "name": "Val Ugovizza",
+        "istat": 30054,
+        "lat": 46.542897,
+        "lon": 13.474891,
+        "alt": 1126.0,
+        "status": "A"
+      },
+      {
+        "id": 150,
+        "name": "Rifugio Marinelli",
+        "istat": 30071,
+        "lat": 46.595027,
+        "lon": 12.894828,
+        "alt": 2180.0,
+        "status": "N"
+      },
+      {
+        "id": 123,
+        "name": "Ponte Lovea",
+        "istat": 30005,
+        "lat": 46.47322,
+        "lon": 13.074808,
+        "alt": 471.0,
+        "status": "X"
+      },
+      {
+        "id": 208,
+        "name": "Zompitta meteo",
+        "istat": 30090,
+        "lat": 46.171431,
+        "lon": 13.25473,
+        "alt": 155.0,
+        "status": "P"
+      },
+      {
+        "id": 161,
+        "name": "San Lorenzo",
+        "istat": 30190,
+        "lat": 45.766023,
+        "lon": 13.404773,
+        "alt": 1.0,
+        "status": "A"
+      },
+      {
+        "id": 43,
+        "name": "Colloredo di Prato",
+        "istat": 30072,
+        "lat": 46.057162,
+        "lon": 13.139608,
+        "alt": 102.0,
+        "status": "N"
+      },
+      {
+        "id": 165,
+        "name": "Savogna d'Isonzo",
+        "istat": 31022,
+        "lat": 45.900513,
+        "lon": 13.568542,
+        "alt": 40.0,
+        "status": "W"
+      },
+      {
+        "id": 637,
+        "name": "Laghi d'Olbe",
+        "istat": 30189,
+        "lat": 46.59424,
+        "lon": 12.68775,
+        "alt": 2160.0,
+        "status": "F"
+      },
+      {
+        "id": 102,
+        "name": "Osoppo",
+        "istat": 30066,
+        "lat": 46.236426,
+        "lon": 13.071473,
+        "alt": 172.0,
+        "status": "N"
+      },
+      {
+        "id": 223,
+        "name": "San Pietro al Natisone",
+        "istat": 30103,
+        "lat": 46.114254,
+        "lon": 13.486846,
+        "alt": 160.0,
+        "status": "N"
+      },
+      {
+        "id": 217,
+        "name": "Bicinicco",
+        "istat": 30011,
+        "lat": 45.928831,
+        "lon": 13.240113,
+        "alt": 33.0,
+        "status": "N"
+      },
+      {
+        "id": 71,
+        "name": "La Baita Idro",
+        "istat": 31001,
+        "lat": 45.946661,
+        "lon": 13.511061,
+        "alt": 56.0,
+        "status": "N"
+      },
+      {
+        "id": 578,
+        "name": "Grado Boa Meteo",
+        "istat": null,
+        "lat": 45.59447,
+        "lon": 13.34381,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 115,
+        "name": "Pieris",
+        "istat": 30190,
+        "lat": 45.805573,
+        "lon": 13.429548,
+        "alt": 16.0,
+        "status": "W"
+      },
+      {
+        "id": 634,
+        "name": "Isonzo Gorizia Confine",
+        "istat": 31007,
+        "lat": 45.971443,
+        "lon": 13.626072,
+        "alt": 52.0,
+        "status": "F"
+      },
+      {
+        "id": 240,
+        "name": "Latisana 1 idro",
+        "istat": null,
+        "lat": 45.772131,
+        "lon": 12.996125,
+        "alt": 11.0,
+        "status": "N"
+      },
+      {
+        "id": 138,
+        "name": "Prata di Sopra",
+        "istat": 93034,
+        "lat": 45.903393,
+        "lon": 12.602451,
+        "alt": 19.0,
+        "status": "N"
+      },
+      {
+        "id": 225,
+        "name": "Camino",
+        "istat": 30015,
+        "lat": 45.919409,
+        "lon": 12.937408,
+        "alt": 30.0,
+        "status": "N"
+      },
+      {
+        "id": 195,
+        "name": "Ugovizza Uque",
+        "istat": 30054,
+        "lat": 46.510304,
+        "lon": 13.471761,
+        "alt": 771.0,
+        "status": "N"
+      },
+      {
+        "id": 220,
+        "name": "Tolmezzo",
+        "istat": 30121,
+        "lat": 46.399453,
+        "lon": 13.00582,
+        "alt": 314.0,
+        "status": "N"
+      },
+      {
+        "id": 211,
+        "name": "Cervignano",
+        "istat": 30023,
+        "lat": 45.849444,
+        "lon": 13.337006,
+        "alt": 8.0,
+        "status": "N"
+      },
+      {
+        "id": 182,
+        "name": "Torrente Alba",
+        "istat": 93001,
+        "lat": 46.195369,
+        "lon": 12.603741,
+        "alt": 396.0,
+        "status": "N"
+      },
+      {
+        "id": 635,
+        "name": "Ospo Noghere",
+        "istat": 32004,
+        "lat": 45.587449,
+        "lon": 13.82668,
+        "alt": 5.0,
+        "status": "F"
+      },
+      {
+        "id": 44,
+        "name": "Colloredo M. A.",
+        "istat": 30028,
+        "lat": 46.166856,
+        "lon": 13.146103,
+        "alt": 190.0,
+        "status": "N"
+      },
+      {
+        "id": 192,
+        "name": "Turriaco",
+        "istat": 31024,
+        "lat": 45.81648,
+        "lon": 13.43132,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 177,
+        "name": "Tesis T. Colvera",
+        "istat": 93050,
+        "lat": 46.125101,
+        "lon": 12.789011,
+        "alt": 181.0,
+        "status": "M"
+      },
+      {
+        "id": 562,
+        "name": "Gemona S+M",
+        "istat": 30043,
+        "lat": 46.261279,
+        "lon": 13.12209,
+        "alt": 184.0,
+        "status": "N"
+      },
+      {
+        "id": 133,
+        "name": "Povoletto",
+        "istat": 30078,
+        "lat": 46.122873,
+        "lon": 13.309328,
+        "alt": 131.0,
+        "status": "N"
+      },
+      {
+        "id": 107,
+        "name": "Pantianicco",
+        "istat": 30058,
+        "lat": 46.014152,
+        "lon": 13.039319,
+        "alt": 75.0,
+        "status": "N"
+      },
+      {
+        "id": 636,
+        "name": "Trasaghis T.Leale",
+        "istat": 30124,
+        "lat": 46.2853,
+        "lon": 13.061052,
+        "alt": 184.0,
+        "status": "F"
+      },
+      {
+        "id": 221,
+        "name": "Musi",
+        "istat": 30051,
+        "lat": 46.312676,
+        "lon": 13.274721,
+        "alt": 600.0,
+        "status": "N"
+      },
+      {
+        "id": 567,
+        "name": "Pordenone S+M",
+        "istat": 93033,
+        "lat": 45.98689,
+        "lon": 12.65388,
+        "alt": 23.0,
+        "status": "N"
+      },
+      {
+        "id": 147,
+        "name": "Resiutta",
+        "istat": 30093,
+        "lat": 46.388879,
+        "lon": 13.221205,
+        "alt": 316.0,
+        "status": "N"
+      },
+      {
+        "id": 124,
+        "name": "Ponte Sambo",
+        "istat": 30113,
+        "lat": 46.267018,
+        "lon": 13.329246,
+        "alt": 389.0,
+        "status": "N"
+      },
+      {
+        "id": 116,
+        "name": "Platischis",
+        "istat": 30113,
+        "lat": 46.242752,
+        "lon": 13.378085,
+        "alt": 657.0,
+        "status": "N"
+      },
+      {
+        "id": 193,
+        "name": "Uccea",
+        "istat": 30092,
+        "lat": 46.306483,
+        "lon": 13.400202,
+        "alt": 635.0,
+        "status": "N"
+      },
+      {
+        "id": 191,
+        "name": "Trieste Cattinara",
+        "istat": 32006,
+        "lat": 45.635369,
+        "lon": 13.83295,
+        "alt": 266.0,
+        "status": "N"
+      },
+      {
+        "id": 158,
+        "name": "San Volfango",
+        "istat": 30034,
+        "lat": 46.165041,
+        "lon": 13.642786,
+        "alt": 650.0,
+        "status": "N"
+      },
+      {
+        "id": 224,
+        "name": "Rivis",
+        "istat": 30109,
+        "lat": 46.009008,
+        "lon": 12.945618,
+        "alt": 69.0,
+        "status": "N"
+      },
+      {
+        "id": 146,
+        "name": "Resia",
+        "istat": 30092,
+        "lat": 46.375891,
+        "lon": 13.295677,
+        "alt": 460.0,
+        "status": "N"
+      },
+      {
+        "id": 579,
+        "name": "Ponte di Corva sul fiume Meduna",
+        "istat": 93033,
+        "lat": 45.91679,
+        "lon": 12.66018,
+        "alt": 6.0,
+        "status": "N"
+      },
+      {
+        "id": 196,
+        "name": "Vacile",
+        "istat": 93044,
+        "lat": 46.144543,
+        "lon": 12.887664,
+        "alt": 148.0,
+        "status": "N"
+      },
+      {
+        "id": 194,
+        "name": "Udine",
+        "istat": 30129,
+        "lat": 46.064985,
+        "lon": 13.236595,
+        "alt": 141.0,
+        "status": "N"
+      },
+      {
+        "id": 172,
+        "name": "Stalis",
+        "istat": 93043,
+        "lat": 45.850925,
+        "lon": 12.86196,
+        "alt": 15.0,
+        "status": "N"
+      },
+      {
+        "id": 94,
+        "name": "Monte Prat",
+        "istat": 30137,
+        "lat": 46.241361,
+        "lon": 12.993028,
+        "alt": 750.0,
+        "status": "N"
+      },
+      {
+        "id": 554,
+        "name": "Gradisca S+M",
+        "istat": 31008,
+        "lat": 45.889803,
+        "lon": 13.48185,
+        "alt": 29.0,
+        "status": "N"
+      },
+      {
+        "id": 219,
+        "name": "Cave del Predil",
+        "istat": 30117,
+        "lat": 46.437058,
+        "lon": 13.567822,
+        "alt": 914.0,
+        "status": "N"
+      },
+      {
+        "id": 640,
+        "name": "Mambo 2",
+        "istat": null,
+        "lat": 45.602667,
+        "lon": 13.150667,
+        "alt": 0.0,
+        "status": "F"
+      },
+      {
+        "id": 216,
+        "name": "Lauzacco",
+        "istat": 30074,
+        "lat": 45.981902,
+        "lon": 13.272524,
+        "alt": 60.0,
+        "status": "N"
+      },
+      {
+        "id": 641,
+        "name": "Mambo 3",
+        "istat": null,
+        "lat": 45.643167,
+        "lon": 13.511333,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 103,
+        "name": "Pala Barzana",
+        "istat": 93025,
+        "lat": 46.196015,
+        "lon": 12.659225,
+        "alt": 845.0,
+        "status": "N"
+      },
+      {
+        "id": 100,
+        "name": "Oblino",
+        "istat": 31001,
+        "lat": 45.953886,
+        "lon": 13.519722,
+        "alt": 57.0,
+        "status": "N"
+      },
+      {
+        "id": 556,
+        "name": "Codroipo S+M",
+        "istat": 30027,
+        "lat": 45.952356,
+        "lon": 13.002779,
+        "alt": 37.0,
+        "status": "N"
+      },
+      {
+        "id": 134,
+        "name": "Pradis T. Aupa",
+        "istat": 30059,
+        "lat": 46.423037,
+        "lon": 13.201284,
+        "alt": 367.0,
+        "status": "X"
+      },
+      {
+        "id": 72,
+        "name": "La Baita Meteo",
+        "istat": 31001,
+        "lat": 45.946833,
+        "lon": 13.512472,
+        "alt": 50.0,
+        "status": "N"
+      },
+      {
+        "id": 638,
+        "name": "Passo Geu",
+        "istat": 30189,
+        "lat": 46.54974,
+        "lon": 12.73724,
+        "alt": 1945.0,
+        "status": "F"
+      },
+      {
+        "id": 178,
+        "name": "Timau",
+        "istat": 30071,
+        "lat": 46.576328649824,
+        "lon": 13.006825447083,
+        "alt": 830.0,
+        "status": "N"
+      },
+      {
+        "id": 239,
+        "name": "Latisana 2 ss14 idro",
+        "istat": null,
+        "lat": 45.770261,
+        "lon": 12.996944,
+        "alt": 15.0,
+        "status": "N"
+      },
+      {
+        "id": 197,
+        "name": "Val dei Sass",
+        "istat": 93004,
+        "lat": 46.114392,
+        "lon": 12.492302,
+        "alt": 1808.0,
+        "status": "N"
+      },
+      {
+        "id": 643,
+        "name": "Corno Casali Godia",
+        "istat": 30030,
+        "lat": 45.996926,
+        "lon": 13.435187,
+        "alt": 77.0,
+        "status": "F"
+      },
+      {
+        "id": 180,
+        "name": "Tolmezzo meteo",
+        "istat": 30121,
+        "lat": 46.421783,
+        "lon": 13.021855,
+        "alt": 348.0,
+        "status": "P"
+      },
+      {
+        "id": 631,
+        "name": "Visinale F.Judrio",
+        "istat": 30030,
+        "lat": 45.977777,
+        "lon": 13.448392,
+        "alt": 63.0,
+        "status": "N"
+      },
+      {
+        "id": 642,
+        "name": "Rilocabile PNRR",
+        "istat": 30070,
+        "lat": 45.912603,
+        "lon": 13.332885,
+        "alt": 42.0,
+        "status": "F"
+      },
+      {
+        "id": 90,
+        "name": "Moggio Udinese",
+        "istat": 30059,
+        "lat": 46.399703,
+        "lon": 13.186236,
+        "alt": 310.0,
+        "status": "P"
+      },
+      {
+        "id": 639,
+        "name": "Mambo 1",
+        "istat": null,
+        "lat": 45.697667,
+        "lon": 13.708333,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 610,
+        "name": "Vedronza",
+        "istat": 30051,
+        "lat": 46.261776,
+        "lon": 13.256179,
+        "alt": 325.0,
+        "status": "N"
+      },
+      {
+        "id": 218,
+        "name": "Gorgo",
+        "istat": 30046,
+        "lat": 45.736014,
+        "lon": 13.021434,
+        "alt": 5.0,
+        "status": "M"
+      },
+      {
+        "id": 602,
+        "name": "Francovez Rosandra",
+        "istat": 32004,
+        "lat": 45.607263,
+        "lon": 13.820138,
+        "alt": 9.0,
+        "status": "N"
+      },
+      {
+        "id": 120,
+        "name": "Ponte Delizia",
+        "istat": 93053,
+        "lat": 45.965073,
+        "lon": 12.901054,
+        "alt": 57.0,
+        "status": "N"
+      },
+      {
+        "id": 564,
+        "name": "Ariis",
+        "istat": 30188,
+        "lat": 45.871692,
+        "lon": 13.083567,
+        "alt": 13.0,
+        "status": "N"
+      },
+      {
+        "id": 522,
+        "name": "Claut tre pini",
+        "istat": 93015,
+        "lat": 46.263452,
+        "lon": 12.500334,
+        "alt": 563.0,
+        "status": "N"
+      },
+      {
+        "id": 558,
+        "name": "Udine S+M",
+        "istat": 30129,
+        "lat": 46.035204,
+        "lon": 13.226687,
+        "alt": 91.0,
+        "status": "N"
+      },
+      {
+        "id": 515,
+        "name": "Malghe Mersino",
+        "istat": 30086,
+        "lat": 46.212423,
+        "lon": 13.524168,
+        "alt": 1478.0,
+        "status": "N"
+      },
+      {
+        "id": 551,
+        "name": "Vivaro",
+        "istat": 93050,
+        "lat": 46.076489,
+        "lon": 12.768772,
+        "alt": 142.0,
+        "status": "A"
+      },
+      {
+        "id": 569,
+        "name": "Fagagna S+M",
+        "istat": 30037,
+        "lat": 46.101703,
+        "lon": 13.0739,
+        "alt": 148.0,
+        "status": "N"
+      },
+      {
+        "id": 568,
+        "name": "Pala d'Altei",
+        "istat": 93027,
+        "lat": 46.157276,
+        "lon": 12.597008,
+        "alt": 1528.0,
+        "status": "N"
+      },
+      {
+        "id": 521,
+        "name": "Fusine Valico",
+        "istat": 30117,
+        "lat": 46.495869,
+        "lon": 13.68666,
+        "alt": 849.0,
+        "status": "N"
+      },
+      {
+        "id": 561,
+        "name": "Fossalon",
+        "istat": 31009,
+        "lat": 45.714761,
+        "lon": 13.45882,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 66,
+        "name": "Gorizia idro",
+        "istat": 31007,
+        "lat": 45.956288,
+        "lon": 13.614325,
+        "alt": 160.0,
+        "status": "W"
+      },
+      {
+        "id": 516,
+        "name": "Montemaggiore",
+        "istat": 30108,
+        "lat": 46.194466,
+        "lon": 13.532769,
+        "alt": 1085.0,
+        "status": "A"
+      },
+      {
+        "id": 537,
+        "name": "Malga Rest",
+        "istat": 93045,
+        "lat": 46.348537,
+        "lon": 12.79841,
+        "alt": 1520.0,
+        "status": "N"
+      },
+      {
+        "id": 566,
+        "name": "Casera Podestine",
+        "istat": 93015,
+        "lat": 46.297487,
+        "lon": 12.601825,
+        "alt": 1015.0,
+        "status": "P"
+      },
+      {
+        "id": 563,
+        "name": "Cividale S+M",
+        "istat": 30026,
+        "lat": 46.080373,
+        "lon": 13.420006,
+        "alt": 127.0,
+        "status": "N"
+      },
+      {
+        "id": 548,
+        "name": "Gran Monte",
+        "istat": 30113,
+        "lat": 46.290642,
+        "lon": 13.350665,
+        "alt": 1422.0,
+        "status": "N"
+      },
+      {
+        "id": 557,
+        "name": "Chiarisacco",
+        "istat": 30100,
+        "lat": 45.838464,
+        "lon": 13.217204,
+        "alt": 10.0,
+        "status": "F"
+      },
+      {
+        "id": 132,
+        "name": "Pordenone Noncello",
+        "istat": 93033,
+        "lat": 45.951845,
+        "lon": 12.658982,
+        "alt": 30.0,
+        "status": "N"
+      },
+      {
+        "id": 546,
+        "name": "Bivacco Bianchi",
+        "istat": 30059,
+        "lat": 46.456698,
+        "lon": 13.248559,
+        "alt": 1685.0,
+        "status": "N"
+      },
+      {
+        "id": 106,
+        "name": "Panigai",
+        "istat": 93005,
+        "lat": 45.829405,
+        "lon": 12.675565,
+        "alt": 8.0,
+        "status": "A"
+      },
+      {
+        "id": 525,
+        "name": "Varma",
+        "istat": 93006,
+        "lat": 46.19453,
+        "lon": 12.542135,
+        "alt": 405.0,
+        "status": "N"
+      },
+      {
+        "id": 152,
+        "name": "Rifugio Tamai - Zoncolan",
+        "istat": 30112,
+        "lat": 46.501455,
+        "lon": 12.931593,
+        "alt": 1700.0,
+        "status": "N"
+      },
+      {
+        "id": 524,
+        "name": "Ravedis invaso",
+        "istat": 93027,
+        "lat": 46.171862,
+        "lon": 12.656364,
+        "alt": 343.0,
+        "status": "N"
+      },
+      {
+        "id": 542,
+        "name": "Sella Nevea",
+        "istat": 30025,
+        "lat": 46.3906,
+        "lon": 13.47604,
+        "alt": 1180.0,
+        "status": "N"
+      },
+      {
+        "id": 555,
+        "name": "Sgonico",
+        "istat": 32005,
+        "lat": 45.737831,
+        "lon": 13.741996,
+        "alt": 268.0,
+        "status": "N"
+      },
+      {
+        "id": 534,
+        "name": "Casera Pieltinis",
+        "istat": 30107,
+        "lat": 46.484141,
+        "lon": 12.72301,
+        "alt": 1742.0,
+        "status": "N"
+      },
+      {
+        "id": 528,
+        "name": "Pietratagliata",
+        "istat": 30076,
+        "lat": 46.482524,
+        "lon": 13.299785,
+        "alt": 512.0,
+        "status": "N"
+      },
+      {
+        "id": 154,
+        "name": "Sant'Andrat del Cormor",
+        "istat": 30114,
+        "lat": 45.914405,
+        "lon": 13.161958,
+        "alt": 25.0,
+        "status": "W"
+      },
+      {
+        "id": 139,
+        "name": "Prato Carnico",
+        "istat": 30081,
+        "lat": 46.51879,
+        "lon": 12.80572,
+        "alt": 674.0,
+        "status": "N"
+      },
+      {
+        "id": 155,
+        "name": "San Cassiano",
+        "istat": 93007,
+        "lat": 45.876824,
+        "lon": 12.535115,
+        "alt": 20.0,
+        "status": "W"
+      },
+      {
+        "id": 174,
+        "name": "Tarvisio",
+        "istat": 30117,
+        "lat": 46.504294,
+        "lon": 13.593889,
+        "alt": 701.0,
+        "status": "W"
+      },
+      {
+        "id": 518,
+        "name": "Stadio Biathlon Piani di Luzza",
+        "istat": 30040,
+        "lat": 46.571172,
+        "lon": 12.745465,
+        "alt": 1045.0,
+        "status": "N"
+      },
+      {
+        "id": 536,
+        "name": "Malga Chiampiuz",
+        "istat": 30042,
+        "lat": 46.352878,
+        "lon": 12.67754,
+        "alt": 1710.0,
+        "status": "N"
+      },
+      {
+        "id": 565,
+        "name": "Baldass",
+        "istat": 93015,
+        "lat": 46.243419,
+        "lon": 12.572656,
+        "alt": 1817.0,
+        "status": "N"
+      },
+      {
+        "id": 540,
+        "name": "Invillino F. Tagliamento",
+        "istat": 30133,
+        "lat": 46.404051,
+        "lon": 12.929658,
+        "alt": 358.0,
+        "status": "N"
+      },
+      {
+        "id": 523,
+        "name": "Malga Valine",
+        "istat": 93024,
+        "lat": 46.236487,
+        "lon": 12.675633,
+        "alt": 1346.0,
+        "status": "N"
+      },
+      {
+        "id": 535,
+        "name": "Chiansaveit",
+        "istat": 30107,
+        "lat": 46.451796,
+        "lon": 12.626534,
+        "alt": 1710.0,
+        "status": "X"
+      },
+      {
+        "id": 552,
+        "name": "San Vito al Tagliamento",
+        "istat": 93041,
+        "lat": 45.895674,
+        "lon": 12.815004,
+        "alt": 21.0,
+        "status": "N"
+      },
+      {
+        "id": 527,
+        "name": "Monte Lussari",
+        "istat": 30117,
+        "lat": 46.482062,
+        "lon": 13.520179,
+        "alt": 1760.0,
+        "status": "N"
+      },
+      {
+        "id": 553,
+        "name": "Brugnera",
+        "istat": 93007,
+        "lat": 45.917922,
+        "lon": 12.544995,
+        "alt": 22.0,
+        "status": "N"
+      },
+      {
+        "id": 532,
+        "name": "Coritis",
+        "istat": 30092,
+        "lat": 46.347423,
+        "lon": 13.392928,
+        "alt": 641.0,
+        "status": "N"
+      },
+      {
+        "id": 514,
+        "name": "Candaglia",
+        "istat": 93031,
+        "lat": 46.064067,
+        "lon": 12.443082,
+        "alt": 1258.0,
+        "status": "N"
+      },
+      {
+        "id": 547,
+        "name": "Casera del Mestri",
+        "istat": 30073,
+        "lat": 46.48154,
+        "lon": 13.140573,
+        "alt": 1515.0,
+        "status": "N"
+      },
+      {
+        "id": 144,
+        "name": "Pulfero",
+        "istat": 30086,
+        "lat": 46.173298,
+        "lon": 13.483116,
+        "alt": 184.0,
+        "status": "N"
+      },
+      {
+        "id": 560,
+        "name": "Palazzolo S+M",
+        "istat": 30069,
+        "lat": 45.805698,
+        "lon": 13.052581,
+        "alt": 5.0,
+        "status": "N"
+      },
+      {
+        "id": 520,
+        "name": "Cazzaso",
+        "istat": 30121,
+        "lat": 46.43068,
+        "lon": 12.99673,
+        "alt": 670.0,
+        "status": "N"
+      },
+      {
+        "id": 559,
+        "name": "Talmassons",
+        "istat": 30114,
+        "lat": 45.882299,
+        "lon": 13.155793,
+        "alt": 16.0,
+        "status": "N"
+      },
+      {
+        "id": 529,
+        "name": "Forni di sopra idro",
+        "istat": 30041,
+        "lat": 46.405906,
+        "lon": 12.58673,
+        "alt": 838.0,
+        "status": "N"
+      },
+      {
+        "id": 619,
+        "name": "Colle",
+        "istat": 93042,
+        "lat": 46.1569444,
+        "lon": 12.822777777778,
+        "alt": 229.0,
+        "status": null
+      },
+      {
+        "id": 517,
+        "name": "Palmanova",
+        "istat": 30070,
+        "lat": 45.91118,
+        "lon": 13.333072,
+        "alt": 42.0,
+        "status": "N"
+      },
+      {
+        "id": 620,
+        "name": "Pocenia Meteo",
+        "istat": 30075,
+        "lat": 45.8330556,
+        "lon": 13.113333333333,
+        "alt": 7.0,
+        "status": null
+      },
+      {
+        "id": 543,
+        "name": "Sacile",
+        "istat": 93037,
+        "lat": 45.950911,
+        "lon": 12.502155,
+        "alt": 23.0,
+        "status": "N"
+      },
+      {
+        "id": 137,
+        "name": "Prata di Pordenone F. Meduna",
+        "istat": 93034,
+        "lat": 45.898483,
+        "lon": 12.60359,
+        "alt": 20.0,
+        "status": "N"
+      },
+      {
+        "id": 621,
+        "name": "Rivolto",
+        "istat": 30027,
+        "lat": 45.9536111,
+        "lon": 13.021111111111,
+        "alt": 51.0,
+        "status": null
+      },
+      {
+        "id": 622,
+        "name": "Volta di Latisana",
+        "istat": null,
+        "lat": 45.7227778,
+        "lon": 13.026666666667,
+        "alt": 4.0,
+        "status": null
+      },
+      {
+        "id": 229,
+        "name": "Nimis Ramandolo",
+        "istat": 30065,
+        "lat": 46.219088,
+        "lon": 13.263235,
+        "alt": 279.0,
+        "status": "N"
+      },
+      {
+        "id": 550,
+        "name": "Tarcento Idro",
+        "istat": 30116,
+        "lat": 46.217139108931,
+        "lon": 13.223274350166,
+        "alt": 230.0,
+        "status": "N"
+      },
+      {
+        "id": 539,
+        "name": "Varmost M.te Simone",
+        "istat": 30041,
+        "lat": 46.45473,
+        "lon": 12.559611,
+        "alt": 1870.0,
+        "status": "M"
+      },
+      {
+        "id": 202,
+        "name": "Villuzza",
+        "istat": 30087,
+        "lat": 46.1814,
+        "lon": 12.958073,
+        "alt": 240.0,
+        "status": "W"
+      },
+      {
+        "id": 201,
+        "name": "Villotta di Chions",
+        "istat": 93013,
+        "lat": 45.855064,
+        "lon": 12.757509,
+        "alt": 14.0,
+        "status": "N"
+      },
+      {
+        "id": 549,
+        "name": "Enemonzo",
+        "istat": 30035,
+        "lat": 46.410423,
+        "lon": 12.862513,
+        "alt": 438.0,
+        "status": "M"
+      },
+      {
+        "id": 205,
+        "name": "Zavattina T. Cormor",
+        "istat": 30020,
+        "lat": 45.833708,
+        "lon": 13.159947,
+        "alt": 9.0,
+        "status": "N"
+      },
+      {
+        "id": 228,
+        "name": "Fornace Lucinico",
+        "istat": 31007,
+        "lat": 45.946762,
+        "lon": 13.565849,
+        "alt": 90.0,
+        "status": "M"
+      },
+      {
+        "id": 230,
+        "name": "Savorgnano",
+        "istat": 30078,
+        "lat": 46.163634,
+        "lon": 13.27627,
+        "alt": 174.0,
+        "status": "N"
+      },
+      {
+        "id": 526,
+        "name": "Venzone Tagliamento",
+        "istat": 30131,
+        "lat": 46.335267,
+        "lon": 13.134807,
+        "alt": 237.0,
+        "status": "N"
+      },
+      {
+        "id": 234,
+        "name": "Buttrio",
+        "istat": 30014,
+        "lat": 46.00439,
+        "lon": 13.35599,
+        "alt": 77.0,
+        "status": "X"
+      },
+      {
+        "id": 159,
+        "name": "Saletto",
+        "istat": 30025,
+        "lat": 46.40277,
+        "lon": 13.375257,
+        "alt": 506.0,
+        "status": "N"
+      },
+      {
+        "id": 583,
+        "name": "Bevazzana",
+        "istat": 30046,
+        "lat": 45.671484,
+        "lon": 13.06851,
+        "alt": 0.0,
+        "status": "M"
+      },
+      {
+        "id": 538,
+        "name": "Rifugio Pussa",
+        "istat": 93015,
+        "lat": 46.345945,
+        "lon": 12.590436,
+        "alt": 925.0,
+        "status": "N"
+      },
+      {
+        "id": 227,
+        "name": "Scedina San Floriano",
+        "istat": 31019,
+        "lat": 45.97707,
+        "lon": 13.59432,
+        "alt": 136.0,
+        "status": "N"
+      },
+      {
+        "id": 173,
+        "name": "Subit di Attimis",
+        "istat": 30007,
+        "lat": 46.204826,
+        "lon": 13.351728,
+        "alt": 716.0,
+        "status": "N"
+      },
+      {
+        "id": 186,
+        "name": "Travesio",
+        "istat": 93047,
+        "lat": 46.196551,
+        "lon": 12.871441,
+        "alt": 218.0,
+        "status": "N"
+      },
+      {
+        "id": 231,
+        "name": "Spessa di Cividale",
+        "istat": 30026,
+        "lat": 46.033379,
+        "lon": 13.442843,
+        "alt": 99.0,
+        "status": "N"
+      },
+      {
+        "id": 232,
+        "name": "Mariano del Friuli",
+        "istat": 31010,
+        "lat": 45.906572,
+        "lon": 13.453118,
+        "alt": 27.0,
+        "status": "N"
+      },
+      {
+        "id": 233,
+        "name": "Cormons Monte",
+        "istat": 31002,
+        "lat": 45.961144,
+        "lon": 13.478387,
+        "alt": 60.0,
+        "status": "N"
+      },
+      {
+        "id": 533,
+        "name": "Grado mare",
+        "istat": null,
+        "lat": 45.67139,
+        "lon": 13.39655,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 241,
+        "name": "Cellina Prescudin idro",
+        "istat": 93006,
+        "lat": 46.203754,
+        "lon": 12.514495,
+        "alt": 425.0,
+        "status": "N"
+      },
+      {
+        "id": 572,
+        "name": "Tarvisio Cave",
+        "istat": 30117,
+        "lat": 46.46133,
+        "lon": 13.57348,
+        "alt": 921.0,
+        "status": "N"
+      },
+      {
+        "id": 544,
+        "name": "Prepotto_TS",
+        "istat": 32001,
+        "lat": 45.760264,
+        "lon": 13.692423,
+        "alt": 221.0,
+        "status": "N"
+      },
+      {
+        "id": 237,
+        "name": "Fogliano Redipuglia",
+        "istat": 31006,
+        "lat": 45.86692,
+        "lon": 13.47545,
+        "alt": 18.0,
+        "status": "N"
+      },
+      {
+        "id": 541,
+        "name": "Livinal Lunc",
+        "istat": 30025,
+        "lat": 46.37434,
+        "lon": 13.47033,
+        "alt": 1837.0,
+        "status": "P"
+      },
+      {
+        "id": 238,
+        "name": "Caneva",
+        "istat": 93009,
+        "lat": 45.98485,
+        "lon": 12.46588,
+        "alt": 82.0,
+        "status": "N"
+      },
+      {
+        "id": 179,
+        "name": "Tolmezzo Idro",
+        "istat": 30121,
+        "lat": 46.409726,
+        "lon": 13.005266,
+        "alt": 330.0,
+        "status": "M"
+      },
+      {
+        "id": 545,
+        "name": "Contovello",
+        "istat": 32006,
+        "lat": 45.702031,
+        "lon": 13.729317,
+        "alt": 211.0,
+        "status": "N"
+      },
+      {
+        "id": 606,
+        "name": "Basovizza",
+        "istat": 32006,
+        "lat": 45.644008,
+        "lon": 13.876164,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 571,
+        "name": "Tarvisio Coccau",
+        "istat": 30117,
+        "lat": 46.52803,
+        "lon": 13.63821,
+        "alt": 666.0,
+        "status": "N"
+      },
+      {
+        "id": 577,
+        "name": "Bocca di Primero - DWRG3",
+        "istat": null,
+        "lat": 45.688286,
+        "lon": 13.521361,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 570,
+        "name": "Tarvisio S+M",
+        "istat": 30117,
+        "lat": 46.510736,
+        "lon": 13.552011,
+        "alt": 794.0,
+        "status": "N"
+      },
+      {
+        "id": 236,
+        "name": "Premariacco Ipplis",
+        "istat": 30083,
+        "lat": 46.03814,
+        "lon": 13.42421,
+        "alt": 127.0,
+        "status": "N"
+      },
+      {
+        "id": 226,
+        "name": "Ca' Vescovo",
+        "istat": 30120,
+        "lat": 45.769887,
+        "lon": 13.311248,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 187,
+        "name": "Tremeacque Livenza",
+        "istat": null,
+        "lat": 45.828388,
+        "lon": 12.568554,
+        "alt": 11.0,
+        "status": "N"
+      },
+      {
+        "id": 215,
+        "name": "Pradamano",
+        "istat": 30080,
+        "lat": 46.04425,
+        "lon": 13.302889,
+        "alt": 91.0,
+        "status": "A"
+      },
+      {
+        "id": 181,
+        "name": "Torreano T. Chiarò",
+        "istat": 30122,
+        "lat": 46.125494,
+        "lon": 13.430038,
+        "alt": 174.0,
+        "status": "N"
+      },
+      {
+        "id": 626,
+        "name": "Porto Nogaro Marea",
+        "istat": 30100,
+        "lat": 45.800062,
+        "lon": 13.228165,
+        "alt": 2.0,
+        "status": "N"
+      },
+      {
+        "id": 618,
+        "name": "Mobile sperimentale (Palmanova)",
+        "istat": 30070,
+        "lat": 45.912182733614,
+        "lon": 13.336865901947,
+        "alt": 42.0,
+        "status": "N"
+      },
+      {
+        "id": 632,
+        "name": "Sacile Pluvio",
+        "istat": 93037,
+        "lat": 45.95106,
+        "lon": 12.50068,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 633,
+        "name": "SGRI Porto Buso",
+        "istat": null,
+        "lat": 45.707419,
+        "lon": 13.248069,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 628,
+        "name": "Resia idro",
+        "istat": 30092,
+        "lat": 46.365819,
+        "lon": 13.323348,
+        "alt": 0.0,
+        "status": "M"
+      },
+      {
+        "id": 63,
+        "name": "Fusine Alpe del lago",
+        "istat": 30117,
+        "lat": 46.467944,
+        "lon": 13.663756,
+        "alt": 1007.0,
+        "status": "N"
+      },
+      {
+        "id": 612,
+        "name": "Comeglians (new)",
+        "istat": 30029,
+        "lat": 46.516967210607,
+        "lon": 12.864919432694,
+        "alt": 520.0,
+        "status": "N"
+      },
+      {
+        "id": 623,
+        "name": "Piancavallo CAE",
+        "istat": 93004,
+        "lat": 46.114924,
+        "lon": 12.524263,
+        "alt": 1275.0,
+        "status": null
+      },
+      {
+        "id": 624,
+        "name": "San Vito al Tagliamento CAE",
+        "istat": 93041,
+        "lat": 45.895674,
+        "lon": 12.815004,
+        "alt": 21.0,
+        "status": null
+      },
+      {
+        "id": 625,
+        "name": "Trieste Nautico CAE",
+        "istat": 32006,
+        "lat": 45.647373,
+        "lon": 13.764613,
+        "alt": 20.0,
+        "status": null
+      },
+      {
+        "id": 611,
+        "name": "Val dei Sass NIVO",
+        "istat": 93004,
+        "lat": 46.114911,
+        "lon": 12.492347,
+        "alt": 1808.0,
+        "status": "N"
+      },
+      {
+        "id": 592,
+        "name": "Clauzetto frana",
+        "istat": 93016,
+        "lat": 46.221333268011,
+        "lon": 12.902326583862,
+        "alt": 275.0,
+        "status": "N"
+      },
+      {
+        "id": 627,
+        "name": "Amaro",
+        "istat": 30002,
+        "lat": 46.371503,
+        "lon": 13.071209,
+        "alt": 270.0,
+        "status": "N"
+      },
+      {
+        "id": 613,
+        "name": "Padriciano",
+        "istat": 32006,
+        "lat": 45.65504,
+        "lon": 13.844509,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 189,
+        "name": "Tribil inferiore",
+        "istat": 30111,
+        "lat": 46.119376554462,
+        "lon": 13.585106728836,
+        "alt": 620.0,
+        "status": "N"
+      },
+      {
+        "id": 34,
+        "name": "Cimolais",
+        "istat": 93014,
+        "lat": 46.285646,
+        "lon": 12.440843,
+        "alt": 650.0,
+        "status": "N"
+      },
+      {
+        "id": 204,
+        "name": "Visinale di Sopra",
+        "istat": 93033,
+        "lat": 45.902859,
+        "lon": 12.614448,
+        "alt": 18.0,
+        "status": "N"
+      },
+      {
+        "id": 20,
+        "name": "Caprizzi",
+        "istat": 30003,
+        "lat": 46.373244,
+        "lon": 12.779448,
+        "alt": 510.0,
+        "status": "F"
+      },
+      {
+        "id": 149,
+        "name": "Rifugio Maniago",
+        "istat": 93019,
+        "lat": 46.321547,
+        "lon": 12.394367,
+        "alt": 1717.0,
+        "status": "N"
+      },
+      {
+        "id": 60,
+        "name": "Forcella Savalons",
+        "istat": 93014,
+        "lat": 46.349772,
+        "lon": 12.486019,
+        "alt": 1943.0,
+        "status": "N"
+      },
+      {
+        "id": 501,
+        "name": "Isonzo Boa Meteo",
+        "istat": null,
+        "lat": 45.644,
+        "lon": 13.51133,
+        "alt": 0.0,
+        "status": "N"
+      },
+      {
+        "id": 511,
+        "name": "Borgo Grotta Gigante",
+        "istat": 32005,
+        "lat": 45.709423,
+        "lon": 13.76463,
+        "alt": 275.0,
+        "status": "N"
+      },
+      {
+        "id": 505,
+        "name": "Piancavallo",
+        "istat": 93004,
+        "lat": 46.114924,
+        "lon": 12.524263,
+        "alt": 1275.0,
+        "status": "N"
+      },
+      {
+        "id": 142,
+        "name": "Prescudin",
+        "istat": 93006,
+        "lat": 46.192728,
+        "lon": 12.489222,
+        "alt": 540.0,
+        "status": "P"
+      },
+      {
+        "id": 83,
+        "name": "Malga Cjariguart",
+        "istat": 30131,
+        "lat": 46.360224,
+        "lon": 13.187742,
+        "alt": 1666.0,
+        "status": "A"
+      },
+      {
+        "id": 126,
+        "name": "Pontebba Idro Fella",
+        "istat": 30076,
+        "lat": 46.509136,
+        "lon": 13.325619,
+        "alt": 560.0,
+        "status": "N"
+      },
+      {
+        "id": 504,
+        "name": "Trieste Nautico",
+        "istat": 32006,
+        "lat": 45.647373,
+        "lon": 13.764613,
+        "alt": 20.0,
+        "status": "N"
+      },
+      {
+        "id": 113,
+        "name": "Pesariis",
+        "istat": 30081,
+        "lat": 46.521834,
+        "lon": 12.775128,
+        "alt": 710.0,
+        "status": "N"
+      },
+      {
+        "id": 47,
+        "name": "Cordenons",
+        "istat": 93017,
+        "lat": 46.009192,
+        "lon": 12.700403,
+        "alt": 73.0,
+        "status": "N"
+      },
+      {
+        "id": 98,
+        "name": "Musi (nivometrica)",
+        "istat": 30051,
+        "lat": 46.307212,
+        "lon": 13.27273,
+        "alt": 523.0,
+        "status": "N"
+      },
+      {
+        "id": 500,
+        "name": "Muggia S+M",
+        "istat": 32003,
+        "lat": 45.610448,
+        "lon": 13.752571,
+        "alt": 2.0,
+        "status": "N"
+      },
+      {
+        "id": 176,
+        "name": "Terme di Arta",
+        "istat": 30005,
+        "lat": 46.477142,
+        "lon": 13.018276,
+        "alt": 445.0,
+        "status": "N"
+      },
+      {
+        "id": 6,
+        "name": "Arzenutto",
+        "istat": 93039,
+        "lat": 46.016584,
+        "lon": 12.870542,
+        "alt": 71.0,
+        "status": "N"
+      },
+      {
+        "id": 235,
+        "name": "Dolegnano",
+        "istat": 30101,
+        "lat": 45.99164,
+        "lon": 13.41224,
+        "alt": 77.0,
+        "status": "N"
+      },
+      {
+        "id": 162,
+        "name": "San Pelagio",
+        "istat": 32001,
+        "lat": 45.765502,
+        "lon": 13.686825,
+        "alt": 220.0,
+        "status": "N"
+      },
+      {
+        "id": 503,
+        "name": "Val Sughet",
+        "istat": 93004,
+        "lat": 46.118707,
+        "lon": 12.505972,
+        "alt": 1646.0,
+        "status": "N"
+      },
+      {
+        "id": 222,
+        "name": "Chievolis",
+        "istat": 93045,
+        "lat": 46.254593,
+        "lon": 12.734103,
+        "alt": 345.0,
+        "status": "N"
+      },
+      {
+        "id": 73,
+        "name": "Latisana 2 ss14",
+        "istat": 30046,
+        "lat": 45.771061,
+        "lon": 12.997717,
+        "alt": 15.0,
+        "status": "N"
+      },
+      {
+        "id": 502,
+        "name": "Trieste Marea",
+        "istat": 32006,
+        "lat": 45.64735,
+        "lon": 13.759398,
+        "alt": 3.0,
+        "status": "N"
+      }
+    ],
+    "sensors": [
+      {
+        "id": 1,
+        "code": "RR",
+        "name": "RR",
+        "unit": "mm",
+        "decimals": 1
+      },
+      {
+        "id": 2,
+        "code": "T",
+        "name": "Temperatura aria",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 3,
+        "code": "U",
+        "name": "Igrometro",
+        "unit": "%",
+        "decimals": 1
+      },
+      {
+        "id": 4,
+        "code": "BF",
+        "name": "Bagnatura fogliare",
+        "unit": "min",
+        "decimals": 1
+      },
+      {
+        "id": 139,
+        "code": "SWE",
+        "name": "SWE",
+        "unit": "mm",
+        "decimals": 1
+      },
+      {
+        "id": 8,
+        "code": "DvMax",
+        "name": "Direzione vento della velocità massima",
+        "unit": "°N",
+        "decimals": 0
+      },
+      {
+        "id": 32,
+        "code": "DvVett",
+        "name": "Direzione vento vettoriale",
+        "unit": "°N",
+        "decimals": 0
+      },
+      {
+        "id": 9,
+        "code": "Dv6",
+        "name": "Direzione vento 6 metri",
+        "unit": "°N",
+        "decimals": 0
+      },
+      {
+        "id": 10,
+        "code": "Vv6",
+        "name": "Velocità vento 6 metri",
+        "unit": "m/s",
+        "decimals": 1
+      },
+      {
+        "id": 11,
+        "code": "Vv6max",
+        "name": "Velocità vento massima 6 metri",
+        "unit": "m/s",
+        "decimals": 1
+      },
+      {
+        "id": 12,
+        "code": "Dv6max",
+        "name": "Direzione vento della velocità massima 6 metri",
+        "unit": "°N",
+        "decimals": 0
+      },
+      {
+        "id": 13,
+        "code": "Dv2",
+        "name": "Direzione vento 2 metri",
+        "unit": "°N",
+        "decimals": 0
+      },
+      {
+        "id": 14,
+        "code": "Vv2",
+        "name": "Velocità vento 2 metri",
+        "unit": "m/s",
+        "decimals": 1
+      },
+      {
+        "id": 15,
+        "code": "Vv2max",
+        "name": "Velocità vento massima 2 metri",
+        "unit": "m/s",
+        "decimals": 1
+      },
+      {
+        "id": 16,
+        "code": "Dv2max",
+        "name": "Direzione vento della velocità massima 2 metri",
+        "unit": "°N",
+        "decimals": 0
+      },
+      {
+        "id": 17,
+        "code": "B",
+        "name": "Barometro",
+        "unit": "hPa",
+        "decimals": 1
+      },
+      {
+        "id": 18,
+        "code": "RG",
+        "name": "Radiazione globale",
+        "unit": "W/m2",
+        "decimals": 1
+      },
+      {
+        "id": 19,
+        "code": "T50",
+        "name": "Temperatura 50",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 20,
+        "code": "T0",
+        "name": "Temperatura 0",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 21,
+        "code": "T-10",
+        "name": "Temperatura -10",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 22,
+        "code": "Tm",
+        "name": "Temperatura mare",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 51,
+        "code": "hONDA_max",
+        "name": "Altezza onda max",
+        "unit": "m",
+        "decimals": 1
+      },
+      {
+        "id": 25,
+        "code": "IDRO_2",
+        "name": "Idrometro_2",
+        "unit": "m",
+        "decimals": 2
+      },
+      {
+        "id": 26,
+        "code": "IDRO_3",
+        "name": "Idrometro_3",
+        "unit": "m",
+        "decimals": 2
+      },
+      {
+        "id": 27,
+        "code": "Q_1",
+        "name": "Portata_1",
+        "unit": "mc/s",
+        "decimals": 1
+      },
+      {
+        "id": 28,
+        "code": "Q_2",
+        "name": "Portata_2",
+        "unit": "mc/s",
+        "decimals": 1
+      },
+      {
+        "id": 29,
+        "code": "Q_3",
+        "name": "Portata_3",
+        "unit": "mc/s",
+        "decimals": 1
+      },
+      {
+        "id": 30,
+        "code": "P",
+        "name": "Pluviometro",
+        "unit": "mm",
+        "decimals": 1
+      },
+      {
+        "id": 31,
+        "code": "PPWD",
+        "name": "PLUV PWD",
+        "unit": "mm",
+        "decimals": 1
+      },
+      {
+        "id": 50,
+        "code": "hONDA_med",
+        "name": "Altezza onda med",
+        "unit": "m",
+        "decimals": 1
+      },
+      {
+        "id": 33,
+        "code": "VvVett",
+        "name": "Velocità vento vettoriale",
+        "unit": "m/s",
+        "decimals": 1
+      },
+      {
+        "id": 34,
+        "code": "Dv6vett",
+        "name": "Direzione vento 6 metri vett",
+        "unit": "°N",
+        "decimals": 0
+      },
+      {
+        "id": 35,
+        "code": "Vv6vett",
+        "name": "Velocità vento 6 metri vett",
+        "unit": "m/s",
+        "decimals": 1
+      },
+      {
+        "id": 36,
+        "code": "Dv2vett",
+        "name": "Direzione vento 2 metri vett",
+        "unit": "°N",
+        "decimals": 0
+      },
+      {
+        "id": 37,
+        "code": "Vv2vett",
+        "name": "Velocità vento 2 metri vett",
+        "unit": "m/s",
+        "decimals": 1
+      },
+      {
+        "id": 38,
+        "code": "Us-10",
+        "name": "Umidità suolo -10cm",
+        "unit": "%VOL",
+        "decimals": 1
+      },
+      {
+        "id": 39,
+        "code": "Us-20",
+        "name": "Umidità suolo -20cm",
+        "unit": "%VOL",
+        "decimals": 1
+      },
+      {
+        "id": 40,
+        "code": "Us-40",
+        "name": "Umidità suolo -40cm",
+        "unit": "%VOL",
+        "decimals": 1
+      },
+      {
+        "id": 41,
+        "code": "Q_tot",
+        "name": "Portata_totale",
+        "unit": "mc/s",
+        "decimals": 1
+      },
+      {
+        "id": 65,
+        "code": "T_StsPluv",
+        "name": "Tensione Stspluv",
+        "unit": "Volt",
+        "decimals": 2
+      },
+      {
+        "id": 43,
+        "code": "Tg",
+        "name": "Temperatura grotta",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 44,
+        "code": "ANreg",
+        "name": "Anomalia regolatore",
+        "unit": "sts",
+        "decimals": 0
+      },
+      {
+        "id": 45,
+        "code": "ALLbatt",
+        "name": "Allarme batterie",
+        "unit": "sts",
+        "decimals": 0
+      },
+      {
+        "id": 46,
+        "code": "TENSrete",
+        "name": "Tensione da rete",
+        "unit": "sts",
+        "decimals": 0
+      },
+      {
+        "id": 47,
+        "code": "TENSge",
+        "name": "Tensione da Gruppo elettrogeno",
+        "unit": "sts",
+        "decimals": 0
+      },
+      {
+        "id": 48,
+        "code": "CAR",
+        "name": "Corrente di carica",
+        "unit": "mA",
+        "decimals": 0
+      },
+      {
+        "id": 49,
+        "code": "SCAR",
+        "name": "Corrente di scarica",
+        "unit": "mA",
+        "decimals": 0
+      },
+      {
+        "id": 144,
+        "code": "T-5",
+        "name": "Temperatura -5",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 52,
+        "code": "Prec_5_min",
+        "name": "Precipitazione 5 min",
+        "unit": "mm",
+        "decimals": 1
+      },
+      {
+        "id": 53,
+        "code": "Prec_60_min",
+        "name": "Precipitazione 60 min",
+        "unit": "mm",
+        "decimals": 1
+      },
+      {
+        "id": 54,
+        "code": "Prec_3_ore",
+        "name": "Precipitazione 3 ore",
+        "unit": "mm",
+        "decimals": 1
+      },
+      {
+        "id": 55,
+        "code": "Prec_6_ore",
+        "name": "Precipitazione 6 ore",
+        "unit": "mm",
+        "decimals": 1
+      },
+      {
+        "id": 56,
+        "code": "Prec_12_ore",
+        "name": "Precipitazione 12 ore",
+        "unit": "mm",
+        "decimals": 1
+      },
+      {
+        "id": 57,
+        "code": "Prec_24_ore",
+        "name": "Precipitazione 24 ore",
+        "unit": "mm",
+        "decimals": 1
+      },
+      {
+        "id": 58,
+        "code": "Prec_48_ore",
+        "name": "Precipitazione 48 ore",
+        "unit": "mm",
+        "decimals": 1
+      },
+      {
+        "id": 69,
+        "code": "Tn40cm",
+        "name": "Temperatura neve 40 cm",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 70,
+        "code": "Tn80cm",
+        "name": "Temperatura neve 80 cm",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 62,
+        "code": "TnIR",
+        "name": "Temperatura neve IR",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 6,
+        "code": "Vv",
+        "name": "Velocità vento",
+        "unit": "m/s",
+        "decimals": 1
+      },
+      {
+        "id": 64,
+        "code": "Tamb",
+        "name": "Temperatura ambiente SOMMER",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 66,
+        "code": "TORB",
+        "name": "Torbidità",
+        "unit": "NTU",
+        "decimals": 1
+      },
+      {
+        "id": 67,
+        "code": "VH2O",
+        "name": "Velocità acqua",
+        "unit": "m/s",
+        "decimals": 2
+      },
+      {
+        "id": 59,
+        "code": "Tn0cm",
+        "name": "Temperatura neve 0 cm",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 42,
+        "code": "Tn30cm",
+        "name": "Temperatura neve 30 cm",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 60,
+        "code": "Tn60cm",
+        "name": "Temperatura neve 60 cm",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 61,
+        "code": "Tn90cm",
+        "name": "Temperatura neve 90 cm",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 68,
+        "code": "Tn20cm",
+        "name": "Temperatura neve 20 cm",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 71,
+        "code": "Tn100cm",
+        "name": "Temperatura neve 100 cm",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 72,
+        "code": "Tn140cm",
+        "name": "Temperatura neve 140 cm",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 73,
+        "code": "Tn180cm",
+        "name": "Temperatura neve 180 cm",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 74,
+        "code": "Tn220cm",
+        "name": "Temperatura neve 220 cm",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 75,
+        "code": "Tn260cm",
+        "name": "Temperatura neve 260 cm",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 76,
+        "code": "Tn300cm",
+        "name": "Temperatura neve 300 cm",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 24,
+        "code": "IDRO",
+        "name": "Idrometro",
+        "unit": "m",
+        "decimals": 2
+      },
+      {
+        "id": 79,
+        "code": "pONDA_med",
+        "name": "Periodo onda med",
+        "unit": "s",
+        "decimals": 1
+      },
+      {
+        "id": 80,
+        "code": "dONDA_med",
+        "name": "Direzione onda med",
+        "unit": "°N",
+        "decimals": 0
+      },
+      {
+        "id": 81,
+        "code": "MISxG",
+        "name": "Misure xG",
+        "unit": "sts",
+        "decimals": 0
+      },
+      {
+        "id": 82,
+        "code": "RQ-30 SNR",
+        "name": "Qualità (SNR) [Sommer RQ-30]",
+        "unit": "",
+        "decimals": 1
+      },
+      {
+        "id": 83,
+        "code": "RQ-30 D_O",
+        "name": "Direzione opposta [Sommer RQ-30]",
+        "unit": "%",
+        "decimals": 1
+      },
+      {
+        "id": 5,
+        "code": "Dv",
+        "name": "Direzione vento",
+        "unit": "°N",
+        "decimals": 0
+      },
+      {
+        "id": 23,
+        "code": "NIVO",
+        "name": "Nivometro",
+        "unit": "cm",
+        "decimals": 0
+      },
+      {
+        "id": 63,
+        "code": "Rr",
+        "name": "Radiazione riflessa",
+        "unit": "W/m2",
+        "decimals": 1
+      },
+      {
+        "id": 78,
+        "code": "CapBATT",
+        "name": "Capacità residua batteria",
+        "unit": "Ah",
+        "decimals": 2
+      },
+      {
+        "id": 87,
+        "code": "Hits min",
+        "name": "Hits min",
+        "unit": "hits/s",
+        "decimals": 2
+      },
+      {
+        "id": 85,
+        "code": "P_1h",
+        "name": "Pioggia oraria",
+        "unit": "mm",
+        "decimals": 1
+      },
+      {
+        "id": 88,
+        "code": "Hits avg",
+        "name": "Hits avg",
+        "unit": "hits/s",
+        "decimals": 2
+      },
+      {
+        "id": 89,
+        "code": "Hits max",
+        "name": "Hits max",
+        "unit": "hits/s",
+        "decimals": 2
+      },
+      {
+        "id": 90,
+        "code": "Hits dev",
+        "name": "Hits dev",
+        "unit": "hits/s",
+        "decimals": 2
+      },
+      {
+        "id": 91,
+        "code": "Hits sum",
+        "name": "Hits sum",
+        "unit": "#",
+        "decimals": 0
+      },
+      {
+        "id": 92,
+        "code": "Hits",
+        "name": "Hits",
+        "unit": "#",
+        "decimals": 0
+      },
+      {
+        "id": 93,
+        "code": "Hits Class_I",
+        "name": "Hits Class_I",
+        "unit": "%",
+        "decimals": 0
+      },
+      {
+        "id": 94,
+        "code": "Hits Class_II",
+        "name": "Hits Class_II",
+        "unit": "%",
+        "decimals": 0
+      },
+      {
+        "id": 95,
+        "code": "Hits Class_III",
+        "name": "Hits Class_III",
+        "unit": "%",
+        "decimals": 0
+      },
+      {
+        "id": 96,
+        "code": "Hits Class_IV",
+        "name": "Hits Class_IV",
+        "unit": "%",
+        "decimals": 0
+      },
+      {
+        "id": 97,
+        "code": "Hits Class_V",
+        "name": "Hits Class_V",
+        "unit": "%",
+        "decimals": 0
+      },
+      {
+        "id": 98,
+        "code": "Hits Class_VI",
+        "name": "Hits Class_VI",
+        "unit": "%",
+        "decimals": 0
+      },
+      {
+        "id": 99,
+        "code": "Hits Class_VII",
+        "name": "Hits Class_VII",
+        "unit": "%",
+        "decimals": 0
+      },
+      {
+        "id": 100,
+        "code": "Hits Class_VIII",
+        "name": "Hits Class_VIII",
+        "unit": "%",
+        "decimals": 0
+      },
+      {
+        "id": 101,
+        "code": "Hits Class_IX",
+        "name": "Hits Class_IX",
+        "unit": "%",
+        "decimals": 0
+      },
+      {
+        "id": 102,
+        "code": "Hits Class_X",
+        "name": "Hits Class_X",
+        "unit": "%",
+        "decimals": 0
+      },
+      {
+        "id": 103,
+        "code": "Hits Class_XI",
+        "name": "Hits Class_XI",
+        "unit": "%",
+        "decimals": 0
+      },
+      {
+        "id": 104,
+        "code": "Hits Class_XII",
+        "name": "Hits Class_XII",
+        "unit": "%",
+        "decimals": 0
+      },
+      {
+        "id": 105,
+        "code": "Hits Class_XIII",
+        "name": "Hits Class_XIII",
+        "unit": "%",
+        "decimals": 0
+      },
+      {
+        "id": 106,
+        "code": "Hits Class_XIV",
+        "name": "Hits Class_XIV",
+        "unit": "%",
+        "decimals": 0
+      },
+      {
+        "id": 107,
+        "code": "Hits Class_XV",
+        "name": "Hits Class_XV",
+        "unit": "%",
+        "decimals": 0
+      },
+      {
+        "id": 108,
+        "code": "Q_sup",
+        "name": "Portata_superiore",
+        "unit": "mc/s",
+        "decimals": 1
+      },
+      {
+        "id": 109,
+        "code": "Q_inf",
+        "name": "Portata_inferiore",
+        "unit": "mc/s",
+        "decimals": 1
+      },
+      {
+        "id": 110,
+        "code": "CV_med",
+        "name": "Corrente_media",
+        "unit": "m/s",
+        "decimals": 1
+      },
+      {
+        "id": 111,
+        "code": "CV_sup",
+        "name": "Corrente_superiore",
+        "unit": "m/s",
+        "decimals": 1
+      },
+      {
+        "id": 112,
+        "code": "CV_inf",
+        "name": "Corrente_inferiore",
+        "unit": "m/s",
+        "decimals": 1
+      },
+      {
+        "id": 113,
+        "code": "USH-9 LEVEL",
+        "name": "Livello raw [Sommer USH-9]",
+        "unit": "mm",
+        "decimals": 1
+      },
+      {
+        "id": 114,
+        "code": "USH-9 DISTANCE",
+        "name": "Altezza raw [Sommer USH-9]",
+        "unit": "mm",
+        "decimals": 1
+      },
+      {
+        "id": 115,
+        "code": "USH-9 S",
+        "name": "StatoNivo [Sommer USH-9]",
+        "unit": "",
+        "decimals": 1
+      },
+      {
+        "id": 116,
+        "code": "USH-9 RR",
+        "name": "Precipitazione [Sommer USH-9]",
+        "unit": "",
+        "decimals": 0
+      },
+      {
+        "id": 117,
+        "code": "USH-9 QUAL",
+        "name": "Qualità segnale [Sommer USH-9]",
+        "unit": "dB",
+        "decimals": 1
+      },
+      {
+        "id": 118,
+        "code": "USH-9 STD DEV",
+        "name": "Deviazione std [Sommer USH-9]",
+        "unit": "mm",
+        "decimals": 4
+      },
+      {
+        "id": 119,
+        "code": "USH-9 V",
+        "name": "Tensione [Sommer USH-9]",
+        "unit": "V",
+        "decimals": 2
+      },
+      {
+        "id": 120,
+        "code": "USH-9 FOC",
+        "name": "Focus segnale [Sommer USH-9]",
+        "unit": "dB",
+        "decimals": 1
+      },
+      {
+        "id": 121,
+        "code": "USH-9 STR",
+        "name": "Forza segnale [Sommer USH-9]",
+        "unit": "dB",
+        "decimals": 1
+      },
+      {
+        "id": 122,
+        "code": "USH-9 HVW",
+        "name": "Ampiezza 50% [Sommer USH-9]",
+        "unit": "%",
+        "decimals": 2
+      },
+      {
+        "id": 123,
+        "code": "USH-9 SNR50",
+        "name": "SNR 50% [Sommer USH-9]",
+        "unit": "%",
+        "decimals": 2
+      },
+      {
+        "id": 124,
+        "code": "USH-9 SNR85",
+        "name": "SNR 85% [Sommer USH-9]",
+        "unit": "%",
+        "decimals": 2
+      },
+      {
+        "id": 125,
+        "code": "USH-9 EA",
+        "name": "Echo Amp. [Sommer USH-9]",
+        "unit": "",
+        "decimals": 2
+      },
+      {
+        "id": 126,
+        "code": "Tn10cm",
+        "name": "Temperatura neve 10 cm",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 77,
+        "code": "Tn340cm",
+        "name": "Temperatura neve 340 cm",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 131,
+        "code": "Tn125cm",
+        "name": "Temperatura neve 125 cm",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 129,
+        "code": "HN",
+        "name": "Neve fresca",
+        "unit": "cm",
+        "decimals": 0
+      },
+      {
+        "id": 130,
+        "code": "U_2",
+        "name": "Igrometro_Test",
+        "unit": "%",
+        "decimals": 1
+      },
+      {
+        "id": 127,
+        "code": "Tmin24h",
+        "name": "Temperatura aria minima 24h",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 128,
+        "code": "Tmax24h",
+        "name": "Temperatura aria massima 24h",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 132,
+        "code": "Tn150cm",
+        "name": "Temperatura neve 150 cm",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 133,
+        "code": "Tn175cm",
+        "name": "Temperatura neve 175 cm",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 134,
+        "code": "Tn200cm",
+        "name": "Temperatura neve 200 cm",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 135,
+        "code": "Tn225cm",
+        "name": "Temperatura neve 225 cm",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 136,
+        "code": "Tn250cm",
+        "name": "Temperatura neve 250 cm",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 137,
+        "code": "VbattR2",
+        "name": "Batteria remota 2",
+        "unit": "Volt",
+        "decimals": 1
+      },
+      {
+        "id": 138,
+        "code": "IDRO OLD",
+        "name": "Idrometro OLD",
+        "unit": "m",
+        "decimals": 2
+      },
+      {
+        "id": 7,
+        "code": "VvMax",
+        "name": "Velocità vento massima",
+        "unit": "m/s",
+        "decimals": 1
+      },
+      {
+        "id": 141,
+        "code": "DvMax1s",
+        "name": "Direzione vento della velocità massima su 1s",
+        "unit": "°N",
+        "decimals": 0
+      },
+      {
+        "id": 140,
+        "code": "Vvmax1s",
+        "name": "Velocità vento massima su 1s",
+        "unit": "m/s",
+        "decimals": 1
+      },
+      {
+        "id": 142,
+        "code": "AC_R",
+        "name": "Presenza rete remota",
+        "unit": "%ON",
+        "decimals": 0
+      },
+      {
+        "id": 145,
+        "code": "T-20",
+        "name": "Temperatura -20",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 146,
+        "code": "T-30",
+        "name": "Temperatura -30",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 147,
+        "code": "T-40",
+        "name": "Temperatura -40",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 148,
+        "code": "T-50",
+        "name": "Temperatura -50",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 149,
+        "code": "Us-5",
+        "name": "Umidità suolo -5cm",
+        "unit": "%VOL",
+        "decimals": 1
+      },
+      {
+        "id": 150,
+        "code": "Us-30",
+        "name": "Umidità suolo -30cm",
+        "unit": "%VOL",
+        "decimals": 1
+      },
+      {
+        "id": 151,
+        "code": "Us-50",
+        "name": "Umidità suolo -50cm",
+        "unit": "%VOL",
+        "decimals": 1
+      },
+      {
+        "id": 143,
+        "code": "STSpluv (RAW)",
+        "name": "Stato Pluv (RAW)",
+        "unit": "sts",
+        "decimals": 0
+      },
+      {
+        "id": 153,
+        "code": "P (alt)",
+        "name": "Pluviometro (secondario)",
+        "unit": "mm",
+        "decimals": 1
+      },
+      {
+        "id": 152,
+        "code": "P (RAW)",
+        "name": "Pluviometro (RAW)",
+        "unit": "mm",
+        "decimals": 1
+      },
+      {
+        "id": 86,
+        "code": "LIV_MARE_IGM",
+        "name": "Livello mare IGM",
+        "unit": "m",
+        "decimals": 2
+      },
+      {
+        "id": 154,
+        "code": "Tm-10",
+        "name": "Temperatura mare a 10 metri",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 155,
+        "code": "Tm-15",
+        "name": "Temperatura mare a 15 metri",
+        "unit": "°C",
+        "decimals": 1
+      },
+      {
+        "id": 156,
+        "code": "Ruv",
+        "name": "Radiazione Ultravioletta",
+        "unit": "W/m2",
+        "decimals": 1
+      }
+    ]
+  }
 }
