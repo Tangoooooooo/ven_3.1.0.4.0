@@ -112,6 +112,8 @@ def process_telegram_commands(prefs):
         return False
 
     filtri = prefs.get("filtri", list())
+    pending = prefs.get("pending_cmd", "")
+
     for upd in updates:
         uid = upd.get("update_id", 0)
         if uid > prefs.get("last_update_id", 0):
@@ -120,6 +122,26 @@ def process_telegram_commands(prefs):
         if str(msg.get("chat", dict()).get("id", "")) != CHAT_ID:
             continue
         text = (msg.get("text") or "").strip()
+        if not text:
+            continue
+
+        if not text.startswith("/") and pending:
+            if pending == "aggiungi":
+                if text.lower() not in [x.lower() for x in filtri]:
+                    filtri.append(text)
+                    send_telegram(f"✅ Aggiunto <b>{text}</b> al monitoraggio.\nUsa <code>/lista</code> per vedere i filtri attivi.")
+                else:
+                    send_telegram(f"ℹ️ <b>{text}</b> è già nella tua lista.")
+            elif pending == "rimuovi":
+                new_f = [x for x in filtri if x.lower() != text.lower()]
+                if len(new_f) < len(filtri):
+                    filtri = new_f
+                    send_telegram(f"🗑️ Rimosso <b>{text}</b> dal monitoraggio.")
+                else:
+                    send_telegram(f"⚠️ <b>{text}</b> non era nella tua lista.")
+            pending = ""
+            continue
+
         if not text.startswith("/"):
             continue
 
@@ -129,17 +151,22 @@ def process_telegram_commands(prefs):
 
         if cmd == "/aggiungi":
             if not arg:
-                send_telegram("ℹ️ Scrivi il nome dopo il comando.\nEsempio: <code>/aggiungi Livenza</code> oppure <code>/aggiungi Portobuffolè</code>")
-            elif arg.lower() not in [x.lower() for x in filtri]:
-                filtri.append(arg)
-                send_telegram(f"✅ Aggiunto <b>{arg}</b> al monitoraggio.\nUsa <code>/lista</code> per vedere i filtri attivi.")
+                pending = "aggiungi"
+                send_telegram("✍️ Scrivi ora il nome del <b>fiume</b> o della <b>stazione</b> da aggiungere (es. <code>Livenza</code> o <code>Portobuffolè</code>):")
             else:
-                send_telegram(f"ℹ️ <b>{arg}</b> è già nella tua lista.")
+                pending = ""
+                if arg.lower() not in [x.lower() for x in filtri]:
+                    filtri.append(arg)
+                    send_telegram(f"✅ Aggiunto <b>{arg}</b> al monitoraggio.")
+                else:
+                    send_telegram(f"ℹ️ <b>{arg}</b> è già nella tua lista.")
 
         elif cmd == "/rimuovi":
             if not arg:
-                send_telegram("ℹ️ Scrivi cosa rimuovere.\nEsempio: <code>/rimuovi Livenza</code>")
+                pending = "rimuovi"
+                send_telegram("✍️ Scrivi ora il nome del <b>fiume</b> o della <b>stazione</b> da rimuovere:")
             else:
+                pending = ""
                 new_f = [x for x in filtri if x.lower() != arg.lower()]
                 if len(new_f) < len(filtri):
                     filtri = new_f
@@ -148,6 +175,7 @@ def process_telegram_commands(prefs):
                     send_telegram(f"⚠️ <b>{arg}</b> non era nella tua lista.")
 
         elif cmd == "/lista":
+            pending = ""
             if not filtri:
                 send_telegram("📋 <b>Filtri attivi:</b> NESSUNO\nStai monitorando <b>tutte le stazioni</b> di Veneto e FVG.")
             else:
@@ -155,13 +183,16 @@ def process_telegram_commands(prefs):
                 send_telegram(f"📋 <b>Stazioni / fiumi monitorati:</b>\n{elenco}")
 
         elif cmd == "/tutte":
+            pending = ""
             filtri = list()
             send_telegram("🌍 Filtri azzerati: ora monitori <b>tutte le stazioni</b> di Veneto e FVG.")
 
         elif cmd == "/stato":
+            pending = ""
             ask_stato = True
 
     prefs["filtri"] = filtri
+    prefs["pending_cmd"] = pending
     return ask_stato
 def extract_arpav_val(dato_el):
     for child in list(dato_el):
@@ -189,9 +220,9 @@ def fetch_arpav_station(st_info):
             ]).upper()
             if "IDRO" not in param_all and "LIVELLO" not in param_all:
                 continue
-            s1 = to_float(sens.findtext("SOGLIA1") or sens.attrib.get("SOGLIA1"))
-            s2 = to_float(sens.findtext("SOGLIA2") or sens.attrib.get("SOGLIA2"))
-            s3 = to_float(sens.findtext("SOGLIA3") or sens.attrib.get("SOGLIA3"))
+            s1 = to_float(sens.findtext("SOGLIA1") or sens.attrib.get("SOGLIA1") or st_info.get("s1"))
+            s2 = to_float(sens.findtext("SOGLIA2") or sens.attrib.get("SOGLIA2") or st_info.get("s2"))
+            s3 = to_float(sens.findtext("SOGLIA3") or sens.attrib.get("SOGLIA3") or st_info.get("s3"))
             dati = list(sens.findall(".//DATI")) + list(sens.findall(".//DATO")) + list(sens.findall(".//MISURA"))
             if not dati:
                 continue
@@ -240,6 +271,9 @@ def get_arpav_all():
                 "prov": (st.findtext("PROVINCIA") or "").strip(),
                 "fiume": fiume,
                 "link": link,
+                "s1": to_float(st.findtext("SOGLIA1") or st.attrib.get("SOGLIA1")),
+                "s2": to_float(st.findtext("SOGLIA2") or st.attrib.get("SOGLIA2")),
+                "s3": to_float(st.findtext("SOGLIA3") or st.attrib.get("SOGLIA3")),
             })
 
     with ThreadPoolExecutor(max_workers=15) as ex:
@@ -310,9 +344,9 @@ def get_fvg_all():
                     val /= 100.0
                     if prev is not None:
                         prev /= 100.0
-                s1 = to_float(s.get("threshold1") or s.get("warningThreshold") or s.get("soglia1"))
-                s2 = to_float(s.get("threshold2") or s.get("preAlarmThreshold") or s.get("soglia2"))
-                s3 = to_float(s.get("threshold3") or s.get("alarmThreshold") or s.get("soglia3"))
+                s1 = to_float(s.get("threshold1") or s.get("warningThreshold") or s.get("soglia1") or st.get("threshold1"))
+                s2 = to_float(s.get("threshold2") or s.get("preAlarmThreshold") or s.get("soglia2") or st.get("threshold2"))
+                s3 = to_float(s.get("threshold3") or s.get("alarmThreshold") or s.get("soglia3") or st.get("threshold3"))
                 if unit == "cm":
                     if s1: s1 /= 100.0
                     if s2: s2 /= 100.0
@@ -342,7 +376,7 @@ def get_fvg_all():
 
 if __name__ == "__main__":
     stato = load_json(STATE_FILE, dict())
-    prefs = load_json(PREF_FILE, {"filtri": list(), "last_update_id": 0})
+    prefs = load_json(PREF_FILE, {"filtri": list(), "last_update_id": 0, "pending_cmd": ""})
 
     ask_stato = process_telegram_commands(prefs)
     filtri = prefs.get("filtri", list())
@@ -392,6 +426,7 @@ if __name__ == "__main__":
         if righe_stato:
             titolo = "📊 <b>Stazioni scelte:</b>\n" if filtri else "⚠️ <b>Stazioni attualmente sopra soglia:</b>\n"
             send_telegram(titolo + "\n".join(righe_stato))
+        else:
         else:
             send_telegram("✅ Nessuna stazione sopra soglia (o nessuna stazione trovata con i filtri attuali).")
 
