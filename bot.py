@@ -172,11 +172,19 @@ def check_fvg(state):
         sr = requests.get(FVG_BASE + "/stations", headers=HEADERS, timeout=20, verify=False)
         if sr.status_code != 200:
             return f"FVG HTTP {sr.status_code}"
-        stations = sr.json()
+        raw = sr.json()
+        if isinstance(raw, dict):
+            stations = raw.get("stations") or raw.get("data") or raw.get("items") or list(raw.values())
+        elif isinstance(raw, list):
+            stations = raw
+        else:
+            return f"FVG formato imprevisto: {type(raw).__name__}"
     except Exception as e:
         return f"FVG err: {type(e).__name__}: {str(e)[:50]}"
 
     def fetch_fvg_st(st):
+        if not isinstance(st, dict):
+            return []
         sid = st.get("id")
         if not sid:
             return []
@@ -185,7 +193,12 @@ def check_fvg(state):
             r = requests.get(f"{FVG_BASE}/stations/{sid}/sensors", headers=HEADERS, timeout=15, verify=False)
             if r.status_code != 200:
                 return []
-            for s in r.json():
+            sdata = r.json()
+            if isinstance(sdata, dict):
+                sdata = sdata.get("sensors") or sdata.get("data") or list(sdata.values())
+            for s in sdata:
+                if not isinstance(s, dict):
+                    continue
                 unit = str(s.get("unit") or "").lower()
                 name = str(s.get("name") or s.get("type") or "").lower()
                 if "idro" not in name and "livello" not in name and unit not in ("m", "cm"):
@@ -246,19 +259,3 @@ def check_fvg(state):
                 f"📏 <b>Livello rilevato:</b> <b>{val:.2f}m</b>\n"
                 f"🚧 <b>Livello di guardia:</b> {s1:.2f}m\n"
                 f"📉 <b>Tendenza rilevata:</b> {tend}\n\n"
-                f"📌 <i>Fonte: Protezione Civile della Regione Friuli Venezia Giulia</i>"
-            )
-            send_telegram(msg)
-
-        state[key] = {"soglia": new_soglia, "val": val, "ora": ora}
-
-    return f"FVG: {len(all_res)} idro ({soglia_count} con soglia)"
-
-if __name__ == "__main__":
-    stato = load_state()
-    first_run = (len(stato) == 0)
-    res_ven = check_arpav(stato)
-    res_fvg = check_fvg(stato)
-    save_state(stato)
-    if first_run:
-        send_telegram(f"🤖 <b>Diagnostica avvio bot:</b>\n• {res_ven}\n• {res_fvg}\n• Stazioni attive monitorate: <b>{len(stato)}</b>")
