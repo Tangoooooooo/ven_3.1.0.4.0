@@ -10,8 +10,9 @@ import requests
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 TOKEN = os.environ["TELEGRAM_TOKEN"]
-CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
+CHAT_ID = str(os.environ["TELEGRAM_CHAT_ID"]).strip()
 STATE_FILE = "stato.json"
+PREF_FILE = "preferenze.json"
 
 TG_BASE = "".join(["https://", "api.telegram.org/bot"])
 ARPAV_BASE = "".join(["https://", "meteo.arpa.veneto.it/meteo/dati_meteo/xml/"])
@@ -19,19 +20,27 @@ FVG_BASE = "".join(["https://", "monitor.protezionecivile.fvg.it/api"])
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
 
-def load_state():
-    if os.path.exists(STATE_FILE):
-        with open(STATE_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    return {}
+def load_json(path, default):
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return default
+    return default
 
-def save_state(state):
-    with open(STATE_FILE, "w", encoding="utf-8") as f:
-        json.dump(state, f, indent=2, ensure_ascii=False)
+def save_json(path, data):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
 
 def send_telegram(text):
     url = TG_BASE + TOKEN + "/sendMessage"
-    requests.post(url, json={"chat_id": CHAT_ID, "text": text, "parse_mode": "HTML"}, timeout=15)
+    for i in range(0, len(text), 3800):
+        requests.post(
+            url,
+            json={"chat_id": CHAT_ID, "text": text[i:i+3800], "parse_mode": "HTML"},
+            timeout=15,
+        )
 
 def to_float(x):
     if x is None:
@@ -50,19 +59,116 @@ def calc_level(val, s1, s2, s3):
         return 1
     return 0
 
-def label_criticita(liv):
+def badge_criticita(liv):
     return {
-        0: "RIENTRO NORMALITÀ (CODICE VERDE)",
-        1: "CODICE GIALLO (GUARDIA)",
-        2: "CODICE ARANCIONE (PREALLARME)",
-        3: "CODICE ROSSO (ALLARME)",
+        0: ("🟢", "CODICE VERDE"),
+        1: ("🟡", "CODICE GIALLO"),
+        2: ("🟠", "CODICE ARANCIONE"),
+        3: ("🔴", "CODICE ROSSO"),
     }[liv]
 
+def split_data_ora(ts):
+    s = str(ts or "").strip()
+    if " " in s:
+        p = s.split(" ", 1)
+        return p[0], p[1][:5]
+    if "T" in s:
+        p = s.split("T", 1)
+        return p[0], p[1][:5]
+    return s or "00/00/00", "00:00"
+
+def format_alert(item, old_soglia, new_soglia, tend):
+    pallino, codice = badge_criticita(new_soglia)
+    data_str, ora_str = split_data_ora(item["ora"])
+    return (
+        f"<i>🕗 Rilevamento</i>  del  <b>{data_str}</b> ore <b>{ora_str}</b>\n\n"
+        f"<i>🚨 Regione:</i> <b>{item['reg']}</b>\n\n"
+        f"{pallino} <i>Allertamento Criticità:</i> <b>{codice}</b>\n\n"
+        f"🌊 <i>Fiume:</i>  <b>{item['fiume']}</b>\n\n"
+        f"❗️ <i>Livello rilevato:</i> <b>{item['val']:.2f}m</b>\n\n"
+        f"⚠️ <i>Livello di guardia:</i> <b>{item['s1']:.2f}m</b>\n\n"
+        f"<i>📉  Tendenza rilevata:</i> <b>{tend}</b>\n\n"
+        f"<i>📍 Stazione:</i>\n"
+        f" <b>{item['nome']}</b>\n\n"
+        f"<i>Fonte: {item['fonte']}</i>"
+    )
+
+def match_filtri(staz_text, filtri):
+    if not filtri:
+        return True
+    t = staz_text.lower()
+    return any(f.lower() in t for f in filtri)
+
+def process_telegram_commands(prefs):
+    offset = prefs.get("last_update_id", 0)
+    url = f"{TG_BASE}{TOKEN}/getUpdates?offset={offset + 1}&timeout=5"
+    ask_stato = False
+    try:
+        r = requests.get(url, timeout=15)
+        if r.status_code != 200:
+            return False
+        updates = r.json().get("result", list())
+    except Exception:
+        return False
+
+    filtri = prefs.get("filtri", list())
+    for upd in updates:
+        uid = upd.get("update_id", 0)
+        if uid > prefs.get("last_update_id", 0):
+            prefs["last_update_id"] = uid
+        msg = upd.get("message") or dict()
+        if str(msg.get("chat", dict()).get("id", "")) != CHAT_ID:
+            continue
+        text = (msg.get("text") or "").strip()
+        if not text.startswith("/"):
+            continue
+
+        parts = text.split(maxsplit=1)
+        cmd = parts[0].lower().split("@")[0]
+        arg = parts[1].strip() if len(parts) > 1 else ""
+
+        if cmd == "/aggiungi":
+            if not arg:
+                send_telegram("ℹ️ Scrivi il nome dopo il comando.\nEsempio: <code>/aggiungi Livenza</code> oppure <code>/aggiungi Portobuffolè</code>")
+            elif arg.lower() not in [x.lower() for x in filtri]:
+                filtri.append(arg)
+                send_telegram(f"✅ Aggiunto <b>{arg}</b> al monitoraggio.\nUsa <code>/lista</code> per vedere i filtri attivi.")
+            else:
+                send_telegram(f"ℹ️ <b>{arg}</b> è già nella tua lista.")
+
+        elif cmd == "/rimuovi":
+            if not arg:
+                send_telegram("ℹ️ Scrivi cosa rimuovere.\nEsempio: <code>/rimuovi Livenza</code>")
+            else:
+                new_f = [x for x in filtri if x.lower() != arg.lower()]
+                if len(new_f) < len(filtri):
+                    filtri = new_f
+                    send_telegram(f"🗑️ Rimosso <b>{arg}</b> dal monitoraggio.")
+                else:
+                    send_telegram(f"⚠️ <b>{arg}</b> non era nella tua lista.")
+
+        elif cmd == "/lista":
+            if not filtri:
+                send_telegram("📋 <b>Filtri attivi:</b> NESSUNO\nStai monitorando <b>tutte le stazioni</b> di Veneto e FVG.")
+            else:
+                elenco = "\n".join(f"• {x}" for x in filtri)
+                send_telegram(f"📋 <b>Stazioni / fiumi monitorati:</b>\n{elenco}")
+
+        elif cmd == "/tutte":
+            filtri = list()
+            send_telegram("🌍 Filtri azzerati: ora monitori <b>tutte le stazioni</b> di Veneto e FVG.")
+
+        elif cmd == "/stato":
+            ask_stato = True
+
+    prefs["filtri"] = filtri
+    return ask_stato
 def extract_arpav_val(dato_el):
-    vm = dato_el.findtext("VM")
-    if vm is not None:
-        return to_float(vm)
-    return to_float(dato_el.text or dato_el.attrib.get("VALORE"))
+    for child in list(dato_el):
+        v = to_float(child.text)
+        if v is not None:
+            return v
+    return to_float(dato_el.text or dato_el.attrib.get("VALORE") or dato_el.attrib.get("VM"))
 
 def fetch_arpav_station(st_info):
     link = st_info["link"]
@@ -74,13 +180,19 @@ def fetch_arpav_station(st_info):
             return None
         root = ET.fromstring(r.content)
         for sens in root.findall(".//SENSORE"):
-            stype = (sens.findtext("TYPE") or sens.attrib.get("PARAMNM") or "").upper()
-            if "LIVIDRO" not in stype and "IDRO" not in stype:
+            param_all = " ".join([
+                str(sens.findtext("TYPE") or ""),
+                str(sens.findtext("PARAMNM") or ""),
+                str(sens.findtext("NOME") or ""),
+                str(sens.attrib.get("PARAMNM") or ""),
+                str(sens.attrib.get("TYPE") or ""),
+            ]).upper()
+            if "IDRO" not in param_all and "LIVELLO" not in param_all:
                 continue
             s1 = to_float(sens.findtext("SOGLIA1") or sens.attrib.get("SOGLIA1"))
             s2 = to_float(sens.findtext("SOGLIA2") or sens.attrib.get("SOGLIA2"))
             s3 = to_float(sens.findtext("SOGLIA3") or sens.attrib.get("SOGLIA3"))
-            dati = sens.findall(".//DATI") or sens.findall(".//MISURA")
+            dati = list(sens.findall(".//DATI")) + list(sens.findall(".//DATO")) + list(sens.findall(".//MISURA"))
             if not dati:
                 continue
             last = dati[-1]
@@ -89,10 +201,13 @@ def fetch_arpav_station(st_info):
             if len(ora) == 12 and ora.isdigit():
                 ora = f"{ora[6:8]}/{ora[4:6]}/{ora[2:4]} {ora[8:10]}:{ora[10:12]}"
             prev = extract_arpav_val(dati[-2]) if len(dati) >= 2 else None
+            prov_str = f"({st_info['prov']})" if st_info["prov"] else ""
             return {
-                "id": st_info["id"],
-                "nome": st_info["nome"],
-                "prov": st_info["prov"],
+                "reg": "PROTEZIONE CIVILE REGIONE DEL VENETO",
+                "fonte": "ARPAV Veneto (dati non validati)",
+                "key": f"VEN_{st_info['id']}",
+                "nome": f"{st_info['nome']} {prov_str}".strip(),
+                "fiume": st_info["fiume"],
                 "val": val,
                 "prev": prev,
                 "ora": ora,
@@ -104,121 +219,113 @@ def fetch_arpav_station(st_info):
         return None
     return None
 
-def check_arpav(state):
+def get_arpav_all():
     try:
         r = requests.get(ARPAV_BASE + "stazioni.xml", headers=HEADERS, timeout=20, verify=False)
         if r.status_code != 200:
-            return f"ARPAV HTTP {r.status_code}"
+            return list(), f"ARPAV HTTP {r.status_code}"
         root = ET.fromstring(r.content)
     except Exception as e:
-        return f"ARPAV err: {str(e)[:50]}"
+        return list(), f"ARPAV err: {str(e)[:40]}"
 
-    st_list = []
+    st_list = list()
     for st in root.findall(".//STAZIONE"):
         nome = (st.findtext("NOME") or "").strip()
         link = (st.findtext("LINKSTAZ") or "").strip()
+        fiume = (st.findtext("CORSO_ACQUA") or st.findtext("FIUME") or "Bacino Veneto").strip()
         if link:
             st_list.append({
                 "id": (st.findtext("IDSTAZ") or nome).strip(),
                 "nome": nome,
                 "prov": (st.findtext("PROVINCIA") or "").strip(),
+                "fiume": fiume,
                 "link": link,
             })
 
-    idro_count = 0
-    soglia_count = 0
     with ThreadPoolExecutor(max_workers=15) as ex:
-        results = list(ex.map(fetch_arpav_station, st_list))
+        results = [x for x in ex.map(fetch_arpav_station, st_list) if x and x["val"] is not None]
+    con_soglia = [x for x in results if x["s1"] is not None and x["s1"] > 0]
+    return results, f"ARPAV: {len(results)} idro ({len(con_soglia)} con soglia)"
 
-    for res in results:
-        if not res or res["val"] is None:
-            continue
-        idro_count += 1
-        s1, s2, s3 = res["s1"], res["s2"], res["s3"]
-        if s1 is None or s1 <= 0:
-            continue
-        soglia_count += 1
-        val = res["val"]
-        ora = res["ora"]
-        tend = f"{val - res['prev']:+.2f}" if res["prev"] is not None else "N.D."
-
-        key = f"VEN_{res['id']}"
-        old_soglia = state.get(key, {}).get("soglia", 0)
-        new_soglia = calc_level(val, s1, s2, s3)
-
-        if new_soglia != old_soglia:
-            staz_label = f"{res['nome']} {res['prov']}".strip()
-            msg = (
-                f"🌊 <b>Rilevamento del {ora}</b>\n\n"
-                f"🏛️ <b>Regione:</b> PROTEZIONE CIVILE VENETO\n"
-                f"⚠️ <b>Allertamento Criticità:</b> <b>{label_criticita(new_soglia)}</b>\n"
-                f"🔄 <b>Variazione:</b> Soglia {old_soglia} → Soglia {new_soglia}\n\n"
-                f"📍 <b>Stazione:</b> {staz_label}\n\n"
-                f"📏 <b>Livello rilevato:</b> <b>{val:.2f}m</b>\n"
-                f"🚧 <b>Livello di guardia:</b> {s1:.2f}m\n"
-                f"📉 <b>Tendenza rilevata:</b> {tend}\n\n"
-                f"📌 <i>Fonte: ARPAV Veneto (dati non validati)</i>"
-            )
-            send_telegram(msg)
-
-        state[key] = {"soglia": new_soglia, "val": val, "ora": ora}
-
-    return f"ARPAV: {idro_count} idro ({soglia_count} con soglia)"
-
-def check_fvg(state):
+def get_fvg_all():
     try:
         sr = requests.get(FVG_BASE + "/stations", headers=HEADERS, timeout=20, verify=False)
         if sr.status_code != 200:
-            return f"FVG HTTP {sr.status_code}"
+            return list(), f"FVG HTTP {sr.status_code}"
         raw = sr.json()
-        if isinstance(raw, dict):
-            stations = raw.get("stations") or raw.get("data") or raw.get("items") or list(raw.values())
-        elif isinstance(raw, list):
-            stations = raw
-        else:
-            return f"FVG formato: {type(raw).__name__}"
+        stations = raw if isinstance(raw, list) else (raw.get("stations") or raw.get("data") or list(raw.values()))
     except Exception as e:
-        return f"FVG err: {type(e).__name__}: {str(e)[:50]}"
+        return list(), f"FVG err: {str(e)[:40]}"
 
     def fetch_fvg_st(st):
         if not isinstance(st, dict):
-            return []
+            return list()
         sid = st.get("id")
         if not sid:
-            return []
-        out = []
+            return list()
+        out = list()
         try:
-            r = requests.get(f"{FVG_BASE}/stations/{sid}/sensors", headers=HEADERS, timeout=15, verify=False)
-            if r.status_code != 200:
-                return []
-            sdata = r.json()
+            rs = requests.get(f"{FVG_BASE}/stations/{sid}/sensors", headers=HEADERS, timeout=15, verify=False)
+            if rs.status_code != 200:
+                return list()
+            sdata = rs.json()
             if isinstance(sdata, dict):
                 sdata = sdata.get("sensors") or sdata.get("data") or list(sdata.values())
+
+            idro_sensors = dict()
             for s in sdata:
                 if not isinstance(s, dict):
                     continue
+                txt = json.dumps(s).lower()
                 unit = str(s.get("unit") or "").lower()
-                name = str(s.get("name") or s.get("type") or "").lower()
-                if "idro" not in name and "livello" not in name and unit not in ("m", "cm"):
+                if "idro" in txt or "livello" in txt or unit in ("m", "cm"):
+                    idro_sensors[s.get("id")] = s
+            if not idro_sensors:
+                return list()
+
+            rm = requests.get(f"{FVG_BASE}/stations/{sid}/measures", headers=HEADERS, timeout=15, verify=False)
+            if rm.status_code != 200:
+                return list()
+            mdata = rm.json()
+            if isinstance(mdata, dict):
+                mdata = mdata.get("measures") or mdata.get("data") or list(mdata.values())
+
+            by_sens = dict()
+            for m in mdata:
+                if not isinstance(m, dict):
                     continue
-                val = to_float(s.get("lastValue") or (s.get("lastMeasure") or {}).get("value"))
+                sens_id = m.get("sensor_id") or m.get("sensorId")
+                if sens_id in idro_sensors:
+                    by_sens.setdefault(sens_id, list()).append(m)
+
+            for sens_id, mlist in by_sens.items():
+                s = idro_sensors[sens_id]
+                unit = str(s.get("unit") or "").lower()
+                last = mlist[-1]
+                val = to_float(last.get("value"))
                 if val is None:
                     continue
+                prev = to_float(mlist[-2].get("value")) if len(mlist) >= 2 else None
                 if unit == "cm":
                     val /= 100.0
-                s1 = to_float(s.get("threshold1") or s.get("warningThreshold"))
-                s2 = to_float(s.get("threshold2") or s.get("preAlarmThreshold"))
-                s3 = to_float(s.get("threshold3") or s.get("alarmThreshold"))
+                    if prev is not None:
+                        prev /= 100.0
+                s1 = to_float(s.get("threshold1") or s.get("warningThreshold") or s.get("soglia1"))
+                s2 = to_float(s.get("threshold2") or s.get("preAlarmThreshold") or s.get("soglia2"))
+                s3 = to_float(s.get("threshold3") or s.get("alarmThreshold") or s.get("soglia3"))
                 if unit == "cm":
                     if s1: s1 /= 100.0
                     if s2: s2 /= 100.0
                     if s3: s3 /= 100.0
-                ora = (s.get("lastMeasure") or {}).get("timestamp") or datetime.now(ZoneInfo("Europe/Rome")).strftime("%d/%m/%y %H:%M")
+                ora = last.get("timestamp") or last.get("date") or datetime.now(ZoneInfo("Europe/Rome")).strftime("%d/%m/%y %H:%M")
                 out.append({
-                    "id": f"{sid}_{s.get('id', '')}",
+                    "reg": "PROTEZIONE CIVILE REGIONE AUTONOMA FRIULI VENEZIA GIULIA",
+                    "fonte": "Protezione Civile della Regione Friuli Venezia Giulia",
+                    "key": f"FVG_{sid}_{sens_id}",
                     "nome": st.get("name") or f"Stazione {sid}",
                     "fiume": st.get("river") or st.get("basin") or "Bacino FVG",
                     "val": val,
+                    "prev": prev,
                     "ora": ora,
                     "s1": s1,
                     "s2": s2,
@@ -229,47 +336,67 @@ def check_fvg(state):
         return out
 
     with ThreadPoolExecutor(max_workers=12) as ex:
-        all_res = [item for sub in ex.map(fetch_fvg_st, stations) for item in sub]
-
-    soglia_count = 0
-    for res in all_res:
-        s1, s2, s3 = res["s1"], res["s2"], res["s3"]
-        if s1 is None or s1 <= 0:
-            continue
-        soglia_count += 1
-        val = res["val"]
-        ora = res["ora"]
-        key = f"FVG_{res['id']}"
-        old_data = state.get(key, {})
-        old_soglia = old_data.get("soglia", 0)
-        old_val = old_data.get("val")
-        tend = f"{val - old_val:+.2f}" if old_val is not None else "N.D."
-        new_soglia = calc_level(val, s1, s2, s3)
-
-        if new_soglia != old_soglia:
-            msg = (
-                f"🌊 <b>Rilevamento del {ora}</b>\n\n"
-                f"🏛️ <b>Regione:</b> PROTEZIONE CIVILE FVG\n"
-                f"⚠️ <b>Allertamento Criticità:</b> <b>{label_criticita(new_soglia)}</b>\n"
-                f"🔄 <b>Variazione:</b> Soglia {old_soglia} → Soglia {new_soglia}\n\n"
-                f"📍 <b>Stazione:</b> {res['nome']}\n"
-                f"🏞️ <b>Fiume:</b> {res['fiume']}\n\n"
-                f"📏 <b>Livello rilevato:</b> <b>{val:.2f}m</b>\n"
-                f"🚧 <b>Livello di guardia:</b> {s1:.2f}m\n"
-                f"📉 <b>Tendenza rilevata:</b> {tend}\n\n"
-                f"📌 <i>Fonte: Protezione Civile della Regione Friuli Venezia Giulia</i>"
-            )
-            send_telegram(msg)
-        state[key] = {"soglia": new_soglia, "val": val, "ora": ora}
-
-    return f"FVG: {len(all_res)} idro ({soglia_count} con soglia)"
+        results = [item for sub in ex.map(fetch_fvg_st, stations) for item in sub]
+    con_soglia = [x for x in results if x["s1"] is not None and x["s1"] > 0]
+    return results, f"FVG: {len(results)} idro ({len(con_soglia)} con soglia)"
 
 if __name__ == "__main__":
-    stato = load_state()
-    first_run = (len(stato) == 0)
-    res_ven = check_arpav(stato)
-    res_fvg = check_fvg(stato)
-    save_state(stato)
-    if first_run:
-        send_telegram(f"🤖 <b>Diagnostica avvio bot:</b>\n• {res_ven}\n• {res_fvg}\n• Stazioni attive monitorate: <b>{len(stato)}</b>")
+    stato = load_json(STATE_FILE, dict())
+    prefs = load_json(PREF_FILE, {"filtri": list(), "last_update_id": 0})
 
+    ask_stato = process_telegram_commands(prefs)
+    filtri = prefs.get("filtri", list())
+
+    ven_all, res_ven = get_arpav_all()
+    fvg_all, res_fvg = get_fvg_all()
+    all_stations = ven_all + fvg_all
+
+    first_run = (len(stato) == 0)
+    righe_stato = list()
+
+    for item in all_stations:
+        full_label = f"{item['nome']} {item['fiume']}"
+        if not match_filtri(full_label, filtri):
+            continue
+
+        val = item["val"]
+        s1, s2, s3 = item["s1"], item["s2"], item["s3"]
+        if item["prev"] is not None:
+            diff = val - item["prev"]
+            segno = "+" if diff >= 0 else "-"
+            tend = f"{segno} {abs(diff):.2f}"
+        else:
+            tend = "N.D."
+
+        if ask_stato and filtri:
+            s_txt = f" (guardia {s1:.2f}m)" if s1 and s1 > 0 else ""
+            righe_stato.append(f"• <b>{item['nome']}</b>: <b>{val:.2f}m</b>{s_txt}")
+
+        if s1 is None or s1 <= 0:
+            continue
+
+        key = item["key"]
+        old_soglia = stato.get(key, dict()).get("soglia", 0)
+        new_soglia = calc_level(val, s1, s2, s3)
+
+        if ask_stato and not filtri and new_soglia > 0:
+            _, cod_txt = badge_criticita(new_soglia)
+            righe_stato.append(f"• <b>{item['nome']}</b>: <b>{val:.2f}m</b> ({cod_txt})")
+
+        if new_soglia != old_soglia:
+            send_telegram(format_alert(item, old_soglia, new_soglia, tend))
+
+        stato[key] = {"soglia": new_soglia, "val": val, "ora": item["ora"]}
+
+    if ask_stato:
+        if righe_stato:
+            titolo = "📊 <b>Stazioni scelte:</b>\n" if filtri else "⚠️ <b>Stazioni attualmente sopra soglia:</b>\n"
+            send_telegram(titolo + "\n".join(righe_stato))
+        else:
+            send_telegram("✅ Nessuna stazione sopra soglia (o nessuna stazione trovata con i filtri attuali).")
+
+    save_json(STATE_FILE, stato)
+    save_json(PREF_FILE, prefs)
+
+    if first_run:
+        send_telegram(f"🤖 <b>Diagnostica avvio bot:</b>\n• {res_ven}\n• {res_fvg}\n• Stazioni salvate: <b>{len(stato)}</b>")
