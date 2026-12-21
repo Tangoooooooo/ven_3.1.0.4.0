@@ -29,9 +29,9 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python bot.py
 
-      - name: Salva memoria stati
+      - name: Salva memoria stati e preferenze
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add stato.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Aggiorna stato soglie" && git push)
+          git add stato.json preferenze.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Aggiorna stato e preferenze" && git push)
