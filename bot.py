@@ -1,10 +1,13 @@
 import os
 import json
+import urllib3
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from concurrent.futures import ThreadPoolExecutor
 import requests
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 TOKEN = os.environ["TELEGRAM_TOKEN"]
 CHAT_ID = os.environ["TELEGRAM_CHAT_ID"]
@@ -12,7 +15,6 @@ STATE_FILE = "stato.json"
 
 TG_BASE = "".join(["https://", "api.telegram.org/bot"])
 ARPAV_BASE = "".join(["https://", "meteo.arpa.veneto.it/meteo/dati_meteo/xml/"])
-ARPAV_API = "".join(["https://", "www.arpa.veneto.it/dati-ambientali/dati-in-diretta/meteo-idro-nivo/livelloidrometrico"])
 FVG_BASE = "".join(["https://", "monitor.protezionecivile.fvg.it/api"])
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
@@ -56,12 +58,18 @@ def label_criticita(liv):
         3: "CODICE ROSSO (ALLARME)",
     }[liv]
 
+def extract_arpav_val(dato_el):
+    vm = dato_el.findtext("VM")
+    if vm is not None:
+        return to_float(vm)
+    return to_float(dato_el.text or dato_el.attrib.get("VALORE"))
+
 def fetch_arpav_station(st_info):
     link = st_info["link"]
     if not link:
         return None
     try:
-        r = requests.get(ARPAV_BASE + link, headers=HEADERS, timeout=15)
+        r = requests.get(ARPAV_BASE + link, headers=HEADERS, timeout=15, verify=False)
         if r.status_code != 200:
             return None
         root = ET.fromstring(r.content)
@@ -76,13 +84,16 @@ def fetch_arpav_station(st_info):
             if not dati:
                 continue
             last = dati[-1]
-            val = to_float(last.text or last.attrib.get("VALORE"))
+            val = extract_arpav_val(last)
             ora = last.attrib.get("ISTANTE") or last.attrib.get("DATA") or ""
-            prev = to_float(dati[-2].text or dati[-2].attrib.get("VALORE")) if len(dati) >= 2 else None
+            if len(ora) == 12 and ora.isdigit():
+                ora = f"{ora[6:8]}/{ora[4:6]}/{ora[2:4]} {ora[8:10]}:{ora[10:12]}"
+            prev = extract_arpav_val(dati[-2]) if len(dati) >= 2 else None
             return {
                 "id": st_info["id"],
                 "nome": st_info["nome"],
                 "prov": st_info["prov"],
+                "comune": st_info["comune"],
                 "val": val,
                 "prev": prev,
                 "ora": ora,
@@ -96,12 +107,12 @@ def fetch_arpav_station(st_info):
 
 def check_arpav(state):
     try:
-        r = requests.get(ARPAV_BASE + "stazioni.xml", headers=HEADERS, timeout=20)
+        r = requests.get(ARPAV_BASE + "stazioni.xml", headers=HEADERS, timeout=20, verify=False)
         if r.status_code != 200:
             return f"ARPAV HTTP {r.status_code}"
         root = ET.fromstring(r.content)
     except Exception as e:
-        return f"ARPAV err: {str(e)[:40]}"
+        return f"ARPAV err: {str(e)[:50]}"
 
     st_list = []
     for st in root.findall(".//STAZIONE"):
@@ -112,12 +123,13 @@ def check_arpav(state):
                 "id": (st.findtext("IDSTAZ") or nome).strip(),
                 "nome": nome,
                 "prov": (st.findtext("PROVINCIA") or "").strip(),
+                "comune": (st.findtext("COMUNE") or "").strip(),
                 "link": link,
             })
 
     idro_count = 0
     soglia_count = 0
-    with ThreadPoolExecutor(max_workers=12) as ex:
+    with ThreadPoolExecutor(max_workers=15) as ex:
         results = list(ex.map(fetch_arpav_station, st_list))
 
     for res in results:
@@ -157,12 +169,12 @@ def check_arpav(state):
 
 def check_fvg(state):
     try:
-        sr = requests.get(FVG_BASE + "/stations", headers=HEADERS, timeout=20)
+        sr = requests.get(FVG_BASE + "/stations", headers=HEADERS, timeout=20, verify=False)
         if sr.status_code != 200:
-            return f"FVG stations HTTP {sr.status_code}"
+            return f"FVG HTTP {sr.status_code}"
         stations = sr.json()
     except Exception as e:
-        return f"FVG err: {str(e)[:40]}"
+        return f"FVG err: {type(e).__name__}: {str(e)[:50]}"
 
     def fetch_fvg_st(st):
         sid = st.get("id")
@@ -170,7 +182,7 @@ def check_fvg(state):
             return []
         out = []
         try:
-            r = requests.get(f"{FVG_BASE}/stations/{sid}/sensors", headers=HEADERS, timeout=15)
+            r = requests.get(f"{FVG_BASE}/stations/{sid}/sensors", headers=HEADERS, timeout=15, verify=False)
             if r.status_code != 200:
                 return []
             for s in r.json():
