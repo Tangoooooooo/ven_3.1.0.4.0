@@ -1,1 +1,836 @@
-{}
+{
+  "VEN_101": {
+    "nome": "Porto Tolle - Pradon (RO)",
+    "soglia": 0,
+    "val": 1007.9,
+    "ora": "21/12/26 21:00"
+  },
+  "VEN_118": {
+    "nome": "Bardolino - Calmasino (VR)",
+    "soglia": 0,
+    "val": 1006.4,
+    "ora": "21/12/26 21:00"
+  },
+  "VEN_134": {
+    "nome": "Malo (VI)",
+    "soglia": 0,
+    "val": 1006.7,
+    "ora": "21/12/26 21:00"
+  },
+  "VEN_160": {
+    "nome": "Cavallino Treporti (VE)",
+    "soglia": 0,
+    "val": 1006.8,
+    "ora": "21/12/26 21:00"
+  },
+  "VEN_170": {
+    "nome": "Teolo (PD)",
+    "soglia": 0,
+    "val": 1006.5,
+    "ora": "21/12/26 21:00"
+  },
+  "VEN_220": {
+    "nome": "Treviso (TV)",
+    "soglia": 0,
+    "val": 1006.7,
+    "ora": "21/12/26 21:00"
+  },
+  "VEN_252": {
+    "nome": "Venezia - Istituto Cavanis (VE)",
+    "soglia": 0,
+    "val": 1006.4,
+    "ora": "21/12/26 21:00"
+  },
+  "VEN_264": {
+    "nome": "Belluno - aeroporto (BL)",
+    "soglia": 0,
+    "val": 1010.7,
+    "ora": "21/12/26 21:00"
+  },
+  "VEN_662": {
+    "nome": "Eraclea - Torre di Fine (VE)",
+    "soglia": 0,
+    "val": 1006.5,
+    "ora": "21/12/26 21:00"
+  },
+  "VEN_663": {
+    "nome": "Pila - Porto Peschereccio (Porto Tolle) (RO)",
+    "soglia": 0,
+    "val": 1007.1,
+    "ora": "21/12/26 21:00"
+  },
+  "FVG_18_24": {
+    "nome": "Caltea",
+    "soglia": 0,
+    "val": 1.13,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_21_23": {
+    "nome": "Casera Pradut",
+    "soglia": 0,
+    "val": 0.25,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_7_24": {
+    "nome": "Attimis",
+    "soglia": 0,
+    "val": 0.71,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_22_23": {
+    "nome": "Casera Zoufplan bassa",
+    "soglia": 0,
+    "val": 0.41,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_9_24": {
+    "nome": "Azzida",
+    "soglia": 0,
+    "val": 0.61,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_12_24": {
+    "nome": "Basaldella",
+    "soglia": 0,
+    "val": 0.83,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_587_24": {
+    "nome": "Gorgazzo Idro",
+    "soglia": 0,
+    "val": 1.2,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_17_24": {
+    "nome": "Cà Zul invaso",
+    "soglia": 0,
+    "val": 588.23,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_49_24": {
+    "nome": "Corno di Rosazzo",
+    "soglia": 0,
+    "val": 0.43,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_19_23": {
+    "nome": "Campone",
+    "soglia": 0,
+    "val": 0.03,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_573_24": {
+    "nome": "Chiarisacco F. Corno",
+    "soglia": 0,
+    "val": 1.26,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_530_23": {
+    "nome": "Forni di sopra",
+    "soglia": 0,
+    "val": 0.03,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_16_24": {
+    "nome": "Cà Selva invaso",
+    "soglia": 0,
+    "val": 466.75,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_68_24": {
+    "nome": "Grado Marea",
+    "soglia": 0,
+    "val": 0.733333333333333,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_68_86": {
+    "nome": "Grado Marea",
+    "soglia": 0,
+    "val": 0.533333333333333,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_42_23": {
+    "nome": "Collina",
+    "soglia": 0,
+    "val": 0.12,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_4_23": {
+    "nome": "Andreis",
+    "soglia": 0,
+    "val": 0.02,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_630_24": {
+    "nome": "Medea F.Judrio",
+    "soglia": 0,
+    "val": 1.12,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_11_24": {
+    "nome": "Barcis invaso",
+    "soglia": 0,
+    "val": 399.11,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_589_24": {
+    "nome": "Foce Isonzo",
+    "soglia": 0,
+    "val": 0.28,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_50_24": {
+    "nome": "Coseano",
+    "soglia": 0,
+    "val": 0.28,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_61_23": {
+    "nome": "Forni Avoltri",
+    "soglia": 0,
+    "val": -0.01,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_39_24": {
+    "nome": "Codroipo",
+    "soglia": 0,
+    "val": 0.89,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_598_23": {
+    "nome": "Ampezzo",
+    "soglia": 0,
+    "val": 0.24,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_51_24": {
+    "nome": "Dignano",
+    "soglia": 0,
+    "val": 2.84,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_58_24": {
+    "nome": "Fiaschetti",
+    "soglia": 0,
+    "val": 3.81,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_53_24": {
+    "nome": "Dogna",
+    "soglia": 0,
+    "val": -0.75,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_54_23": {
+    "nome": "Erto e Casso",
+    "soglia": 0,
+    "val": 0.02,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_55_24": {
+    "nome": "Faedis T. Grivò",
+    "soglia": 0,
+    "val": -0.05,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_25_24": {
+    "nome": "Cedarchis",
+    "soglia": 0,
+    "val": 0.97,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_25_25": {
+    "nome": "Cedarchis",
+    "soglia": 0,
+    "val": 1.19,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_604_23": {
+    "nome": "Passo della Mauria",
+    "soglia": 0,
+    "val": 0.08,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_596_24": {
+    "nome": "Ovaro Muina",
+    "soglia": 0,
+    "val": 0.56,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_97_24": {
+    "nome": "Muscoli",
+    "soglia": 0,
+    "val": 0.5,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_127_23": {
+    "nome": "Pontebba T. P.",
+    "soglia": 0,
+    "val": 0.03,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_89_24": {
+    "nome": "Meduno",
+    "soglia": 0,
+    "val": 2.98,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_24_24": {
+    "nome": "Cave del Predil Idro",
+    "soglia": 0,
+    "val": 0.59,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_27_24": {
+    "nome": "Cellina Vajont",
+    "soglia": 0,
+    "val": 4.21,
+    "ora": "21/12/26 21:33"
+  },
+  "FVG_85_24": {
+    "nome": "Maniago",
+    "soglia": 0,
+    "val": 2.14,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_109_23": {
+    "nome": "Passo Predil",
+    "soglia": 0,
+    "val": 0.02,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_84_23": {
+    "nome": "Malga Plotta",
+    "soglia": 0,
+    "val": 0.8,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_87_24": {
+    "nome": "Marano Lagunare",
+    "soglia": 0,
+    "val": 0.423333333333333,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_87_86": {
+    "nome": "Marano Lagunare",
+    "soglia": 0,
+    "val": 0.423333333333333,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_104_24": {
+    "nome": "Palazzolo dello Stella",
+    "soglia": 0,
+    "val": -1.03,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_82_23": {
+    "nome": "Malga Acomizza",
+    "soglia": 0,
+    "val": 0.31,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_135_24": {
+    "nome": "Pramollo",
+    "soglia": 0,
+    "val": -0.34,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_575_50": {
+    "nome": "Largo di Grado - DWRG1",
+    "soglia": 0,
+    "val": 0.41,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_575_51": {
+    "nome": "Largo di Grado - DWRG1",
+    "soglia": 0,
+    "val": 0.72,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_114_24": {
+    "nome": "Pescincanna",
+    "soglia": 0,
+    "val": 1.34,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_128_24": {
+    "nome": "Pontebba T. Pontebbana",
+    "soglia": 0,
+    "val": -0.94,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_96_24": {
+    "nome": "Mure",
+    "soglia": 0,
+    "val": 1.49,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_76_24": {
+    "nome": "Lestizza",
+    "soglia": 0,
+    "val": 9.11,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_91_24": {
+    "nome": "Molmentet",
+    "soglia": 0,
+    "val": 0.54,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_136_23": {
+    "nome": "Pramosio",
+    "soglia": 0,
+    "val": 0.27,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_29_24": {
+    "nome": "Cerneglons",
+    "soglia": 0,
+    "val": 6.39,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_576_50": {
+    "nome": "Isola Sant'Andrea - DWRG2",
+    "soglia": 0,
+    "val": 0.35,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_576_51": {
+    "nome": "Isola Sant'Andrea - DWRG2",
+    "soglia": 0,
+    "val": 0.59,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_110_23": {
+    "nome": "Paularo",
+    "soglia": 0,
+    "val": 0.04,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_88_24": {
+    "nome": "Mariano del Friuli (IDRO)",
+    "soglia": 0,
+    "val": 0.97,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_99_24": {
+    "nome": "Muzzana Rio Revonchio",
+    "soglia": 0,
+    "val": 0.12,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_35_24": {
+    "nome": "Cividale idro",
+    "soglia": 0,
+    "val": 0.84,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_45_24": {
+    "nome": "Colugna",
+    "soglia": 0,
+    "val": 3.13,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_77_24": {
+    "nome": "Lignano marea",
+    "soglia": 0,
+    "val": 0.493333333333333,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_77_86": {
+    "nome": "Lignano marea",
+    "soglia": 0,
+    "val": 0.493333333333333,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_108_23": {
+    "nome": "Passo Pramollo",
+    "soglia": 0,
+    "val": 0.53,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_141_24": {
+    "nome": "Prepotto",
+    "soglia": 0,
+    "val": 0.52,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_130_24": {
+    "nome": "Pordenone Meduna",
+    "soglia": 0,
+    "val": 17.12,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_117_24": {
+    "nome": "Pocenia",
+    "soglia": 0,
+    "val": 1.76,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_86_24": {
+    "nome": "Manzano",
+    "soglia": 0,
+    "val": 0.85,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_81_24": {
+    "nome": "Malborghetto F. Fella",
+    "soglia": 0,
+    "val": -2.2,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_75_24": {
+    "nome": "Lesis (ex Claut)",
+    "soglia": 0,
+    "val": -0.15,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_92_24": {
+    "nome": "Monfalcone",
+    "soglia": 0,
+    "val": 0.48,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_92_86": {
+    "nome": "Monfalcone",
+    "soglia": 0,
+    "val": 0.48,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_125_24": {
+    "nome": "Ponte di Versa",
+    "soglia": 0,
+    "val": 0.03,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_105_23": {
+    "nome": "Paluzza",
+    "soglia": 0,
+    "val": 0.0,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_79_24": {
+    "nome": "Madrisio",
+    "soglia": 0,
+    "val": 2.62,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_79_25": {
+    "nome": "Madrisio",
+    "soglia": 0,
+    "val": 2.59,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_79_26": {
+    "nome": "Madrisio",
+    "soglia": 0,
+    "val": 2.72,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_121_24": {
+    "nome": "Ponte della Muda",
+    "soglia": 0,
+    "val": 0.56,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_609_23": {
+    "nome": "Val Saisera",
+    "soglia": 0,
+    "val": 0.06,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_209_24": {
+    "nome": "Zuiano",
+    "soglia": 0,
+    "val": 1.73,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_30_24": {
+    "nome": "Cerneglons T.Torre",
+    "soglia": 0,
+    "val": 1.16,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_184_23": {
+    "nome": "Tramonti di Sotto",
+    "soglia": 0,
+    "val": 0.0,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_167_23": {
+    "nome": "Sella di Sompdogna",
+    "soglia": 0,
+    "val": 0.34,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_171_24": {
+    "nome": "Squarzare",
+    "soglia": 0,
+    "val": 2.75,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_644_24": {
+    "nome": "ISPRA Muggia marea",
+    "soglia": 0,
+    "val": 0.723333333333333,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_644_86": {
+    "nome": "ISPRA Muggia marea",
+    "soglia": 0,
+    "val": 0.443333333333333,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_513_24": {
+    "nome": "Scolmatore Corno Tag.",
+    "soglia": 0,
+    "val": 2.19,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_32_24": {
+    "nome": "Chiusaforte",
+    "soglia": 0,
+    "val": -0.34,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_597_24": {
+    "nome": "Ariis Idro",
+    "soglia": 0,
+    "val": 0.76,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_67_24": {
+    "nome": "Gradisca",
+    "soglia": 0,
+    "val": 6.36,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_156_24": {
+    "nome": "San Francesco idro",
+    "soglia": 0,
+    "val": 0.99,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_168_24": {
+    "nome": "Selvis",
+    "soglia": 0,
+    "val": 0.95,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_199_24": {
+    "nome": "Villa Santina T. Degano",
+    "soglia": 0,
+    "val": -0.72,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_145_23": {
+    "nome": "Ravascletto",
+    "soglia": 0,
+    "val": 0.0,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_118_24": {
+    "nome": "Ponte armistizio",
+    "soglia": 0,
+    "val": 1.11,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_122_24": {
+    "nome": "Ponte di Nimis",
+    "soglia": 0,
+    "val": 0.55,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_119_24": {
+    "nome": "Ponte Avons",
+    "soglia": 0,
+    "val": 0.09,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_5_24": {
+    "nome": "Arba",
+    "soglia": 0,
+    "val": 5.53,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_112_24": {
+    "nome": "Pentina",
+    "soglia": 0,
+    "val": 0.32,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_151_23": {
+    "nome": "Rifugio Pordenone",
+    "soglia": 0,
+    "val": 0.11,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_185_24": {
+    "nome": "Tramonti invaso",
+    "soglia": 0,
+    "val": 312.6,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_200_24": {
+    "nome": "Villesse",
+    "soglia": 0,
+    "val": 1.84,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_166_23": {
+    "nome": "Sella Chianzutan",
+    "soglia": 0,
+    "val": 0.0,
+    "ora": "21/12/26 21:34"
+  },
+  "FVG_549_23": {
+    "nome": "Enemonzo",
+    "soglia": 0,
+    "val": 0.02,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_526_24": {
+    "nome": "Venzone Tagliamento",
+    "soglia": 0,
+    "val": 0.5,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_526_25": {
+    "nome": "Venzone Tagliamento",
+    "soglia": 0,
+    "val": 0.4,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_526_26": {
+    "nome": "Venzone Tagliamento",
+    "soglia": 0,
+    "val": 1.08,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_583_24": {
+    "nome": "Bevazzana",
+    "soglia": 0,
+    "val": -17.07,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_583_86": {
+    "nome": "Bevazzana",
+    "soglia": 0,
+    "val": -17.49,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_241_24": {
+    "nome": "Cellina Prescudin idro",
+    "soglia": 0,
+    "val": 0.47,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_572_24": {
+    "nome": "Tarvisio Cave",
+    "soglia": 0,
+    "val": 0.79,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_541_23": {
+    "nome": "Livinal Lunc",
+    "soglia": 0,
+    "val": 1.17,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_179_24": {
+    "nome": "Tolmezzo Idro",
+    "soglia": 0,
+    "val": -0.28,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_577_50": {
+    "nome": "Bocca di Primero - DWRG3",
+    "soglia": 0,
+    "val": 0.18,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_577_51": {
+    "nome": "Bocca di Primero - DWRG3",
+    "soglia": 0,
+    "val": 0.29,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_626_24": {
+    "nome": "Porto Nogaro Marea",
+    "soglia": 0,
+    "val": 0.53,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_626_86": {
+    "nome": "Porto Nogaro Marea",
+    "soglia": 0,
+    "val": 0.53,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_633_24": {
+    "nome": "SGRI Porto Buso",
+    "soglia": 0,
+    "val": 0.345,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_628_24": {
+    "nome": "Resia idro",
+    "soglia": 0,
+    "val": -0.37,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_63_23": {
+    "nome": "Fusine Alpe del lago",
+    "soglia": 0,
+    "val": 0.05,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_612_24": {
+    "nome": "Comeglians (new)",
+    "soglia": 0,
+    "val": 1.5,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_611_23": {
+    "nome": "Val dei Sass NIVO",
+    "soglia": 0,
+    "val": 0.53,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_34_23": {
+    "nome": "Cimolais",
+    "soglia": 0,
+    "val": 0.0,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_34_24": {
+    "nome": "Cimolais",
+    "soglia": 0,
+    "val": 0.31,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_204_24": {
+    "nome": "Visinale di Sopra",
+    "soglia": 0,
+    "val": 2.62,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_149_23": {
+    "nome": "Rifugio Maniago",
+    "soglia": 0,
+    "val": 0.51,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_60_23": {
+    "nome": "Forcella Savalons",
+    "soglia": 0,
+    "val": 0.75,
+    "ora": "21/12/26 21:37"
+  },
+  "FVG_142_23": {
+    "nome": "Prescudin",
+    "soglia": 0,
+    "val": 0.01,
+    "ora": "21/12/26 21:37"
+  }
+}
