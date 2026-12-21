@@ -4,12 +4,14 @@ import re
 import math
 import logging
 import xml.etree.ElementTree as ET
-from datetime import datetime
+from datetime import datetime, timezone
 from urllib.parse import urljoin
 from zoneinfo import ZoneInfo
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 # ============================================================
 # CONFIGURAZIONE
@@ -24,14 +26,40 @@ PREF_FILE = "preferenze.json"
 TG_BASE = "https://api.telegram.org/bot"
 ARPAV_BASE = "https://meteo.arpa.veneto.it/meteo/dati_meteo/xml/"
 FVG_BASE = "https://monitor.protezionecivile.fvg.it/api"
+# File XML aggregato pubblicato da ARPAV nella sezione Open Data:
+# contiene i dati idrografici delle stazioni incluse nel dataset ufficiale.
+ARPAV_AGGREGATE_URL = "https://www.arpa.veneto.it/api/risorse/data-meteo/xml/Ultime48ore.xml"
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; MonitorIdrico/2.0)",
     "Accept": "application/json, application/xml, text/xml, */*",
 }
 TIMEZONE = ZoneInfo("Europe/Rome")
+
+# Le letture ARPAV/FVG sono concorrenti. Il pool predefinito di requests
+# (10 connessioni per host) era troppo piccolo e generava warning.
+# Per le richieste GET abilitiamo anche retry automatici su timeout,
+# errori temporanei di rete e risposte HTTP temporanee.
+RETRY_POLICY = Retry(
+    total=2,
+    connect=2,
+    read=1,
+    status=2,
+    backoff_factor=1.0,
+    status_forcelist=(429, 500, 502, 503, 504),
+    allowed_methods=frozenset(("GET", "HEAD")),
+    respect_retry_after_header=True,
+)
+HTTP_ADAPTER = HTTPAdapter(
+    pool_connections=12,
+    pool_maxsize=12,
+    max_retries=RETRY_POLICY,
+    pool_block=True,
+)
 SESSION = requests.Session()
 SESSION.headers.update(HEADERS)
+SESSION.mount("https://", HTTP_ADAPTER)
+SESSION.mount("http://", HTTP_ADAPTER)
 
 logging.basicConfig(
     level=os.getenv("LOG_LEVEL", "INFO"),
@@ -51,7 +79,8 @@ NON_WATER_TERMS = (
     "neve", "nivo", "snow", "pressione", "barometr",
     "temperatura", "termometr", "piogg", "precipit",
     "pluvi", "vento", "anemometr", "umidita", "radiaz",
-    "portata", "velocita", "battente neve",
+    "portata", "velocita", "battente neve", "onda", "onde",
+    "wave", "moto ondoso", "salinita", "ossigeno disciolto",
 )
 
 
@@ -294,7 +323,12 @@ def format_alert(item, thresholds, old_level, new_level, tendency):
     body_name = html_escape(item.get("nome", "Stazione"))
     waterbody = html_escape(item.get("fiume", "Corpo idrico"))
     region = html_escape(item.get("reg", ""))
-    source = html_escape(item.get("fonte", ""))
+    source_raw = clean_text(item.get("fonte", ""))
+    if "ARPAV" in source_raw.upper():
+        source_url = "https://www.arpa.veneto.it/dati-ambientali/open-data/dati-arpav-in-formato-xml"
+    else:
+        source_url = "https://monitor.protezionecivile.fvg.it/api/apidocs/index.html"
+    source = f'<a href="{source_url}">{html_escape(source_raw)}</a>'
     unit = item.get("unit", "m")
     unit = html_escape(unit)
 
@@ -312,7 +346,8 @@ def format_alert(item, thresholds, old_level, new_level, tendency):
         f"{transition_text}\n\n"
         f"<i>📈 Tendenza:</i> <b>{html_escape(tendency)}</b> "
         f"({direction})\n\n"
-        f"<i>Fonte: {source}</i>"
+        f"<i>Fonte: {source} (CC BY 4.0; dati rielaborati) — "
+        "<a href=\"https://creativecommons.org/licenses/by/4.0/\">licenza</a></i>"
     )
 
 
@@ -434,7 +469,12 @@ def process_telegram_commands(prefs):
                 "/lista — mostra filtri e soglie personalizzate\n"
                 "/tutte — monitora tutte le stazioni\n"
                 "/stato — riepilogo delle stazioni\n"
-                "/annulla — annulla un'operazione in corso"
+                "/annulla — annulla un'operazione in corso\n\n"
+                "<i>Fonti:</i> <a href=\"https://www.arpa.veneto.it/dati-ambientali/open-data/dati-arpav-in-formato-xml\">ARPAV Veneto</a> "
+                "e <a href=\"https://monitor.protezionecivile.fvg.it/api/apidocs/index.html\">Protezione Civile FVG</a>; "
+                "dati riutilizzati secondo CC BY 4.0 e rielaborati da un bot indipendente.\n"
+                "<a href=\"https://creativecommons.org/licenses/by/4.0/\">Licenza CC BY 4.0</a>. "
+                "Il bot non è un servizio ufficiale di allerta."
             )
 
         elif command == "/aggiungi":
@@ -577,7 +617,7 @@ def fetch_arpav_station(station_info):
     station_url = urljoin(ARPAV_BASE, link)
 
     try:
-        response = SESSION.get(station_url, timeout=20)
+        response = SESSION.get(station_url, timeout=(10, 35))
         response.raise_for_status()
         root = ET.fromstring(response.content)
     except (requests.RequestException, ET.ParseError) as exc:
@@ -674,31 +714,179 @@ def fetch_arpav_station(station_info):
     return output
 
 
-def get_arpav_all():
-    # L'indice pubblicato nella pagina ufficiale ARPAV è stazioni_idro.xml,
-    # non stazioni.xml (che non è l'indice della rete idrometrica).
+def _xml_tag(node):
+    """Nome XML normalizzato, senza namespace e differenze maiuscole/minuscole."""
+    return str(node.tag).split("}")[-1].replace("-", "_").upper()
+
+
+def _xml_first_text(node, names):
+    wanted = {str(name).upper() for name in names}
+    # Preferisce i figli diretti, per evitare di prendere ad esempio l'ID del sensore.
+    for child in list(node):
+        if _xml_tag(child) in wanted and clean_text(child.text):
+            return clean_text(child.text)
+    for child in node.iter():
+        if child is node:
+            continue
+        if _xml_tag(child) in wanted and clean_text(child.text):
+            return clean_text(child.text)
+    return ""
+
+
+def _xml_sensor_text(sensor):
+    parts = [str(sensor.tag)]
+    parts.extend(str(value) for value in sensor.attrib.values())
+    parts.extend(clean_text(value) for value in sensor.itertext() if clean_text(value))
+    return " ".join(parts)
+
+
+def _parse_arpav_sensor(sensor, station_info):
+    sensor_tag = _xml_tag(sensor)
+    sensor_text = _xml_sensor_text(sensor)
+    # LIVIDRO è il nodo esplicito usato dal formato idrometrico ARPAV.
+    if sensor_tag not in {"LIVIDRO", "LIVELLO_IDROMETRICO", "IDROMETRIA"} and not is_water_level_sensor(sensor_text):
+        return None
+
+    # Prima si scelgono i contenitori-riga (DATI/DATO/MISURA), così il
+    # valore VM/VALORE al loro interno non viene contato una seconda volta.
+    row_tags = {"DATI", "DATO", "MISURA"}
+    rows = [node for node in sensor.iter() if node is not sensor and _xml_tag(node) in row_tags]
+    if not rows:
+        rows = [node for node in sensor.iter() if node is not sensor and _xml_tag(node) in {"VALORE", "VM", "VALUE"}]
+    if not rows:
+        rows = [sensor]
+
+    parsed = []
+    seen = set()
+    for row in rows:
+        signature = ET.tostring(row, encoding="unicode")
+        if signature in seen:
+            continue
+        seen.add(signature)
+        value = extract_arpav_value(row)
+        if value is not None:
+            parsed.append((row, value))
+    if not parsed:
+        return None
+
+    # I file ARPAV presentano le righe in ordine temporale; manteniamo
+    # l'ordine originale perché alcuni XML usano date italiane non ordinabili
+    # lessicograficamente.
+    def row_timestamp(row):
+        return clean_text(
+            row.attrib.get("ISTANTE") or row.attrib.get("DATA") or row.attrib.get("DT")
+            or _xml_first_text(row, ("ISTANTE", "DATA", "ORA", "DATETIME", "DT"))
+        )
+
+    last, value = parsed[-1]
+    previous = parsed[-2][1] if len(parsed) >= 2 else None
+    timestamp = row_timestamp(last) or _xml_first_text(sensor, ("ISTANTE", "DATA", "ORA", "DATETIME", "DT")) or "N.D."
+    if len(timestamp) == 12 and timestamp.isdigit():
+        timestamp = f"{timestamp[6:8]}/{timestamp[4:6]}/{timestamp[2:4]} {timestamp[8:10]}:{timestamp[10:12]}"
+
+    thresholds = normalize_thresholds(
+        _xml_first_text(sensor, ("SOGLIA1",)) or station_info.get("s1"),
+        _xml_first_text(sensor, ("SOGLIA2",)) or station_info.get("s2"),
+        _xml_first_text(sensor, ("SOGLIA3",)) or station_info.get("s3"),
+    )
+    if thresholds is None:
+        thresholds = (None, None, None)
+
+    station_id = station_info.get("id") or station_info.get("nome")
+    sensor_name = (
+        _xml_first_text(sensor, ("NOME", "PARAMNM", "PARAMETRO", "TYPE"))
+        or sensor_tag or "Livello idrico"
+    )
+    return {
+        "reg": "PROTEZIONE CIVILE REGIONE DEL VENETO",
+        "fonte": "ARPAV Veneto",
+        "key": f"VEN_{station_id}",
+        "nome": clean_text(station_info.get("nome")),
+        "fiume": clean_text(station_info.get("fiume") or station_info.get("bacino") or "Corpo idrico Veneto"),
+        "sensore": clean_text(sensor_name),
+        "val": value,
+        "prev": previous,
+        "ora": timestamp,
+        "s1": thresholds[0], "s2": thresholds[1], "s3": thresholds[2],
+        "unit": "m",
+    }
+
+
+def parse_arpav_aggregate(root):
+    """Parser tollerante per il file ARPAV aggregato pubblicato negli Open Data."""
+    station_tags = {"STAZIONE", "STATION", "STAZIONE_IDRO"}
+    station_nodes = [node for node in root.iter() if _xml_tag(node) in station_tags]
+    if not station_nodes:
+        return [], 0
+
+    results = []
+    valid_station_count = 0
+    for station in station_nodes:
+        def field(*names):
+            return _xml_first_text(station, names)
+
+        station_type = field("TIPOSTAZ", "TIPO", "TYPE").upper()
+        if station_type and station_type not in ("IDRO", "IDROM", "IDROMETRICA", "IDROMETRICO"):
+            continue
+
+        name = field("NOME", "DENOMINAZIONE", "NOME_STAZIONE", "STAZIONE")
+        station_id = field("ID", "IDSTAZ", "CODICE", "CODICE_STAZIONE", "CODICESTAZIONE") or name
+        if not name or not station_id:
+            continue
+
+        station_info = {
+            "id": station_id,
+            "nome": name,
+            "bacino": field("BACINO", "CORPO_IDRICO", "CORSO_ACQUA", "FIUME"),
+            "fiume": field("CORPO_IDRICO", "CORSO_ACQUA", "FIUME", "BACINO"),
+            "s1": to_float(field("SOGLIA1")),
+            "s2": to_float(field("SOGLIA2")),
+            "s3": to_float(field("SOGLIA3")),
+        }
+        valid_station_count += 1
+
+        sensor_tags = {"SENSORE", "LIVIDRO", "LIVELLO_IDROMETRICO", "IDROMETRIA"}
+        sensors = [node for node in station.iter() if node is not station and _xml_tag(node) in sensor_tags]
+        # Se il nodo SENSORE contiene un sotto-nodo LIVIDRO, usa il nodo più specifico.
+        sensors = [node for node in sensors if not (
+            _xml_tag(node) == "SENSORE" and any(
+                child is not node and _xml_tag(child) in {"LIVIDRO", "LIVELLO_IDROMETRICO", "IDROMETRIA"}
+                for child in node.iter()
+            )
+        )]
+        for sensor in sensors:
+            item = _parse_arpav_sensor(sensor, station_info)
+            if item is not None:
+                results.append(item)
+
+    return results, valid_station_count
+
+
+def _load_arpav_station_index(prefs):
+    """L'indice delle stazioni è quasi statico: lo teniamo in preferenze per 24 ore."""
+    now_ts = datetime.now(timezone.utc).timestamp()
+    cached = prefs.get("_cache_arpav_stations")
+    if isinstance(cached, dict):
+        cached_rows = cached.get("stations")
+        cached_at = to_float(cached.get("cached_at"))
+        if isinstance(cached_rows, list) and cached_at and now_ts - cached_at < 86400:
+            return cached_rows
+
     index_url = urljoin(ARPAV_BASE, "stazioni_idro.xml")
-    try:
-        response = SESSION.get(index_url, timeout=25)
-        response.raise_for_status()
-        root = ET.fromstring(response.content)
-    except (requests.RequestException, ET.ParseError) as exc:
-        LOG.error("Indice idrometrico ARPAV non disponibile (%s): %s", index_url, exc)
-        return [], f"ARPAV: errore lettura indice idrometrico ({type(exc).__name__})"
+    response = SESSION.get(index_url, timeout=(10, 35))
+    response.raise_for_status()
+    root = ET.fromstring(response.content)
 
     station_list = []
-    # Schema documentato: STAZIONE con ID, NOME, BACINO, LINK e TIPOSTAZ.
-    # Accettiamo anche i nomi alternativi presenti in vecchie esportazioni.
-    for station in root.findall(".//STAZIONE"):
+    for station in root.iter():
+        if _xml_tag(station) != "STAZIONE":
+            continue
+
         def first_text(*tags):
-            for tag in tags:
-                value = station.findtext(tag)
-                if value and clean_text(value):
-                    return clean_text(value)
-            return ""
+            return _xml_first_text(station, tags)
 
         station_type = first_text("TIPOSTAZ", "TIPO", "TYPE").upper()
-        if station_type and station_type not in ("IDRO", "IDROMETRICA", "IDROMETRICO"):
+        if station_type and station_type not in ("IDRO", "IDROM", "IDROMETRICA", "IDROMETRICO"):
             continue
 
         name = first_text("NOME", "DENOMINAZIONE", "STAZIONE")
@@ -720,11 +908,45 @@ def get_arpav_all():
         })
 
     if not station_list:
-        LOG.error("ARPAV: indice XML raggiunto ma nessuna stazione valida trovata. Radice=%s", root.tag)
-        return [], "ARPAV: indice letto ma nessuna stazione riconosciuta (schema XML da verificare)"
+        raise ValueError(f"Indice ARPAV senza stazioni riconosciute (radice XML: {root.tag})")
+
+    prefs["_cache_arpav_stations"] = {"cached_at": now_ts, "stations": station_list}
+    return station_list
+
+
+def get_arpav_all(prefs):
+    # Prima prova il file unico indicato nella pagina Open Data ARPAV.
+    # Se il formato XML cambia o non è leggibile, si conserva il parser a indice
+    # + file singoli come ripiego, con concorrenza molto più contenuta.
+    try:
+        response = SESSION.get(ARPAV_AGGREGATE_URL, timeout=(10, 40))
+        response.raise_for_status()
+        root = ET.fromstring(response.content)
+        results, station_count = parse_arpav_aggregate(root)
+        if results:
+            with_thresholds = sum(
+                1 for item in results
+                if any(item.get(key) is not None for key in ("s1", "s2", "s3"))
+            )
+            return results, (
+                f"ARPAV: {len(results)} sensori da XML aggregato "
+                f"({station_count} stazioni riconosciute; {with_thresholds} con soglie)"
+            )
+        LOG.warning(
+            "ARPAV XML aggregato raggiunto ma schema non riconosciuto (radice=%s, stazioni=%s); uso ripiego",
+            root.tag, station_count,
+        )
+    except (requests.RequestException, ET.ParseError) as exc:
+        LOG.warning("ARPAV XML aggregato non disponibile/leggibile: %s; uso ripiego", exc)
+
+    try:
+        station_list = _load_arpav_station_index(prefs)
+    except (requests.RequestException, ET.ParseError, ValueError) as exc:
+        LOG.error("Indice idrometrico ARPAV non disponibile: %s", exc)
+        return [], f"ARPAV: errore indice ({type(exc).__name__})"
 
     results = []
-    with ThreadPoolExecutor(max_workers=12) as executor:
+    with ThreadPoolExecutor(max_workers=3) as executor:
         futures = [executor.submit(fetch_arpav_station, station) for station in station_list]
         for future in as_completed(futures):
             try:
@@ -736,7 +958,10 @@ def get_arpav_all():
         1 for item in results
         if any(item.get(key) is not None for key in ("s1", "s2", "s3"))
     )
-    return results, f"ARPAV: {len(results)} sensori di livello su {len(station_list)} stazioni ({with_thresholds} con soglie)"
+    return results, (
+        f"ARPAV: {len(results)} sensori da {len(station_list)} file stazione "
+        f"({with_thresholds} con soglie; ripiego attivo)"
+    )
 
 
 # ============================================================
@@ -761,113 +986,165 @@ def sensor_description(sensor):
     fields = (
         "name", "description", "parameter", "parameter_name",
         "type", "sensor_type", "label", "unit_name", "measure",
+        "quantity", "code",
     )
     return " ".join(str(sensor.get(field) or "") for field in fields)
 
 
-def fetch_fvg_station(station):
-    station_id = station.get("id")
-    if station_id is None:
-        return []
+def _fvg_api_collection(payload, collection_key, endpoint_label):
+    if not isinstance(payload, dict):
+        raise ValueError(f"Risposta FVG non valida per {endpoint_label}: atteso oggetto JSON")
+    result_flag = payload.get("result")
+    if result_flag not in (None, "OK"):
+        raise ValueError(f"API FVG ha restituito result={result_flag!r} per {endpoint_label}")
+    values = payload.get(collection_key)
+    if not isinstance(values, list):
+        raise ValueError(f"Campo {collection_key!r} assente o non è una lista in {endpoint_label}")
+    return values
 
+
+def _get_fvg_metadata(prefs):
+    """Scarica stazioni e definizioni sensori al massimo una volta ogni 24 ore."""
+    now_ts = datetime.now(timezone.utc).timestamp()
+    cached = prefs.get("_cache_fvg_metadata")
+    cache_valid = (
+        isinstance(cached, dict)
+        and isinstance(cached.get("stations"), list)
+        and isinstance(cached.get("sensors"), list)
+        and to_float(cached.get("cached_at")) is not None
+    )
+    if cache_valid and now_ts - float(cached["cached_at"]) < 86400:
+        return cached["stations"], cached["sensors"], "cache 24h"
+
+    old_cache = cached if cache_valid else None
     try:
-        sensors_response = SESSION.get(
-            f"{FVG_BASE}/stations/{station_id}/sensors", timeout=20
-        )
+        stations_response = SESSION.get(f"{FVG_BASE}/stations", timeout=(8, 25))
+        stations_response.raise_for_status()
+        stations_payload = stations_response.json()
+        stations = _fvg_api_collection(stations_payload, "stations", "/stations")
+
+        sensors_response = SESSION.get(f"{FVG_BASE}/sensors", timeout=(8, 25))
         sensors_response.raise_for_status()
-        sensors = unwrap_list(sensors_response.json(), ("sensors", "data"))
+        sensors_payload = sensors_response.json()
+        sensors = _fvg_api_collection(sensors_payload, "sensors", "/sensors")
+
+        if not stations or not sensors:
+            raise ValueError("API FVG ha restituito un elenco stazioni o sensori vuoto")
+
+        prefs["_cache_fvg_metadata"] = {
+            "cached_at": now_ts,
+            "stations": stations,
+            "sensors": sensors,
+        }
+        return stations, sensors, "aggiornati"
     except (requests.RequestException, ValueError) as exc:
-        LOG.warning("FVG sensori stazione %s: %s", station_id, exc)
-        return []
+        # Se i metadati remoti sono temporaneamente irraggiungibili, usa la
+        # copia già salvata (fino a 7 giorni) e non moltiplica le richieste.
+        if old_cache and now_ts - float(old_cache["cached_at"]) < 7 * 86400:
+            LOG.warning("Aggiornamento metadati FVG non riuscito; uso cache precedente: %s", exc)
+            return old_cache["stations"], old_cache["sensors"], "cache precedente"
+        raise
 
-    water_sensors = {}
-    for sensor in sensors:
-        if not isinstance(sensor, dict) or sensor.get("id") is None:
-            continue
-        description = sensor_description(sensor)
-        if not is_water_level_sensor(description):
-            continue
-        water_sensors[str(sensor["id"])] = sensor
 
-    if not water_sensors:
-        return []
-
+def _fvg_timestamp_local(value):
+    raw = clean_text(value)
+    if not raw:
+        return "N.D."
     try:
-        measures_response = SESSION.get(
-            f"{FVG_BASE}/stations/{station_id}/measures", timeout=20
-        )
-        measures_response.raise_for_status()
-        measures = unwrap_list(measures_response.json(), ("measures", "data"))
-    except (requests.RequestException, ValueError) as exc:
-        LOG.warning("FVG misure stazione %s: %s", station_id, exc)
-        return []
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(TIMEZONE).strftime("%d/%m/%y %H:%M")
+    except ValueError:
+        return raw
 
-    by_sensor = {}
+
+def _fvg_unit_factor(unit_value):
+    unit = clean_text(unit_value).casefold().replace(" ", "")
+    unit = unit.replace("metri", "m").replace("metro", "m").replace("meters", "m").replace("meter", "m")
+    unit = unit.replace("centimetri", "cm").replace("centimetro", "cm").replace("centimeters", "cm").replace("centimeter", "cm")
+    unit = unit.replace("millimetri", "mm").replace("millimetro", "mm").replace("millimeters", "mm").replace("millimeter", "mm")
+    if unit in {"m", "mt"}:
+        return 1.0
+    if unit == "cm":
+        return 0.01
+    if unit == "mm":
+        return 0.001
+    return None
+
+
+def get_fvg_all(prefs):
+    try:
+        stations, sensors, cache_status = _get_fvg_metadata(prefs)
+        measures_response = SESSION.get(f"{FVG_BASE}/measures/latest", timeout=(8, 35))
+        measures_response.raise_for_status()
+        measures_payload = measures_response.json()
+        measures = _fvg_api_collection(measures_payload, "measures", "/measures/latest")
+    except (requests.RequestException, ValueError) as exc:
+        LOG.error("Recupero dati aggregati FVG non riuscito: %s", exc)
+        return [], f"FVG: errore API aggregata ({type(exc).__name__})"
+
+    station_by_id = {
+        str(item.get("id")): item
+        for item in stations
+        if isinstance(item, dict) and item.get("id") is not None
+    }
+    sensor_by_id = {
+        str(item.get("id")): item
+        for item in sensors
+        if isinstance(item, dict) and item.get("id") is not None
+    }
+
+    # /measures/latest restituisce una riga per l'ultima misura disponibile;
+    # teniamo comunque la più recente in caso di righe duplicate.
+    latest_by_pair = {}
     for measure in measures:
         if not isinstance(measure, dict):
             continue
-        sensor_id = measure.get("sensor_id", measure.get("sensorId"))
-        if sensor_id is None:
+        station_id = measure.get("station_id")
+        sensor_id = measure.get("sensor_id")
+        if station_id is None or sensor_id is None:
             continue
-        sensor_id = str(sensor_id)
-        if sensor_id in water_sensors:
-            by_sensor.setdefault(sensor_id, []).append(measure)
+        pair = (str(station_id), str(sensor_id))
+        current = latest_by_pair.get(pair)
+        if current is None or str(measure.get("dt") or "") > str(current.get("dt") or ""):
+            latest_by_pair[pair] = measure
 
     output = []
-    for sensor_id, rows in by_sensor.items():
-        sensor = water_sensors[sensor_id]
-        rows.sort(
-            key=lambda row: str(
-                row.get("timestamp") or row.get("date") or row.get("datetime") or ""
-            )
-        )
-        last = rows[-1]
-        value = to_float(last.get("value", last.get("valore")))
+    skipped_unknown_unit = 0
+    skipped_unmatched = 0
+    for (station_id, sensor_id), measure in latest_by_pair.items():
+        station = station_by_id.get(station_id)
+        sensor = sensor_by_id.get(sensor_id)
+        if station is None or sensor is None:
+            skipped_unmatched += 1
+            continue
+
+        description = sensor_description(sensor)
+        if not is_water_level_sensor(description):
+            continue
+
+        value = to_float(measure.get("value"))
         if value is None:
             continue
-        previous = (
-            to_float(rows[-2].get("value", rows[-2].get("valore")))
-            if len(rows) >= 2 else None
-        )
-
-        unit_raw = clean_text(sensor.get("unit") or sensor.get("unit_name") or "m").lower()
-        unit = "cm" if unit_raw in ("cm", "centimetri", "centimeter", "centimeters") else "m"
-        if unit == "cm":
-            value /= 100.0
-            if previous is not None:
-                previous /= 100.0
-
-        thresholds_raw = (
-            sensor.get("threshold1", sensor.get("warningThreshold", sensor.get("soglia1"))),
-            sensor.get("threshold2", sensor.get("preAlarmThreshold", sensor.get("soglia2"))),
-            sensor.get("threshold3", sensor.get("alarmThreshold", sensor.get("soglia3"))),
-        )
-        thresholds = normalize_thresholds(*thresholds_raw)
-        if thresholds is None:
-            thresholds = (None, None, None)
-        if unit == "cm":
-            thresholds = tuple(
-                value / 100.0 if value is not None else None
-                for value in thresholds
+        factor = _fvg_unit_factor(sensor.get("unit"))
+        if factor is None:
+            skipped_unknown_unit += 1
+            LOG.warning(
+                "FVG: sensore di possibile livello ignorato per unità non riconosciuta "
+                "(stazione=%s, sensore=%s, unità=%r)",
+                station_id, sensor_id, sensor.get("unit"),
             )
+            continue
+        value *= factor
 
-        timestamp = (
-            last.get("timestamp")
-            or last.get("date")
-            or last.get("datetime")
-            or now_text()
-        )
-        station_name = clean_text(station.get("name") or station.get("nome") or f"Stazione {station_id}")
+        station_name = clean_text(station.get("name") or station.get("code") or f"Stazione {station_id}")
         waterbody = clean_text(
-            station.get("water_body")
-            or station.get("waterBody")
-            or station.get("river")
-            or station.get("lake")
-            or station.get("basin")
-            or station.get("name")
-            or "Corpo idrico FVG"
+            station.get("water_body") or station.get("waterBody") or station.get("river")
+            or station.get("lake") or station.get("basin") or station_name
         )
-        sensor_name = clean_text(sensor_description(sensor) or "Livello idrico")
+        sensor_name = clean_text(sensor.get("name") or sensor.get("quantity") or "Livello idrico")
+        timestamp = _fvg_timestamp_local(measure.get("dt"))
 
         output.append({
             "reg": "PROTEZIONE CIVILE REGIONE AUTONOMA FRIULI VENEZIA GIULIA",
@@ -877,39 +1154,23 @@ def fetch_fvg_station(station):
             "fiume": waterbody,
             "sensore": sensor_name,
             "val": value,
-            "prev": previous,
-            "ora": clean_text(timestamp),
-            "s1": thresholds[0],
-            "s2": thresholds[1],
-            "s3": thresholds[2],
+            "prev": None,
+            "ora": timestamp,
+            # La specifica API documenta name/quantity/unit per i sensori,
+            # ma non pubblica soglie ufficiali nel modello Sensor.
+            "s1": None, "s2": None, "s3": None,
             "unit": "m",
         })
-    return output
-
-
-def get_fvg_all():
-    try:
-        response = SESSION.get(f"{FVG_BASE}/stations", timeout=25)
-        response.raise_for_status()
-        stations = unwrap_list(response.json(), ("stations", "data"))
-    except (requests.RequestException, ValueError) as exc:
-        LOG.error("Elenco stazioni FVG non disponibile: %s", exc)
-        return [], f"FVG: errore lettura stazioni ({type(exc).__name__})"
-
-    results = []
-    with ThreadPoolExecutor(max_workers=10) as executor:
-        futures = [executor.submit(fetch_fvg_station, station) for station in stations]
-        for future in as_completed(futures):
-            try:
-                results.extend(future.result())
-            except Exception:
-                LOG.exception("Errore imprevisto durante lettura FVG")
 
     with_thresholds = sum(
-        1 for item in results
+        1 for item in output
         if any(item.get(key) is not None for key in ("s1", "s2", "s3"))
     )
-    return results, f"FVG: {len(results)} sensori di livello ({with_thresholds} con soglie)"
+    return output, (
+        f"FVG: {len(output)} sensori di livello da /measures/latest "
+        f"(metadati {cache_status}; {with_thresholds} con soglie; "
+        f"misure non abbinate {skipped_unmatched}; unità non riconosciute {skipped_unknown_unit})"
+    )
 
 
 # ============================================================
@@ -944,9 +1205,14 @@ def main():
     filters = prefs.get("filtri", [])
     custom_thresholds = prefs.get("soglie_manuali", {})
 
-    veneto, veneto_status = get_arpav_all()
-    fvg, fvg_status = get_fvg_all()
+    veneto, veneto_status = get_arpav_all(prefs)
+    fvg, fvg_status = get_fvg_all(prefs)
+    LOG.info("%s | %s", veneto_status, fvg_status)
     all_stations = veneto + fvg
+    LOG.info(
+        "Acquisizione complessiva: %d sensori ARPAV + %d sensori FVG = %d",
+        len(veneto), len(fvg), len(all_stations),
+    )
 
     if not all_stations:
         send_telegram(
@@ -1032,6 +1298,7 @@ def main():
 
     save_json(STATE_FILE, stato)
     save_json(PREF_FILE, prefs)
+    LOG.info("Monitoraggio completato: %d sensori elaborati dopo i filtri", processed)
 
     if first_run:
         send_telegram(
@@ -1040,7 +1307,9 @@ def main():
             f"• {html_escape(fvg_status)}\n"
             f"• Sensori elaborati: <b>{processed}</b>\n"
             "• Tipi di corpo idrico: fiumi, torrenti, laghi, invasi, "
-            "lagune e maree, se pubblicati dalle fonti."
+            "lagune e maree, se pubblicati dalle fonti.\n"
+            "• Fonti: ARPAV Veneto e Protezione Civile FVG (CC BY 4.0); "
+            "dati rielaborati automaticamente, servizio indipendente non ufficiale."
         )
 
 
