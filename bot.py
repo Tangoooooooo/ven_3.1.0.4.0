@@ -427,7 +427,6 @@ if __name__ == "__main__":
             titolo = "📊 <b>Stazioni scelte:</b>\n" if filtri else "⚠️ <b>Stazioni attualmente sopra soglia:</b>\n"
             send_telegram(titolo + "\n".join(righe_stato))
         else:
-        else:
             send_telegram("✅ Nessuna stazione sopra soglia (o nessuna stazione trovata con i filtri attuali).")
 
     save_json(STATE_FILE, stato)
