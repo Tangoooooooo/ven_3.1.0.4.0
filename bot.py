@@ -29,6 +29,8 @@ FVG_BASE = "https://monitor.protezionecivile.fvg.it/api"
 # File XML aggregato pubblicato da ARPAV nella sezione Open Data:
 # contiene i dati idrografici delle stazioni incluse nel dataset ufficiale.
 ARPAV_AGGREGATE_URL = "https://www.arpa.veneto.it/api/risorse/data-meteo/xml/Ultime48ore.xml"
+# Indice JSON del portale dati ARPAV: ultimo valore disponibile per ogni stazione con sensore LIVIDRO.
+ARPAV_LIVIDRO_INDEX_URL = "https://dati.ambienteveneto.it/stazioni.php?json=&sens=LIVIDRO"
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; MonitorIdrico/2.0)",
@@ -60,6 +62,13 @@ SESSION = requests.Session()
 SESSION.headers.update(HEADERS)
 SESSION.mount("https://", HTTP_ADAPTER)
 SESSION.mount("http://", HTTP_ADAPTER)
+
+# Sessione ARPAV separata: niente retry lunghi su host che non rispondono.
+ARPAV_SESSION = requests.Session()
+ARPAV_SESSION.headers.update(HEADERS)
+ARPAV_SESSION.mount("https://", HTTPAdapter(pool_connections=4, pool_maxsize=4, max_retries=Retry(total=0)))
+ARPAV_SESSION.mount("http://", HTTPAdapter(pool_connections=4, pool_maxsize=4, max_retries=Retry(total=0)))
+ARPAV_TIMEOUT = (8, 18)
 
 logging.basicConfig(
     level=os.getenv("LOG_LEVEL", "INFO"),
@@ -617,7 +626,7 @@ def fetch_arpav_station(station_info):
     station_url = urljoin(ARPAV_BASE, link)
 
     try:
-        response = SESSION.get(station_url, timeout=(10, 35))
+        response = ARPAV_SESSION.get(station_url, timeout=ARPAV_TIMEOUT)
         response.raise_for_status()
         root = ET.fromstring(response.content)
     except (requests.RequestException, ET.ParseError) as exc:
@@ -873,7 +882,7 @@ def _load_arpav_station_index(prefs):
             return cached_rows
 
     index_url = urljoin(ARPAV_BASE, "stazioni_idro.xml")
-    response = SESSION.get(index_url, timeout=(10, 35))
+    response = ARPAV_SESSION.get(index_url, timeout=ARPAV_TIMEOUT)
     response.raise_for_status()
     root = ET.fromstring(response.content)
 
@@ -914,12 +923,158 @@ def _load_arpav_station_index(prefs):
     return station_list
 
 
+def _api_key(key):
+    """Normalizza chiavi JSON italiane/tecniche per confronti robusti."""
+    import unicodedata
+    text = unicodedata.normalize("NFKD", str(key)).encode("ascii", "ignore").decode("ascii")
+    return re.sub(r"[^a-z0-9]", "", text.casefold())
+
+
+def _api_scalar(mapping, candidates):
+    if not isinstance(mapping, dict):
+        return None
+    wanted = {_api_key(item) for item in candidates}
+    for key, value in mapping.items():
+        if _api_key(key) in wanted and isinstance(value, (str, int, float)) and not isinstance(value, bool):
+            if clean_text(value):
+                return value
+    return None
+
+
+def parse_arpav_lividro_json(payload):
+    """Estrae record idrometrici da un indice JSON specifico per LIVIDRO.
+
+    La risposta proviene da un endpoint già filtrato per sensore LIVIDRO:
+    si accettano solo record con identificativo/nome stazione e campo valore
+    esplicito, senza indovinare numeri arbitrari.
+    """
+    id_keys = (
+        "codseqst", "idstaz", "station_id", "stationid", "codice_stazione",
+        "codicestazione", "codstaz", "id",
+    )
+    name_keys = (
+        "nome_stazione", "station_name", "namestazione", "nome", "name", "stazione",
+    )
+    value_keys = (
+        "valore", "value", "val", "vm", "lividro", "livello_idrometrico",
+        "lividrometrico", "livello", "misura", "last_value", "lastvalue",
+        "ultimo_valore", "ultimovalore",
+    )
+    time_keys = ("dataora", "data_ora", "timestamp", "datetime", "date", "dt", "data", "ora", "istante")
+    body_keys = ("corso_acqua", "corsoacqua", "fiume", "bacino", "corpo_idrico", "reservoir", "lago")
+    unit_keys = ("unita_misura", "unit", "unita", "um", "unit_name")
+    threshold_sets = {
+        "s1": ("soglia1", "threshold1", "warningthreshold"),
+        "s2": ("soglia2", "threshold2", "prealarmthreshold"),
+        "s3": ("soglia3", "threshold3", "alarmthreshold"),
+    }
+
+    output = []
+
+    def visit(node, inherited=None):
+        if isinstance(node, list):
+            for child in node:
+                visit(child, inherited)
+            return
+        if not isinstance(node, dict):
+            return
+
+        context = dict(inherited or {})
+        for field in id_keys + name_keys + body_keys + unit_keys + time_keys:
+            value = _api_scalar(node, (field,))
+            if value is not None:
+                context[field] = value
+        for key, candidates in threshold_sets.items():
+            value = _api_scalar(node, candidates)
+            if value is not None:
+                context[key] = value
+
+        raw_value = _api_scalar(node, value_keys)
+        if raw_value is not None:
+            station_id = _api_scalar(context, id_keys)
+            station_name = _api_scalar(context, name_keys)
+            value = to_float(raw_value)
+            if station_id is not None and station_name and value is not None:
+                unit_raw = clean_text(_api_scalar(context, unit_keys) or "m").casefold()
+                if unit_raw in ("cm", "centimetri", "centimeter", "centimeters"):
+                    value /= 100.0
+                elif unit_raw not in ("m", "mt", "metro", "metri", "meter", "meters", ""):
+                    LOG.warning("ARPAV LIVIDRO: unità non riconosciuta per %s: %s", station_name, unit_raw)
+                    return
+                timestamp = clean_text(_api_scalar(context, time_keys) or "N.D.")
+                body = clean_text(_api_scalar(context, body_keys) or "Corpo idrico Veneto")
+                thresholds = normalize_thresholds(
+                    context.get("s1"), context.get("s2"), context.get("s3")
+                ) or (None, None, None)
+                output.append({
+                    "reg": "PROTEZIONE CIVILE REGIONE DEL VENETO",
+                    "fonte": "ARPAV Veneto",
+                    "key": f"VEN_{station_id}",
+                    "nome": clean_text(station_name),
+                    "fiume": body,
+                    "sensore": "Livello idrometrico",
+                    "val": value,
+                    "prev": None,
+                    "ora": timestamp,
+                    "s1": thresholds[0], "s2": thresholds[1], "s3": thresholds[2],
+                    "unit": "m",
+                })
+
+        for child in node.values():
+            if isinstance(child, (dict, list)):
+                visit(child, context)
+
+    visit(payload)
+
+    # Un record per stazione: se la risposta contiene più nodi per lo stesso ID,
+    # conserva l'ultimo incontrato nell'ordine del documento.
+    by_station = {}
+    for item in output:
+        by_station[item["key"]] = item
+    return list(by_station.values())
+
+
+def _json_shape_preview(payload):
+    """Riepilogo minimo e non sensibile della struttura restituita dall'API."""
+    if isinstance(payload, list):
+        first = payload[0] if payload else None
+        return f"root=list count={len(payload)} first_keys={list(first)[:30] if isinstance(first, dict) else type(first).__name__}"
+    if isinstance(payload, dict):
+        return f"root=dict keys={list(payload)[:40]}"
+    return f"root={type(payload).__name__}"
+
+
 def get_arpav_all(prefs):
-    # Prima prova il file unico indicato nella pagina Open Data ARPAV.
-    # Se il formato XML cambia o non è leggibile, si conserva il parser a indice
-    # + file singoli come ripiego, con concorrenza molto più contenuta.
+    # Primo tentativo: indice JSON dedicato ai sensori LIVIDRO su dati.ambienteveneto.it.
+    # Il portale dichiara aggiornamento ogni 10 minuti e offre un indice separato
+    # con l'ultimo valore per ogni stazione/sensore. È un host diverso da quelli
+    # che hanno restituito ConnectTimeout su GitHub Actions.
     try:
-        response = SESSION.get(ARPAV_AGGREGATE_URL, timeout=(10, 40))
+        response = ARPAV_SESSION.get(ARPAV_LIVIDRO_INDEX_URL, timeout=ARPAV_TIMEOUT)
+        response.raise_for_status()
+        payload = response.json()
+        results = parse_arpav_lividro_json(payload)
+        if results:
+            with_thresholds = sum(
+                1 for item in results
+                if any(item.get(key) is not None for key in ("s1", "s2", "s3"))
+            )
+            return results, (
+                f"ARPAV: {len(results)} sensori da indice JSON LIVIDRO "
+                f"(dati.ambienteveneto.it; {with_thresholds} con soglie)"
+            )
+        # Se il server risponde ma cambia schema, non tentiamo decine di file:
+        # il log espone solo tipo e nomi dei campi per correggere il parser.
+        LOG.warning("ARPAV indice LIVIDRO raggiunto ma schema non riconosciuto: %s", _json_shape_preview(payload))
+        return [], "ARPAV: endpoint LIVIDRO raggiunto ma schema JSON da adattare"
+    except (requests.RequestException, ValueError) as exc:
+        LOG.warning("ARPAV indice JSON LIVIDRO non raggiungibile: %s; provo XML ufficiale", exc)
+
+    # Secondo tentativo: file aggregato pubblicato nella pagina Open Data ARPAV.
+    # Se il formato XML cambia o non è leggibile, si conserva il ripiego a indice
+    # + file singoli, con concorrenza ridotta.
+    try:
+        response = ARPAV_SESSION.get(ARPAV_AGGREGATE_URL, timeout=ARPAV_TIMEOUT)
         response.raise_for_status()
         root = ET.fromstring(response.content)
         results, station_count = parse_arpav_aggregate(root)
