@@ -93,7 +93,6 @@ def fetch_arpav_station(st_info):
                 "id": st_info["id"],
                 "nome": st_info["nome"],
                 "prov": st_info["prov"],
-                "comune": st_info["comune"],
                 "val": val,
                 "prev": prev,
                 "ora": ora,
@@ -123,7 +122,6 @@ def check_arpav(state):
                 "id": (st.findtext("IDSTAZ") or nome).strip(),
                 "nome": nome,
                 "prov": (st.findtext("PROVINCIA") or "").strip(),
-                "comune": (st.findtext("COMUNE") or "").strip(),
                 "link": link,
             })
 
@@ -178,7 +176,7 @@ def check_fvg(state):
         elif isinstance(raw, list):
             stations = raw
         else:
-            return f"FVG formato imprevisto: {type(raw).__name__}"
+            return f"FVG formato: {type(raw).__name__}"
     except Exception as e:
         return f"FVG err: {type(e).__name__}: {str(e)[:50]}"
 
@@ -259,3 +257,19 @@ def check_fvg(state):
                 f"📏 <b>Livello rilevato:</b> <b>{val:.2f}m</b>\n"
                 f"🚧 <b>Livello di guardia:</b> {s1:.2f}m\n"
                 f"📉 <b>Tendenza rilevata:</b> {tend}\n\n"
+                f"📌 <i>Fonte: Protezione Civile della Regione Friuli Venezia Giulia</i>"
+            )
+            send_telegram(msg)
+        state[key] = {"soglia": new_soglia, "val": val, "ora": ora}
+
+    return f"FVG: {len(all_res)} idro ({soglia_count} con soglia)"
+
+if __name__ == "__main__":
+    stato = load_state()
+    first_run = (len(stato) == 0)
+    res_ven = check_arpav(stato)
+    res_fvg = check_fvg(stato)
+    save_state(stato)
+    if first_run:
+        send_telegram(f"🤖 <b>Diagnostica avvio bot:</b>\n• {res_ven}\n• {res_fvg}\n• Stazioni attive monitorate: <b>{len(stato)}</b>")
+
