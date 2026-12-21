@@ -27,8 +27,9 @@ def save_state(state):
 
 def send_telegram(text):
     url = TG_BASE + TOKEN + "/sendMessage"
-    requests.post(url, json={"chat_id": CHAT_ID, "text": text, "parse_mode": "HTML"}, timeout=15)
-
+    r = requests.post(url, json={"chat_id": CHAT_ID, "text": text, "parse_mode": "HTML"}, timeout=15)
+    print("TELEGRAM:", r.status_code, r.text)
+    
 def to_float(x):
     if x is None:
         return None
