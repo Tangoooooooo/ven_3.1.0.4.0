@@ -1,5 +1,6 @@
 import os
 import json
+import re
 import urllib3
 import xml.etree.ElementTree as ET
 from datetime import datetime
@@ -16,6 +17,7 @@ PREF_FILE = "preferenze.json"
 
 TG_BASE = "".join(["https://", "api.telegram.org/bot"])
 ARPAV_BASE = "".join(["https://", "meteo.arpa.veneto.it/meteo/dati_meteo/xml/"])
+ARPAV_LIVE_PAGE = "".join(["https://", "www.arpa.veneto.it/dati-ambientali/dati-in-diretta/meteo-idro-nivo/livelloidrometrico"])
 FVG_BASE = "".join(["https://", "monitor.protezionecivile.fvg.it/api"])
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
@@ -36,11 +38,7 @@ def save_json(path, data):
 def send_telegram(text):
     url = TG_BASE + TOKEN + "/sendMessage"
     for i in range(0, len(text), 3800):
-        requests.post(
-            url,
-            json={"chat_id": CHAT_ID, "text": text[i:i+3800], "parse_mode": "HTML"},
-            timeout=15,
-        )
+        requests.post(url, json={"chat_id": CHAT_ID, "text": text[i:i+3800], "parse_mode": "HTML"}, timeout=15)
 
 def to_float(x):
     if x is None:
@@ -76,17 +74,17 @@ def split_data_ora(ts):
         p = s.split("T", 1)
         return p[0], p[1][:5]
     return s or "00/00/00", "00:00"
-
-def format_alert(item, old_soglia, new_soglia, tend):
+def format_alert(item, s1_eff, new_soglia, tend):
     pallino, codice = badge_criticita(new_soglia)
     data_str, ora_str = split_data_ora(item["ora"])
+    s1_txt = f"{s1_eff:.2f}m" if s1_eff and s1_eff > 0 else "N.D."
     return (
         f"<i>🕗 Rilevamento</i>  del  <b>{data_str}</b> ore <b>{ora_str}</b>\n\n"
         f"<i>🚨 Regione:</i> <b>{item['reg']}</b>\n\n"
         f"{pallino} <i>Allertamento Criticità:</i> <b>{codice}</b>\n\n"
         f"🌊 <i>Fiume:</i>  <b>{item['fiume']}</b>\n\n"
         f"❗️ <i>Livello rilevato:</i> <b>{item['val']:.2f}m</b>\n\n"
-        f"⚠️ <i>Livello di guardia:</i> <b>{item['s1']:.2f}m</b>\n\n"
+        f"⚠️ <i>Livello di guardia:</i> <b>{s1_txt}</b>\n\n"
         f"<i>📉  Tendenza rilevata:</i> <b>{tend}</b>\n\n"
         f"<i>📍 Stazione:</i>\n"
         f" <b>{item['nome']}</b>\n\n"
@@ -98,6 +96,13 @@ def match_filtri(staz_text, filtri):
         return True
     t = staz_text.lower()
     return any(f.lower() in t for f in filtri)
+
+def get_custom_soglia(staz_text, custom_soglie):
+    t = staz_text.lower()
+    for k, val in custom_soglie.items():
+        if k.lower() in t:
+            return to_float(val)
+    return None
 
 def process_telegram_commands(prefs):
     offset = prefs.get("last_update_id", 0)
@@ -112,7 +117,9 @@ def process_telegram_commands(prefs):
         return False
 
     filtri = prefs.get("filtri", list())
+    custom_soglie = prefs.get("soglie_manuali", dict())
     pending = prefs.get("pending_cmd", "")
+    pending_staz = prefs.get("pending_staz", "")
 
     for upd in updates:
         uid = upd.get("update_id", 0)
@@ -132,6 +139,7 @@ def process_telegram_commands(prefs):
                     send_telegram(f"✅ Aggiunto <b>{text}</b> al monitoraggio.\nUsa <code>/lista</code> per vedere i filtri attivi.")
                 else:
                     send_telegram(f"ℹ️ <b>{text}</b> è già nella tua lista.")
+                pending = ""
             elif pending == "rimuovi":
                 new_f = [x for x in filtri if x.lower() != text.lower()]
                 if len(new_f) < len(filtri):
@@ -139,9 +147,27 @@ def process_telegram_commands(prefs):
                     send_telegram(f"🗑️ Rimosso <b>{text}</b> dal monitoraggio.")
                 else:
                     send_telegram(f"⚠️ <b>{text}</b> non era nella tua lista.")
-            pending = ""
+                pending = ""
+            elif pending == "soglia_nome":
+                pending_staz = text
+                pending = "soglia_val"
+                send_telegram(f"📏 Scrivi ora la <b>soglia di guardia in metri</b> per <b>{text}</b> (es. <code>2.50</code>, oppure <code>0</code> per eliminarla):")
+            elif pending == "soglia_val":
+                val_s = to_float(text)
+                if val_s is None or val_s < 0:
+                    send_telegram("⚠️ Valore non valido. Riprova scrivendo un numero in metri (es. <code>2.50</code>):")
+                elif val_s == 0:
+                    for k in [k for k in custom_soglie if k.lower() == pending_staz.lower()]:
+                        del custom_soglie[k]
+                    send_telegram(f"🗑️ Soglia manuale rimossa per <b>{pending_staz}</b>.")
+                    pending = ""
+                    pending_staz = ""
+                else:
+                    custom_soglie[pending_staz] = val_s
+                    send_telegram(f"✅ Soglia manuale impostata: <b>{pending_staz}</b> → <b>{val_s:.2f}m</b>.")
+                    pending = ""
+                    pending_staz = ""
             continue
-
         if not text.startswith("/"):
             continue
 
@@ -150,9 +176,10 @@ def process_telegram_commands(prefs):
         arg = parts[1].strip() if len(parts) > 1 else ""
 
         if cmd == "/aggiungi":
+            pending_staz = ""
             if not arg:
                 pending = "aggiungi"
-                send_telegram("✍️ Scrivi ora il nome del <b>fiume</b> o della <b>stazione</b> da aggiungere (es. <code>Livenza</code> o <code>Portobuffolè</code>):")
+                send_telegram("✍️ Scrivi ora il nome del <b>fiume</b> o della <b>stazione</b> da aggiungere (es. <code>Livenza</code> o <code>Gorgo</code>):")
             else:
                 pending = ""
                 if arg.lower() not in [x.lower() for x in filtri]:
@@ -162,6 +189,7 @@ def process_telegram_commands(prefs):
                     send_telegram(f"ℹ️ <b>{arg}</b> è già nella tua lista.")
 
         elif cmd == "/rimuovi":
+            pending_staz = ""
             if not arg:
                 pending = "rimuovi"
                 send_telegram("✍️ Scrivi ora il nome del <b>fiume</b> o della <b>stazione</b> da rimuovere:")
@@ -174,25 +202,55 @@ def process_telegram_commands(prefs):
                 else:
                     send_telegram(f"⚠️ <b>{arg}</b> non era nella tua lista.")
 
+        elif cmd == "/soglia":
+            pending_staz = ""
+            if not arg:
+                pending = "soglia_nome"
+                send_telegram("✍️ Scrivi ora il nome della <b>stazione</b> a cui vuoi dare una soglia manuale (es. <code>Gorgo</code>):")
+            else:
+                pending = ""
+                sub = arg.rsplit(maxsplit=1)
+                val_s = to_float(sub[1]) if len(sub) == 2 else None
+                if val_s is not None and val_s >= 0:
+                    if val_s == 0:
+                        for k in [k for k in custom_soglie if k.lower() == sub[0].lower()]:
+                            del custom_soglie[k]
+                        send_telegram(f"🗑️ Soglia manuale rimossa per <b>{sub[0]}</b>.")
+                    else:
+                        custom_soglie[sub[0]] = val_s
+                        send_telegram(f"✅ Soglia manuale impostata: <b>{sub[0]}</b> → <b>{val_s:.2f}m</b>.")
+                else:
+                    pending = "soglia_val"
+                    pending_staz = arg
+                    send_telegram(f"📏 Scrivi ora la <b>soglia di guardia in metri</b> per <b>{arg}</b> (es. <code>2.50</code>):")
+
         elif cmd == "/lista":
             pending = ""
+            pending_staz = ""
+            righe = list()
             if not filtri:
-                send_telegram("📋 <b>Filtri attivi:</b> NESSUNO\nStai monitorando <b>tutte le stazioni</b> di Veneto e FVG.")
+                righe.append("📋 <b>Filtri attivi:</b> NESSUNO (tutte le stazioni)")
             else:
-                elenco = "\n".join(f"• {x}" for x in filtri)
-                send_telegram(f"📋 <b>Stazioni / fiumi monitorati:</b>\n{elenco}")
+                righe.append("📋 <b>Stazioni / fiumi monitorati:</b>\n" + "\n".join(f"• {x}" for x in filtri))
+            if custom_soglie:
+                righe.append("\n⚠️ <b>Soglie manuali impostate:</b>\n" + "\n".join(f"• {k}: <b>{v:.2f}m</b>" for k, v in custom_soglie.items()))
+            send_telegram("\n".join(righe))
 
         elif cmd == "/tutte":
             pending = ""
+            pending_staz = ""
             filtri = list()
             send_telegram("🌍 Filtri azzerati: ora monitori <b>tutte le stazioni</b> di Veneto e FVG.")
 
         elif cmd == "/stato":
             pending = ""
+            pending_staz = ""
             ask_stato = True
 
     prefs["filtri"] = filtri
+    prefs["soglie_manuali"] = custom_soglie
     prefs["pending_cmd"] = pending
+    prefs["pending_staz"] = pending_staz
     return ask_stato
 def extract_arpav_val(dato_el):
     for child in list(dato_el):
@@ -250,34 +308,85 @@ def fetch_arpav_station(st_info):
         return None
     return None
 
+def get_arpav_from_live_page():
+    found = dict()
+    try:
+        r = requests.get(ARPAV_LIVE_PAGE, headers=HEADERS, timeout=20, verify=False)
+        if r.status_code != 200:
+            return found
+        html = r.text
+        urls = set(re.findall(r'https?://[^\s"\'<>]+(?:idro|livell|staz|dati)[^\s"\'<>]*\.(?:json|xml)', html, re.I))
+        rel_urls = set(re.findall(r'["\'](/[^"\']+(?:idro|livell|staz)[^"\']*\.(?:json|xml))["\']', html, re.I))
+        for u in rel_urls:
+            urls.add("https://arpa.veneto.it" + u)
+        for u in list(urls)[:6]:
+            try:
+                ru = requests.get(u, headers=HEADERS, timeout=15, verify=False)
+                if ru.status_code == 200 and ru.text.strip().startswith("{"):
+                    jdata = ru.json()
+                    items = jdata if isinstance(jdata, list) else (jdata.get("data") or jdata.get("stazioni") or jdata.get("features") or list())
+                    for it in items:
+                        if not isinstance(it, dict):
+                            continue
+                        props = it.get("properties") if isinstance(it.get("properties"), dict) else it
+                        nome = str(props.get("nome") or props.get("stazione") or props.get("NOME") or "").strip()
+                        val = to_float(props.get("valore") or props.get("livello") or props.get("VALORE"))
+                        if nome and val is not None:
+                            s1 = to_float(props.get("soglia1") or props.get("SOGLIA1"))
+                            s2 = to_float(props.get("soglia2") or props.get("SOGLIA2"))
+                            s3 = to_float(props.get("soglia3") or props.get("SOGLIA3"))
+                            prov = str(props.get("provincia") or props.get("PROVINCIA") or "").strip()
+                            fiume = str(props.get("corso_acqua") or props.get("fiume") or props.get("FIUME") or "Bacino Veneto").strip()
+                            ora = str(props.get("data") or props.get("istante") or datetime.now(ZoneInfo("Europe/Rome")).strftime("%d/%m/%y %H:%M"))
+                            sid = str(props.get("codseqst") or props.get("id") or nome).strip()
+                            prov_str = f"({prov})" if prov else ""
+                            found[f"VEN_{sid}"] = {
+                                "reg": "PROTEZIONE CIVILE REGIONE DEL VENETO",
+                                "fonte": "ARPAV Veneto (dati non validati)",
+                                "key": f"VEN_{sid}",
+                                "nome": f"{nome} {prov_str}".strip(),
+                                "fiume": fiume,
+                                "val": val,
+                                "prev": None,
+                                "ora": ora,
+                                "s1": s1,
+                                "s2": s2,
+                                "s3": s3,
+                            }
+            except Exception:
+                continue
+    except Exception:
+        pass
+    return found
 def get_arpav_all():
+    by_key = get_arpav_from_live_page()
     try:
         r = requests.get(ARPAV_BASE + "stazioni.xml", headers=HEADERS, timeout=20, verify=False)
-        if r.status_code != 200:
-            return list(), f"ARPAV HTTP {r.status_code}"
-        root = ET.fromstring(r.content)
-    except Exception as e:
-        return list(), f"ARPAV err: {str(e)[:40]}"
-
-    st_list = list()
-    for st in root.findall(".//STAZIONE"):
-        nome = (st.findtext("NOME") or "").strip()
-        link = (st.findtext("LINKSTAZ") or "").strip()
-        fiume = (st.findtext("CORSO_ACQUA") or st.findtext("FIUME") or "Bacino Veneto").strip()
-        if link:
-            st_list.append({
-                "id": (st.findtext("IDSTAZ") or nome).strip(),
-                "nome": nome,
-                "prov": (st.findtext("PROVINCIA") or "").strip(),
-                "fiume": fiume,
-                "link": link,
-                "s1": to_float(st.findtext("SOGLIA1") or st.attrib.get("SOGLIA1")),
-                "s2": to_float(st.findtext("SOGLIA2") or st.attrib.get("SOGLIA2")),
-                "s3": to_float(st.findtext("SOGLIA3") or st.attrib.get("SOGLIA3")),
-            })
-
-    with ThreadPoolExecutor(max_workers=15) as ex:
-        results = [x for x in ex.map(fetch_arpav_station, st_list) if x and x["val"] is not None]
+        if r.status_code == 200:
+            root = ET.fromstring(r.content)
+            st_list = list()
+            for st in root.findall(".//STAZIONE"):
+                nome = (st.findtext("NOME") or "").strip()
+                link = (st.findtext("LINKSTAZ") or "").strip()
+                fiume = (st.findtext("CORSO_ACQUA") or st.findtext("FIUME") or "Bacino Veneto").strip()
+                if link:
+                    st_list.append({
+                        "id": (st.findtext("IDSTAZ") or nome).strip(),
+                        "nome": nome,
+                        "prov": (st.findtext("PROVINCIA") or "").strip(),
+                        "fiume": fiume,
+                        "link": link,
+                        "s1": to_float(st.findtext("SOGLIA1") or st.attrib.get("SOGLIA1")),
+                        "s2": to_float(st.findtext("SOGLIA2") or st.attrib.get("SOGLIA2")),
+                        "s3": to_float(st.findtext("SOGLIA3") or st.attrib.get("SOGLIA3")),
+                    })
+            with ThreadPoolExecutor(max_workers=15) as ex:
+                for x in ex.map(fetch_arpav_station, st_list):
+                    if x and x["val"] is not None:
+                        by_key[x["key"]] = x
+    except Exception:
+        pass
+    results = list(by_key.values())
     con_soglia = [x for x in results if x["s1"] is not None and x["s1"] > 0]
     return results, f"ARPAV: {len(results)} idro ({len(con_soglia)} con soglia)"
 
@@ -305,7 +414,6 @@ def get_fvg_all():
             sdata = rs.json()
             if isinstance(sdata, dict):
                 sdata = sdata.get("sensors") or sdata.get("data") or list(sdata.values())
-
             idro_sensors = dict()
             for s in sdata:
                 if not isinstance(s, dict):
@@ -316,14 +424,12 @@ def get_fvg_all():
                     idro_sensors[s.get("id")] = s
             if not idro_sensors:
                 return list()
-
             rm = requests.get(f"{FVG_BASE}/stations/{sid}/measures", headers=HEADERS, timeout=15, verify=False)
             if rm.status_code != 200:
                 return list()
             mdata = rm.json()
             if isinstance(mdata, dict):
                 mdata = mdata.get("measures") or mdata.get("data") or list(mdata.values())
-
             by_sens = dict()
             for m in mdata:
                 if not isinstance(m, dict):
@@ -331,7 +437,6 @@ def get_fvg_all():
                 sens_id = m.get("sensor_id") or m.get("sensorId")
                 if sens_id in idro_sensors:
                     by_sens.setdefault(sens_id, list()).append(m)
-
             for sens_id, mlist in by_sens.items():
                 s = idro_sensors[sens_id]
                 unit = str(s.get("unit") or "").lower()
@@ -376,61 +481,51 @@ def get_fvg_all():
 
 if __name__ == "__main__":
     stato = load_json(STATE_FILE, dict())
-    prefs = load_json(PREF_FILE, {"filtri": list(), "last_update_id": 0, "pending_cmd": ""})
-
+    prefs = load_json(PREF_FILE, {"filtri": list(), "soglie_manuali": dict(), "last_update_id": 0, "pending_cmd": "", "pending_staz": ""})
     ask_stato = process_telegram_commands(prefs)
     filtri = prefs.get("filtri", list())
-
+    custom_soglie = prefs.get("soglie_manuali", dict())
     ven_all, res_ven = get_arpav_all()
     fvg_all, res_fvg = get_fvg_all()
     all_stations = ven_all + fvg_all
-
     first_run = (len(stato) == 0)
     righe_stato = list()
-
     for item in all_stations:
         full_label = f"{item['nome']} {item['fiume']}"
         if not match_filtri(full_label, filtri):
             continue
-
         val = item["val"]
-        s1, s2, s3 = item["s1"], item["s2"], item["s3"]
+        s1_man = get_custom_soglia(full_label, custom_soglie)
+        s1 = s1_man if (s1_man is not None and s1_man > 0) else item["s1"]
+        s2 = None if (s1_man is not None and s1_man > 0) else item["s2"]
+        s3 = None if (s1_man is not None and s1_man > 0) else item["s3"]
         if item["prev"] is not None:
             diff = val - item["prev"]
             segno = "+" if diff >= 0 else "-"
             tend = f"{segno} {abs(diff):.2f}"
         else:
             tend = "N.D."
-
-        if ask_stato and filtri:
-            s_txt = f" (guardia {s1:.2f}m)" if s1 and s1 > 0 else ""
-            righe_stato.append(f"• <b>{item['nome']}</b>: <b>{val:.2f}m</b>{s_txt}")
-
-        if s1 is None or s1 <= 0:
-            continue
-
+        has_soglia = (s1 is not None and s1 > 0)
         key = item["key"]
         old_soglia = stato.get(key, dict()).get("soglia", 0)
-        new_soglia = calc_level(val, s1, s2, s3)
-
-        if ask_stato and not filtri and new_soglia > 0:
-            _, cod_txt = badge_criticita(new_soglia)
-            righe_stato.append(f"• <b>{item['nome']}</b>: <b>{val:.2f}m</b> ({cod_txt})")
-
-        if new_soglia != old_soglia:
-            send_telegram(format_alert(item, old_soglia, new_soglia, tend))
-
-        stato[key] = {"soglia": new_soglia, "val": val, "ora": item["ora"]}
-
+        new_soglia = calc_level(val, s1, s2, s3) if has_soglia else 0
+        if ask_stato and filtri:
+            s_txt = f" (guardia {s1:.2f}m)" if has_soglia else " (senza soglia)"
+            righe_stato.append(f"• <b>{item['nome']}</b>: <b>{val:.2f}m</b>{s_txt}")
+        if has_soglia:
+            if ask_stato and not filtri and new_soglia > 0:
+                _, cod_txt = badge_criticita(new_soglia)
+                righe_stato.append(f"• <b>{item['nome']}</b>: <b>{val:.2f}m</b> ({cod_txt})")
+            if new_soglia != old_soglia:
+                send_telegram(format_alert(item, s1, new_soglia, tend))
+        stato[key] = {"nome": item["nome"], "soglia": new_soglia, "val": val, "ora": item["ora"]}
     if ask_stato:
         if righe_stato:
             titolo = "📊 <b>Stazioni scelte:</b>\n" if filtri else "⚠️ <b>Stazioni attualmente sopra soglia:</b>\n"
             send_telegram(titolo + "\n".join(righe_stato))
         else:
             send_telegram("✅ Nessuna stazione sopra soglia (o nessuna stazione trovata con i filtri attuali).")
-
     save_json(STATE_FILE, stato)
     save_json(PREF_FILE, prefs)
-
     if first_run:
-        send_telegram(f"🤖 <b>Diagnostica avvio bot:</b>\n• {res_ven}\n• {res_fvg}\n• Stazioni salvate: <b>{len(stato)}</b>")
+        send_telegram(f"🤖 <b>Diagnostica avvio bot:</b>\n• {res_ven}\n• {res_fvg}\n• Totale idrometri salvati: <b>{len(stato)}</b>")
