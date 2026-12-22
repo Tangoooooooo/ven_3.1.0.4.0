@@ -1,0 +1,317 @@
+/**
+ * Cloudflare Worker multiutente per il monitor idrico.
+ * D1 binding: DB. Secrets: TELEGRAM_TOKEN, WEBHOOK_SECRET, SYNC_SECRET.
+ * Vars: ADMIN_TELEGRAM_IDS (comma-separated; default iniziale documentato).
+ * Riutilizza bot_data(key, value, updated_at); non modifica il webhook da solo.
+ */
+const INITIAL_ADMIN_ID = "947324755";
+const USER_PREF_KEYS = new Set(["filtri", "soglie_manuali", "pending_cmd", "pending_staz", "last_update_id"]);
+const DEFAULT_PREFS = { filtri: [], soglie_manuali: {}, pending_cmd: "", pending_staz: "", last_update_id: 0 };
+
+function jsonResponse(data, status = 200) {
+  return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+}
+function asObject(value) { return value && typeof value === "object" && !Array.isArray(value) ? value : {}; }
+function cleanText(value) { return String(value ?? "").replace(/\s+/g, " ").trim(); }
+function htmlEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+}
+function adminIds(env) {
+  return new Set(String(env.ADMIN_TELEGRAM_IDS || INITIAL_ADMIN_ID).split(",").map((x) => x.trim()).filter((x) => /^\d+$/.test(x)));
+}
+function validTelegramId(value) { return /^\d{5,15}$/.test(String(value ?? "")); }
+function prefsKey(id) { return "user_prefs:" + id; }
+function stateKey(id) { return "user_state:" + id; }
+function authKey(id) { return "authorized_user:" + id; }
+
+async function readRaw(env, key) {
+  const row = await env.DB.prepare("SELECT value FROM bot_data WHERE key = ?1 LIMIT 1").bind(key).first();
+  return row ? row.value : null;
+}
+async function writeRaw(env, key, value) {
+  await env.DB.prepare("INSERT INTO bot_data (key, value, updated_at) VALUES (?1, ?2, datetime('now')) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')").bind(key, value).run();
+}
+async function readJson(env, key, fallback) {
+  const raw = await readRaw(env, key);
+  if (raw === null) return fallback;
+  try { return JSON.parse(raw); } catch { return fallback; }
+}
+async function writeJson(env, key, value) { await writeRaw(env, key, JSON.stringify(value)); }
+async function getPrefs(env, id) {
+  return { ...DEFAULT_PREFS, ...asObject(await readJson(env, prefsKey(id), DEFAULT_PREFS)) };
+}
+async function savePrefs(env, id, prefs) {
+  const safe = {
+    filtri: Array.isArray(prefs.filtri) ? prefs.filtri.map(cleanText).filter(Boolean).slice(0, 200) : [],
+    soglie_manuali: asObject(prefs.soglie_manuali),
+    pending_cmd: String(prefs.pending_cmd || "").slice(0, 40),
+    pending_staz: String(prefs.pending_staz || "").slice(0, 200),
+    last_update_id: Math.max(0, Number(prefs.last_update_id) || 0),
+  };
+  await writeJson(env, prefsKey(id), safe);
+}
+async function isAuthorized(env, id) {
+  if (adminIds(env).has(String(id))) return true;
+  return (await readRaw(env, authKey(id))) === "1";
+}
+async function authorize(env, id) { await writeRaw(env, authKey(id), "1"); }
+async function revoke(env, id) {
+  if (adminIds(env).has(String(id))) return false;
+  await writeRaw(env, authKey(id), "0");
+  return true;
+}
+async function listUsers(env) {
+  const result = await env.DB.prepare("SELECT key, value FROM bot_data WHERE key LIKE 'authorized_user:%' ORDER BY key").all();
+  const ids = new Set(adminIds(env));
+  for (const row of result.results || []) {
+    const id = String(row.key).slice("authorized_user:".length);
+    if (row.value === "1" && validTelegramId(id)) ids.add(id);
+  }
+  return [...ids].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+}
+async function sendTelegram(env, chatId, text) {
+  const source = String(text || " ");
+  for (let i = 0; i < source.length; i += 3700) {
+    const response = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_TOKEN + "/sendMessage", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ chat_id: String(chatId), text: source.slice(i, i + 3700), parse_mode: "HTML", disable_web_page_preview: true }),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ok) throw new Error("Telegram sendMessage failed: " + (result.description || response.status));
+  }
+}
+async function answerCallback(env, callbackId, text = "") {
+  if (!callbackId) return;
+  await fetch("https://api.telegram.org/bot" + env.TELEGRAM_TOKEN + "/answerCallbackQuery", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ callback_query_id: callbackId, text: text || undefined }),
+  });
+}
+function parseThresholds(text) {
+  const parts = cleanText(text).split(" ");
+  if (parts.length !== 3) return null;
+  const values = parts.map((part) => {
+    if (part === "-" || part.toLowerCase() === "default") return part.toLowerCase();
+    if (!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(part)) return null;
+    const n = Number(part.replace(",", "."));
+    return Number.isFinite(n) ? n : null;
+  });
+  if (values.some((v) => v === null)) return null;
+  const numeric = values.filter((v) => typeof v === "number");
+  for (let i = 1; i < numeric.length; i++) if (numeric[i - 1] >= numeric[i]) return null;
+  return values;
+}
+function setOverrides(custom, station, values) {
+  const current = custom[station] && typeof custom[station] === "object" ? { ...custom[station] } : (custom[station] !== undefined ? { s1: custom[station] } : {});
+  ["s1", "s2", "s3"].forEach((key, i) => {
+    if (values[i] === "default") delete current[key];
+    else if (values[i] !== "-") current[key] = values[i];
+  });
+  if (Object.keys(current).length) custom[station] = current;
+  else delete custom[station];
+}
+function thresholdText(value) {
+  const n = Number(value);
+  return value === undefined || value === null || value === "" || !Number.isFinite(n) ? "N.D." : n.toFixed(2) + " m";
+}
+function helpText() {
+  return "<b>Comandi disponibili</b>\n/aggiungi nome — aggiunge un filtro\n/rimuovi nome — rimuove un filtro\n/soglia Nome stazione 1.20 1.80 2.30 — personalizza le soglie\n/lista — mostra filtri e soglie\n/tutte — monitora tutte le stazioni\n/stato — riepilogo dell'archivio condiviso\n/annulla — annulla l'operazione in corso\n\nIl bot è indipendente e non sostituisce le allerte ufficiali.";
+}
+async function processText(env, text, prefs) {
+  const replies = [];
+  const filters = Array.isArray(prefs.filtri) ? prefs.filtri : (prefs.filtri = []);
+  const custom = asObject(prefs.soglie_manuali);
+  prefs.soglie_manuali = custom;
+  let pending = prefs.pending_cmd || "";
+  let pendingStation = prefs.pending_staz || "";
+  if (text === "/annulla") {
+    prefs.pending_cmd = ""; prefs.pending_staz = "";
+    return ["Operazione annullata."];
+  }
+  if (!text.startsWith("/") && pending === "soglia_valori") {
+    const values = parseThresholds(text);
+    if (!values) replies.push("Formato non valido. Inserisci tre soglie crescenti, ad es. 1.20 1.80 2.30.");
+    else { setOverrides(custom, pendingStation, values); pending = ""; pendingStation = ""; replies.push("Soglie aggiornate."); }
+    prefs.pending_cmd = pending; prefs.pending_staz = pendingStation;
+    return replies;
+  }
+  if (!text.startsWith("/")) return replies;
+  const parts = text.split(/\s+/);
+  const command = parts.shift().toLowerCase().split("@")[0];
+  const argument = parts.join(" ").trim();
+  if (command === "/start" || command === "/help") {
+    prefs.pending_cmd = ""; prefs.pending_staz = ""; replies.push(helpText());
+  } else if (command === "/aggiungi") {
+    if (!argument) replies.push("Uso: /aggiungi nome stazione o corso idrico.");
+    else if (filters.some((x) => x.toLocaleLowerCase("it") === argument.toLocaleLowerCase("it"))) replies.push("Filtro già presente.");
+    else { filters.push(argument); replies.push("Aggiunto: <b>" + htmlEscape(argument) + "</b>."); }
+  } else if (command === "/rimuovi") {
+    const next = filters.filter((x) => x.toLocaleLowerCase("it") !== argument.toLocaleLowerCase("it"));
+    if (!argument) replies.push("Uso: /rimuovi nome filtro.");
+    else if (next.length === filters.length) replies.push("Filtro non trovato.");
+    else { prefs.filtri = next; replies.push("Rimosso: <b>" + htmlEscape(argument) + "</b>."); }
+  } else if (command === "/tutte") {
+    prefs.filtri = []; replies.push("Filtri azzerati: monitoraggio di tutte le stazioni.");
+  } else if (command === "/soglia") {
+    const tokens = argument.split(/\s+/).filter(Boolean);
+    if (tokens.length >= 4) {
+      const station = tokens.slice(0, -3).join(" ");
+      const values = parseThresholds(tokens.slice(-3).join(" "));
+      if (!values) replies.push("Uso: /soglia Nome stazione 1.20 1.80 2.30");
+      else { setOverrides(custom, station, values); replies.push("Soglie aggiornate per <b>" + htmlEscape(station) + "</b>."); }
+    } else if (argument) {
+      pending = "soglia_valori"; pendingStation = argument;
+      replies.push("Per <b>" + htmlEscape(argument) + "</b> inserisci guardia, arancione e rossa, ad es. 1.20 1.80 2.30.");
+    } else replies.push("Uso: /soglia Nome stazione 1.20 1.80 2.30");
+  } else if (command === "/lista") {
+    const lines = filters.length ? filters.map((x) => "• " + htmlEscape(x)) : ["Nessun filtro: tutte le stazioni."];
+    lines.unshift("<b>Filtri attivi</b>");
+    for (const [station, raw] of Object.entries(custom)) {
+      const t = asObject(raw);
+      lines.push("• " + htmlEscape(station) + ": guardia " + thresholdText(t.s1 ?? raw) + ", arancione " + thresholdText(t.s2) + ", rossa " + thresholdText(t.s3));
+    }
+    replies.push(lines.join("\n"));
+  } else if (command === "/stato") {
+    const state = await readJson(env, "state", {});
+    const rows = Object.entries(asObject(state)).filter(([, record]) => {
+      const label = cleanText((record?.nome || "") + " " + (record?.corpo_idrico || "") + " " + (record?.sensore || "")).toLocaleLowerCase("it");
+      return !filters.length || filters.some((f) => label.includes(cleanText(f).toLocaleLowerCase("it")));
+    }).slice(0, 80).map(([, record]) => "• <b>" + htmlEscape(record.nome || "Stazione") + "</b>: " + htmlEscape(record.val ?? "N.D.") + " m — " + htmlEscape(record.ora || "orario N.D."));
+    replies.push("<b>Ultime misure archiviate</b>\n" + (rows.join("\n") || "Nessuna misura corrisponde ai filtri."));
+  } else replies.push("Comando non riconosciuto. Usa /help.");
+  prefs.pending_cmd = pending; prefs.pending_staz = pendingStation;
+  return replies;
+}
+async function processAdminCommand(env, text) {
+  const parts = text.split(/\s+/), command = parts[0], target = parts[1] || "";
+  if (command === "/utenti") {
+    const users = await listUsers(env);
+    return "Utenti autorizzati (" + users.length + "):\n" + users.map((x) => "• <code>" + x + "</code>" + (adminIds(env).has(x) ? " (admin)" : "")).join("\n");
+  }
+  if (command === "/autorizza" && validTelegramId(target)) {
+    await authorize(env, target); return "Utente <code>" + target + "</code> autorizzato.";
+  }
+  if (command === "/revoca" && validTelegramId(target)) {
+    if (!await revoke(env, target)) return "L'amministratore iniziale non può essere revocato.";
+    return "Accesso revocato per <code>" + target + "</code>.";
+  }
+  return "Comandi admin: /autorizza ID, /revoca ID, /utenti.";
+}
+async function handleTelegram(request, env) {
+  const supplied = request.headers.get("x-telegram-bot-api-secret-token") || "";
+  if (!env.WEBHOOK_SECRET || supplied !== env.WEBHOOK_SECRET) return jsonResponse({ ok: false, error: "Webhook non autorizzato" }, 403);
+  const update = await request.json(), message = update.message, callback = update.callback_query;
+  const from = message?.from || callback?.from, chat = message?.chat || callback?.message?.chat;
+  const id = String(from?.id ?? "");
+  if (!validTelegramId(id) || chat?.type !== "private" || String(chat.id) !== id) {
+    if (callback?.id) await answerCallback(env, callback.id, "Sono ammesse solo chat private.");
+    return jsonResponse({ ok: true, ignored: true });
+  }
+  if (!await isAuthorized(env, id)) {
+    if (callback?.id) await answerCallback(env, callback.id, "Utente non autorizzato");
+    else if (message?.text?.startsWith("/start")) await sendTelegram(env, chat.id, "Accesso non autorizzato. Contatta l'amministratore per richiedere l'abilitazione.");
+    return jsonResponse({ ok: true, unauthorized: true });
+  }
+  const prefs = await getPrefs(env, id), updateId = Number(update.update_id || 0);
+  if (updateId && updateId <= Number(prefs.last_update_id || 0)) {
+    if (callback?.id) await answerCallback(env, callback.id);
+    return jsonResponse({ ok: true, duplicate: true });
+  }
+  if (callback) {
+    await answerCallback(env, callback.id, "Usa /help per i comandi disponibili.");
+    if (updateId) prefs.last_update_id = updateId;
+    await savePrefs(env, id, prefs);
+    return jsonResponse({ ok: true });
+  }
+  const text = cleanText(message?.text);
+  if (!text) return jsonResponse({ ok: true, ignored: true });
+  const replies = adminIds(env).has(id) && /^\/(autorizza|revoca|utenti)(?:\s|$)/i.test(text)
+    ? [await processAdminCommand(env, text)] : await processText(env, text, prefs);
+  if (updateId) prefs.last_update_id = updateId;
+  await savePrefs(env, id, prefs);
+  for (const reply of replies) await sendTelegram(env, chat.id, reply);
+  return jsonResponse({ ok: true });
+}
+async function requireSyncAuth(request, env) {
+  return Boolean(env.SYNC_SECRET) && (request.headers.get("authorization") || "") === "Bearer " + env.SYNC_SECRET;
+}
+async function registerWebhook(request, env) {
+  if (!await requireSyncAuth(request, env)) return jsonResponse({ ok: false, error: "Non autorizzato" }, 401);
+  if (!env.TELEGRAM_TOKEN || !env.WEBHOOK_SECRET) return jsonResponse({ ok: false, error: "Segreti Telegram mancanti" }, 500);
+  const webhookUrl = new URL(request.url).origin + "/telegram";
+  const response = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_TOKEN + "/setWebhook", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ url: webhookUrl, secret_token: env.WEBHOOK_SECRET, allowed_updates: ["message", "callback_query"], drop_pending_updates: false }),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.ok) return jsonResponse({ ok: false, telegram: result }, 502);
+  return jsonResponse({ ok: true, webhook_url: webhookUrl });
+}
+async function internal(request, env, url) {
+  if (!await requireSyncAuth(request, env)) return jsonResponse({ ok: false, error: "Non autorizzato" }, 401);
+  const path = url.pathname;
+  if (request.method === "GET" && path === "/internal/users") {
+    const ids = await listUsers(env), users = [];
+    for (const id of ids) users.push({ telegram_id: id, prefs: await getPrefs(env, id) });
+    return jsonResponse({ ok: true, users });
+  }
+  if (path === "/internal/user-state" && request.method === "GET") {
+    const id = url.searchParams.get("user_id") || "";
+    if (!validTelegramId(id) || !await isAuthorized(env, id)) return jsonResponse({ ok: false, error: "Utente non valido" }, 400);
+    return jsonResponse({ ok: true, state: await readJson(env, stateKey(id), {}) });
+  }
+  if (path === "/internal/user-state" && request.method === "POST") {
+    const body = asObject(await request.json()), id = String(body.user_id || ""), state = asObject(body.state);
+    if (!validTelegramId(id) || !await isAuthorized(env, id)) return jsonResponse({ ok: false, error: "Utente non valido" }, 400);
+    const encoded = JSON.stringify(state);
+    if (encoded.length > 500000) return jsonResponse({ ok: false, error: "Stato utente troppo grande" }, 413);
+    await writeRaw(env, stateKey(id), encoded);
+    return jsonResponse({ ok: true });
+  }
+  if (request.method === "GET" && path === "/internal/prefs") {
+    const id = [...adminIds(env)][0], raw = await readRaw(env, prefsKey(id));
+    const runtime = await readJson(env, "runtime_prefs", {});
+    return jsonResponse({ ok: true, initialized: raw !== null, prefs: { ...asObject(runtime), ...await getPrefs(env, id) } });
+  }
+  if (request.method === "POST" && path === "/internal/bootstrap") {
+    const body = asObject(await request.json()), id = [...adminIds(env)][0];
+    if (await readRaw(env, prefsKey(id)) !== null) return jsonResponse({ ok: true, initialized: true, already_initialized: true });
+    const incoming = asObject(body.prefs), prefs = { ...DEFAULT_PREFS }, runtime = {};
+    for (const [key, value] of Object.entries(incoming)) {
+      if (USER_PREF_KEYS.has(key)) prefs[key] = value; else runtime[key] = value;
+    }
+    await savePrefs(env, id, prefs);
+    await writeJson(env, "runtime_prefs", runtime);
+    // La vecchia chiave user_prefs resta intatta per rollback e audit.
+    return jsonResponse({ ok: true, initialized: true, bootstrapped: true, admin_id: id });
+  }
+  if (request.method === "POST" && path === "/internal/runtime") {
+    const body = asObject(await request.json()), runtime = {};
+    for (const [key, value] of Object.entries(asObject(body.runtime))) if (!USER_PREF_KEYS.has(key)) runtime[key] = value;
+    await writeJson(env, "runtime_prefs", { ...asObject(await readJson(env, "runtime_prefs", {})), ...runtime });
+    return jsonResponse({ ok: true });
+  }
+  if (request.method === "POST" && path === "/internal/state") {
+    const body = asObject(await request.json()), state = asObject(body.state), encoded = JSON.stringify(state);
+    if (encoded.length > 1900000) return jsonResponse({ ok: false, error: "Archivio stato troppo grande" }, 413);
+    await writeRaw(env, "state", encoded);
+    return jsonResponse({ ok: true });
+  }
+  return jsonResponse({ ok: false, error: "Endpoint interno non trovato" }, 404);
+}
+export default {
+  async fetch(request, env) {
+    try {
+      const url = new URL(request.url);
+      if (request.method === "GET" && url.pathname === "/health") return jsonResponse({ ok: true, service: "monitor-idrico-telegram", multiuser: true });
+      if (request.method === "POST" && url.pathname === "/telegram") return await handleTelegram(request, env);
+      if (url.pathname.startsWith("/internal/")) return await internal(request, env, url);
+      if (request.method === "POST" && url.pathname === "/admin/register") return await registerWebhook(request, env);
+      if (request.method === "GET" && url.pathname === "/") return new Response("Monitor idrico Telegram Worker. Health: /health", { headers: { "content-type": "text/plain; charset=utf-8" } });
+      return jsonResponse({ ok: false, error: "Not found" }, 404);
+    } catch (error) {
+      console.error("Worker error:", error?.stack || error);
+      return jsonResponse({ ok: false, error: "Errore interno del Worker" }, 500);
+    }
+  },
+};
