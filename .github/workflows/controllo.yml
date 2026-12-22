@@ -36,7 +36,7 @@ jobs:
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          MULTIUSER_ENABLED: 'false'
+          MULTIUSER_ENABLED: 'true'
           CLOUDFLARE_WORKER_URL: ${{ secrets.CLOUDFLARE_WORKER_URL }}
           CLOUDFLARE_SYNC_SECRET: ${{ secrets.CLOUDFLARE_SYNC_SECRET }}
         run: python bot.py
