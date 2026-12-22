@@ -14,9 +14,13 @@
     "Monticano a Gorgo al Monticano Corpo idrico Veneto",
     "Monticano a Fontanelle Corpo idrico Veneto",
     "Monticano a Oderzo Corpo idrico Veneto",
-    "Monticano a Vazzola Corpo idrico Veneto"
+    "Monticano a Vazzola Corpo idrico Veneto",
+    "Pordenone Meduna Pordenone Meduna",
+    "Pordenone Noncello Pordenone Noncello",
+    "Prata di Pordenone F. Meduna Prata di Pordenone F. Meduna",
+    "San Cassiano San Cassiano"
   ],
-  "last_update_id": 944242309,
+  "last_update_id": 944242344,
   "pending_cmd": "",
   "soglie_manuali": {
     "Monticano a Vazzola Corpo idrico Veneto": {
@@ -4503,5 +4507,5 @@
     ]
   },
   "_legacy_pending_cleanup_done": true,
-  "last_sensor_check_ts": 1797932223.832714
+  "last_sensor_check_ts": 1797937537.529716
 }
