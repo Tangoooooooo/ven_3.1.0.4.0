@@ -1,0 +1,25 @@
+name: Test multiutente
+
+on:
+  push:
+    branches:
+      - feature/multiutente-isolato
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verifica sintassi
+        run: python -m compileall -q bot.py multiuser.py tests
+      - name: Test isolamento multiutente
+        run: python -m unittest discover -s tests -v
