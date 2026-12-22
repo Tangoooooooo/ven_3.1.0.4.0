@@ -341,28 +341,31 @@ def format_alert(item, thresholds, old_level, new_level, tendency):
     value_text = f"{item['val']:.2f}{unit}"
     tendency_text = html_escape(tendency)
 
+    def threshold_value(value):
+        return "N.D." if value is None else f"{value:.2f}"
+
     threshold_lines = {
-        1: f"⚠️ <i>Prima soglia di guardia:</i> <b>{threshold_text(thresholds['s1']).replace(' m', '')}</b>\\n",
-        2: f"⚠️ <i>Seconda soglia di guardia:</i> <b>{threshold_text(thresholds['s2']).replace(' m', '')}</b>\\n",
-        3: f"⚠️ <i>Terza soglia di guardia:</i> <b>{threshold_text(thresholds['s3']).replace(' m', '')}</b>\\n",
+        1: f"⚠️ <i>Prima soglia di guardia:</i> <b>{threshold_value(thresholds['s1'])}</b>\n",
+        2: f"⚠️ <i>Seconda soglia di guardia:</i> <b>{threshold_value(thresholds['s2'])}</b>\n",
+        3: f"⚠️ <i>Terza soglia di guardia:</i> <b>{threshold_value(thresholds['s3'])}</b>\n",
     }
     threshold_line = threshold_lines.get(new_level, "")
     flood_line = (
-        "⚠️ <i>Possibile esondazione in corso</i>\\n"
+        "⚠️ <i>Possibile esondazione in corso</i>\n"
         if new_level >= 4 else ""
     )
 
     return (
-        f"📍 <i>Idrometro:</i>\\n"
-        f"<b>{station}</b>\\n\\n"
-        f"🕗 <i>Rilevamento del</i> <b>{html_escape(date_text)} {html_escape(time_text)}</b>\\n\\n"
-        f"🏛️ <i>Regione:</i> <b>{region}</b>\\n\\n"
-        f"{dot} <i>Allertamento Criticità:</i> <b>{criticity}</b>\\n\\n"
-        f"🚨 <i>Fase operativa:</i> <b>{phase}</b>\\n\\n"
-        f"🌊 <i>Fiume:</i> <b>{waterbody}</b>\\n\\n"
+        f"📍 <i>Idrometro:</i>\n"
+        f"<b>{station}</b>\n\n"
+        f"🕗 <i>Rilevamento del</i> <b>{html_escape(date_text)} {html_escape(time_text)}</b>\n\n"
+        f"🏛️ <i>Regione:</i> <b>{region}</b>\n\n"
+        f"{dot} <i>Allertamento Criticità:</i> <b>{criticity}</b>\n\n"
+        f"🚨 <i>Fase operativa:</i> <b>{phase}</b>\n\n"
+        f"🌊 <i>Fiume:</i> <b>{waterbody}</b>\n\n"
         f"{threshold_line}"
-        f"{flood_line}\\n"
-        f"❗ <i>Livello rilevato:</i> <b>{value_text}</b>\\n\\n"
+        f"{flood_line}\n"
+        f"❗ <i>Livello rilevato:</i> <b>{value_text}</b>\n\n"
         f"📉 <i>Tendenza rilevata:</i> <b>{tendency_text}</b>"
     )
 
