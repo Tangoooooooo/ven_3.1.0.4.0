@@ -2,8 +2,8 @@ name: Controllo Idrometri Veneto e FVG
 
 on:
   schedule:
-    # GitHub aggiorna i sensori ogni 15 minuti ai minuti 4, 19, 34 e 49.
-    - cron: '4,19,34,49 * * * *'
+    # Pianificazione ri-registrata: ogni 15 minuti ai minuti 7, 22, 37 e 52 (UTC).
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 concurrency:
