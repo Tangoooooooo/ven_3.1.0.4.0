@@ -348,6 +348,10 @@ def format_alert(item, thresholds, old_level, new_level, tendency):
     source = f'<a href="{source_url}">{html_escape(source_raw)}</a>'
     unit = item.get("unit", "m")
     unit = html_escape(unit)
+    flood_line = (
+        "<i>🔴 Esondazione:</i> <b>Possibile esondazione in corso</b>\\n"
+        if new_level >= 4 else ""
+    )
 
     return (
         f"<i>🕗 Rilevamento</i> <b>{html_escape(date_text)}</b> ore "
@@ -810,7 +814,7 @@ def _parse_arpav_sensor(sensor, station_info):
         _xml_first_text(sensor, ("SOGLIA4",)) or station_info.get("s4"),
     )
     if thresholds is None:
-        thresholds = (None, None, None)
+        thresholds = (None, None, None, None)
 
     station_id = station_info.get("id") or station_info.get("nome")
     sensor_name = (
@@ -1028,7 +1032,7 @@ def parse_arpav_lividro_json(payload):
                     "val": value,
                     "prev": None,
                     "ora": timestamp,
-                    "s1": thresholds[0], "s2": thresholds[1], "s3": thresholds[2],
+                    "s1": thresholds[0], "s2": thresholds[1], "s3": thresholds[2], "s4": thresholds[3],
                     "unit": "m",
                 })
 
@@ -1331,7 +1335,7 @@ def get_fvg_all(prefs):
 
     with_thresholds = sum(
         1 for item in output
-        if any(item.get(key) is not None for key in ("s1", "s2", "s3"))
+        if any(item.get(key) is not None for key in ("s1", "s2", "s3", "s4"))
     )
     return output, (
         f"FVG: {len(output)} sensori di livello da /measures/latest "
