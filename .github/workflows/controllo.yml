@@ -1,10 +1,15 @@
-
 name: Controllo Idrometri Veneto e FVG
 
 on:
   schedule:
+    # Cloudflare gestisce i comandi Telegram in tempo reale.
+    # GitHub aggiorna i sensori ogni 15 minuti.
     - cron: '*/15 * * * *'
   workflow_dispatch:
+
+concurrency:
+  group: monitor-idrico-single-run
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -12,6 +17,7 @@ permissions:
 jobs:
   run-bot:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Scarica repository
         uses: actions/checkout@v4
@@ -24,13 +30,15 @@ jobs:
       - name: Installa libreria requests
         run: pip install requests
 
-      - name: Esegui controllo idrometri
+      - name: Esegui controllo idrometri e sincronizza Cloudflare
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CLOUDFLARE_WORKER_URL: ${{ secrets.CLOUDFLARE_WORKER_URL }}
+          CLOUDFLARE_SYNC_SECRET: ${{ secrets.CLOUDFLARE_SYNC_SECRET }}
         run: python bot.py
 
-      - name: Salva memoria stati e preferenze
+      - name: Salva memoria stati e preferenze locali
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
