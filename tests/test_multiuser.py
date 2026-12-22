@@ -73,6 +73,7 @@ class MultiuserDispatchTests(unittest.TestCase):
         self.assertEqual(self.states["202"]["VEN_1"]["livello"], 0)
 
     def test_personal_thresholds_are_applied_per_user(self):
+        self.states["101"]["VEN_1"]["livello"] = 0
         users = [
             {"telegram_id": "101", "prefs": {"filtri": [], "soglie_manuali": {"Adige": {"s1": 2.5, "s2": 2.8, "s3": 3.2}}}},
             {"telegram_id": "202", "prefs": {"filtri": [], "soglie_manuali": {}}},
