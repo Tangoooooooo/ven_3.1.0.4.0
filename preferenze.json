@@ -1,8 +1,30 @@
 {
-  "filtri": [],
-  "last_update_id": 944242142,
-  "pending_cmd": "aggiungi",
-  "soglie_manuali": {},
+  "filtri": [
+    "Livenza a Cessalto Corpo idrico Veneto",
+    "Livenza a La Salute di Livenza Corpo idrico Veneto",
+    "Livenza a Meduna di Livenza Corpo idrico Veneto",
+    "Livenza a Motta di Livenza Corpo idrico Veneto",
+    "Livenza a Portobuffole' Corpo idrico Veneto",
+    "Livenza a S.Cassiano (PN) Corpo idrico Veneto",
+    "Livenza a Tremeacque (PN) Corpo idrico Veneto",
+    "Meduna a Pordenone (PN) Corpo idrico Veneto",
+    "Meduna a Prata di Pordenone (PN) Corpo idrico Veneto",
+    "Meduna a Tremeacque (PN) Corpo idrico Veneto",
+    "Meduna a Visinale di Sopra (PN) Corpo idrico Veneto",
+    "Monticano a Gorgo al Monticano Corpo idrico Veneto",
+    "Monticano a Fontanelle Corpo idrico Veneto",
+    "Monticano a Oderzo Corpo idrico Veneto",
+    "Monticano a Vazzola Corpo idrico Veneto"
+  ],
+  "last_update_id": 944242304,
+  "pending_cmd": "",
+  "soglie_manuali": {
+    "Monticano a Vazzola Corpo idrico Veneto": {
+      "s1": 1,
+      "s2": 2.3,
+      "s3": 2.8
+    }
+  },
   "pending_staz": "",
   "_cache_fvg_metadata": {
     "cached_at": 1797890951.315404,
@@ -4481,5 +4503,5 @@
     ]
   },
   "_legacy_pending_cleanup_done": true,
-  "last_sensor_check_ts": 1797899353.612275
+  "last_sensor_check_ts": 1797907328.665293
 }
