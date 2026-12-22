@@ -2,8 +2,9 @@
 
 ## Stato e vincoli
 
-Questa modifica è preparatoria e isolata nel branch `feature/multiutente-isolato`.
+Questa modifica è isolata nel branch `feature/multiutente-isolato`.
 Non modifica `main`, non cambia il Worker attivo, non registra webhook e non avvia deploy.
+È stato aggiunto `worker/index.js` come ricostruzione di staging: i menu inline regionali originali non sono ancora ripristinati e il Worker non va ancora pubblicato.
 
 La PR della quarta soglia resta separata. La migrazione multiutente dovrà essere verificata anche con quella modifica prima dell'attivazione, senza fare merge automatici.
 
@@ -11,7 +12,7 @@ La PR della quarta soglia resta separata. La migrazione multiutente dovrà esser
 
 - Identità e autorizzazione: usare esclusivamente `message.from.id` / `callback_query.from.id`; accettare soltanto chat private.
 - Amministratore iniziale: ID Telegram `947324755`, configurato tramite variabile/segreto Worker e non codificato nei sorgenti.
-- Allowlist persistente in D1, chiave `authorized_users`; l'admin iniziale va inserito in modo idempotente.
+- Allowlist persistente in D1 tramite chiavi `authorized_user:<telegram_id>`; l'admin iniziale `947324755` è sempre amministratore. `ADMIN_TELEGRAM_IDS` aggiunge ulteriori amministratori.
 - Preferenze per utente in chiavi D1 distinte: `user_prefs:<telegram_id>`.
 - Deduplicazione update per utente dentro le rispettive preferenze, non con un contatore globale.
 - Stato idrometrico condiviso in `state`; preferenze, filtri, soglie manuali e comandi pendenti non condivisi.
@@ -23,7 +24,7 @@ La PR della quarta soglia resta separata. La migrazione multiutente dovrà esser
 ## Compatibilità e migrazione
 
 Il record storico `user_prefs` non deve essere cancellato né sovrascritto durante il passaggio.
-Prima dell'attivazione, le preferenze esistenti vanno copiate una sola volta in `user_prefs:947324755`, solo dopo aver verificato che il record sia leggibile e che la chiave non sia già stata migrata. La migrazione deve essere idempotente e conservare una copia del record originale.
+Il Worker di staging copia le preferenze dal record storico `user_prefs` in `user_prefs:947324755` solo se la nuova chiave non esiste; conserva il record originale. La copia è eseguita una sola volta per chiave admin. Prima del deploy va verificato il contenuto D1 e fatto un backup.
 
 Le chiavi tecniche condivise (`runtime_prefs`, `state`) restano distinte dalle preferenze utente. Gli endpoint di sincronizzazione Python dovranno pubblicare soltanto dati tecnici e stato comune, mai `preferenze.json` o preferenze personali.
 
@@ -59,6 +60,8 @@ Nel workflow multiutente:
 - Verifica che il webhook corrente e i segreti non vengano alterati.
 - Attivazione solo dopo approvazione esplicita; nessuna chiamata a `setWebhook` durante i test.
 
-## Limite della preparazione attuale
+## Stato e limiti della ricostruzione
 
-Il codice Worker ricevuto in chat è stato trasformato dalla formattazione del messaggio (entità HTML e caratteri di escape inseriti in vari punti). Non va copiato direttamente in produzione: prima serve ricostruire e verificare una versione sorgente JavaScript valida, confrontandola con il Worker effettivamente pubblicato. Questo documento non costituisce un Worker pronto al deploy.
+`worker/index.js` è una ricostruzione JavaScript pulita del flusso multiutente e delle API richieste da `bot.py`. Gestisce chat private, `from.id`, allowlist, comandi admin, preferenze per utente, deduplica update per utente e storico notifiche per utente. Non riproduce ancora i menu inline regionali e la selezione paginata delle stazioni del Worker precedente: i callback ricevono un messaggio di fallback e gli utenti devono usare i comandi testuali. Prima di considerarlo pronto occorrono test D1 e Telegram simulati, test end-to-end su staging, verifica di compatibilità con il Worker live e ripristino dei menu.
+
+La CI `multiuser-validation.yml` esegue `node --check worker/index.js` e i test Python. `MULTIUSER_ENABLED` resta disattivato nel workflow operativo. Nessun deploy o cambio webhook è stato eseguito.
