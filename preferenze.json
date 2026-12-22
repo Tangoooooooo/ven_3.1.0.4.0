@@ -20,7 +20,7 @@
     "Prata di Pordenone F. Meduna Prata di Pordenone F. Meduna",
     "San Cassiano San Cassiano"
   ],
-  "last_update_id": 944242397,
+  "last_update_id": 944242411,
   "pending_cmd": "",
   "soglie_manuali": {
     "Monticano a Vazzola Corpo idrico Veneto": {
@@ -4507,5 +4507,5 @@
     ]
   },
   "_legacy_pending_cleanup_done": true,
-  "last_sensor_check_ts": 1797955419.389602
+  "last_sensor_check_ts": 1797957042.059826
 }
