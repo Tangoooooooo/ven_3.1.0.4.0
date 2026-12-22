@@ -4,7 +4,7 @@
 
 Questa modifica è isolata nel branch `feature/multiutente-isolato`.
 Non modifica `main`, non cambia il Worker attivo, non registra webhook e non avvia deploy.
-È stato aggiunto `worker/index.js` come ricostruzione di staging: i menu inline regionali originali non sono ancora ripristinati e il Worker non va ancora pubblicato.
+È stato aggiunto `worker/index.js` come ricostruzione di staging. I menu inline regionali Veneto/FVG, la paginazione delle stazioni e le callback per aggiunta/rimozione filtri e soglie sono stati ripristinati. Il Worker resta esclusivamente di staging e non va ancora pubblicato.
 
 La PR della quarta soglia resta separata. La migrazione multiutente dovrà essere verificata anche con quella modifica prima dell'attivazione, senza fare merge automatici.
 
@@ -62,6 +62,6 @@ Nel workflow multiutente:
 
 ## Stato e limiti della ricostruzione
 
-`worker/index.js` è una ricostruzione JavaScript pulita del flusso multiutente e delle API richieste da `bot.py`. Gestisce chat private, `from.id`, allowlist, comandi admin, preferenze per utente, deduplica update per utente e storico notifiche per utente. Non riproduce ancora i menu inline regionali e la selezione paginata delle stazioni del Worker precedente: i callback ricevono un messaggio di fallback e gli utenti devono usare i comandi testuali. Prima di considerarlo pronto occorrono test D1 e Telegram simulati, test end-to-end su staging, verifica di compatibilità con il Worker live e ripristino dei menu.
+`worker/index.js` è una ricostruzione JavaScript pulita del flusso multiutente e delle API richieste da `bot.py`. Gestisce chat private, `from.id`, allowlist, comandi admin, preferenze per utente, deduplica update per utente e storico notifiche per utente. I menu regionali sono stati reintegrati: `/aggiungi`, `/rimuovi`, `/soglia`, `/lista` e `/stato` aprono la selezione Veneto/FVG; le stazioni sono mostrate a pagine e i callback modificano solo le preferenze dell'utente che li ha selezionati. I test automatizzati simulano D1 e Telegram e coprono autorizzazione, chat private, isolamento delle preferenze e API dello stato. Prima di considerarlo pronto occorrono comunque prove end-to-end su un ambiente Cloudflare di staging, verifica dello schema D1 reale, verifica della migrazione dei dati e compatibilità con il Worker live.
 
-La CI `multiuser-validation.yml` esegue `node --check worker/index.js` e i test Python. `MULTIUSER_ENABLED` resta disattivato nel workflow operativo. Nessun deploy o cambio webhook è stato eseguito.
+La CI `test-multiutente.yml` esegue compilazione Python, `node --check worker/index.js`, test Python e test Worker simulati (`tests/worker.test.mjs`). Anche `multiuser-validation.yml` esegue la verifica sintattica e i test Python. `MULTIUSER_ENABLED` resta disattivato nel workflow operativo. Nessun deploy o cambio webhook è stato eseguito.
