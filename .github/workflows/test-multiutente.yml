@@ -1,0 +1,32 @@
+name: Test multiutente
+
+on:
+  push:
+    branches:
+      - feature/multiutente-isolato
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verifica sintassi Python
+        run: python -m compileall -q bot.py multiuser.py tests
+      - name: Verifica sintassi Worker
+        run: node --check worker/index.js
+      - name: Test isolamento multiutente Python
+        run: python -m unittest discover -s tests -v
+      - name: Test Worker Cloudflare
+        run: node --test tests/worker.test.mjs
