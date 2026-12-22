@@ -33,6 +33,7 @@ jobs:
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MULTIUSER_ENABLED: 'false'
           CLOUDFLARE_WORKER_URL: ${{ secrets.CLOUDFLARE_WORKER_URL }}
           CLOUDFLARE_SYNC_SECRET: ${{ secrets.CLOUDFLARE_SYNC_SECRET }}
         run: python bot.py
@@ -41,5 +42,5 @@ jobs:
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add stato.json preferenze.json
+          git add stato.json
           git diff --quiet && git diff --staged --quiet || (git commit -m "Aggiorna stato e preferenze [skip ci]" && git push)
