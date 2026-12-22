@@ -53,4 +53,4 @@ La chiave D1 persistente deve essere namespaced per ID (ad esempio `user_state:<
 
 ## Stato implementazione
 
-`multiuser.py` implementa e testa il calcolo/fan-out con stato separato. L'integrazione nel ciclo `bot.py` e il Worker Cloudflare non sono ancora attivi: il Worker originale non è presente nel repository e il testo copiato in chat era alterato dalla formattazione. Non attivare `MULTIUSER_ENABLED` finché Worker, endpoint, autorizzazioni e test end-to-end non sono verificati.
+`multiuser.py` implementa il calcolo/fan-out con stato separato ed è integrato nel ciclo `bot.py` dietro `MULTIUSER_ENABLED=false` (disattivato nel workflow). I test unitari e la verifica di sintassi sono eseguiti da una CI dedicata. Il Worker Cloudflare non è ancora implementato: il sorgente originale non è presente nel repository e il testo copiato in chat era alterato dalla formattazione. Non attivare `MULTIUSER_ENABLED` finché Worker, endpoint, autorizzazioni e test end-to-end non sono verificati.
