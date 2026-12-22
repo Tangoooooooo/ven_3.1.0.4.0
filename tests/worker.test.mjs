@@ -100,3 +100,42 @@ test("legacy preferences are migrated once and retained", async () => {
   assert.equal(env.rows.has("user_prefs"), true);
   assert.deepEqual(JSON.parse(env.rows.get("runtime_prefs")), { last_sensor_check_ts: 123 });
 });
+
+test("menu regionali guida aggiunta stazione tramite callback", async () => {
+  const env = makeEnv();
+  const telegramCalls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    telegramCalls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : {} });
+    return new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
+  };
+  env.rows.set("state", JSON.stringify({
+    VEN_1: { nome: "Adige", corpo_idrico: "Adige", sensore: "Livello", val: 1.2, ora: "22/12/26 20:00" },
+    FVG_1: { nome: "Tagliamento", corpo_idrico: "Tagliamento", sensore: "Livello", val: 1.1, ora: "22/12/26 20:00" },
+  }));
+  await tgUpdate(env, privateMessage("947324755", "/aggiungi", 30));
+  const rootMenu = telegramCalls.find(x => x.body.reply_markup);
+  assert.ok(rootMenu);
+  assert.equal(rootMenu.body.reply_markup.inline_keyboard[0][0].callback_data, "cmd:add:VEN");
+  await tgUpdate(env, {
+    update_id: 31,
+    callback_query: {
+      id: "cb-region",
+      from: { id: 947324755 },
+      data: "cmd:add:VEN",
+      message: { chat: { id: 947324755, type: "private" } },
+    },
+  });
+  const stationMenu = telegramCalls.filter(x => x.body.reply_markup).at(-1);
+  assert.equal(stationMenu.body.reply_markup.inline_keyboard[0][0].callback_data, "addsel:VEN_1");
+  await tgUpdate(env, {
+    update_id: 32,
+    callback_query: {
+      id: "cb-station",
+      from: { id: 947324755 },
+      data: "addsel:VEN_1",
+      message: { chat: { id: 947324755, type: "private" } },
+    },
+  });
+  const prefs = JSON.parse(env.rows.get("user_prefs:947324755"));
+  assert.deepEqual(prefs.filtri, ["Adige Adige"]);
+});
