@@ -1,0 +1,31 @@
+name: Verifica collegamento Worker staging
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verifica-worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verifica health del Worker
+        env:
+          WORKER_URL: ${{ secrets.STAGING_CLOUDFLARE_WORKER_URL }}
+        run: |
+          test -n "$WORKER_URL" || { echo "Secret STAGING_CLOUDFLARE_WORKER_URL mancante"; exit 1; }
+          curl --fail --silent --show-error "$WORKER_URL/health" | tee health.json
+          python -c "import json; d=json.load(open('health.json')); assert d.get('ok') is True and d.get('multiuser') is True"
+
+      - name: Verifica autenticazione e lettura utenti D1
+        env:
+          WORKER_URL: ${{ secrets.STAGING_CLOUDFLARE_WORKER_URL }}
+          SYNC_SECRET: ${{ secrets.STAGING_CLOUDFLARE_SYNC_SECRET }}
+        run: |
+          test -n "$SYNC_SECRET" || { echo "Secret STAGING_CLOUDFLARE_SYNC_SECRET mancante"; exit 1; }
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer $SYNC_SECRET" \
+            "$WORKER_URL/internal/users" -o users.json
+          python -c "import json; d=json.load(open('users.json')); assert d.get('ok') is True and isinstance(d.get('users'), list); print('Worker autenticato; endpoint utenti raggiungibile; utenti autorizzati:', len(d['users']))"
