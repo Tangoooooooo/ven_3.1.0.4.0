@@ -1,3 +1,4 @@
+
 name: Controllo Idrometri Veneto e FVG
 
 on:
@@ -20,10 +21,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Scarica repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Imposta Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.11'
 
