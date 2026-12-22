@@ -1021,7 +1021,7 @@ def parse_arpav_lividro_json(payload):
                 body = clean_text(_api_scalar(context, body_keys) or "Corpo idrico Veneto")
                 thresholds = normalize_thresholds(
                     context.get("s1"), context.get("s2"), context.get("s3"), context.get("s4")
-                ) or (None, None, None)
+                ) or (None, None, None, None)
                 output.append({
                     "reg": "PROTEZIONE CIVILE REGIONE DEL VENETO",
                     "fonte": "ARPAV Veneto",
