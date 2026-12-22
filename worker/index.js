@@ -71,12 +71,12 @@ async function listUsers(env) {
   }
   return [...ids].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
 }
-async function sendTelegram(env, chatId, text) {
+async function sendTelegram(env, chatId, text, replyMarkup = null) {
   const source = String(text || " ");
   for (let i = 0; i < source.length; i += 3700) {
     const response = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_TOKEN + "/sendMessage", {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ chat_id: String(chatId), text: source.slice(i, i + 3700), parse_mode: "HTML", disable_web_page_preview: true }),
+      body: JSON.stringify({ chat_id: String(chatId), text: source.slice(i, i + 3700), parse_mode: "HTML", disable_web_page_preview: true, ...(i === 0 && replyMarkup ? { reply_markup: replyMarkup } : {}) }),
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.ok) throw new Error("Telegram sendMessage failed: " + (result.description || response.status));
@@ -172,12 +172,12 @@ async function processText(env, text, prefs) {
   if (command === "/start" || command === "/help") {
     prefs.pending_cmd = ""; prefs.pending_staz = ""; replies.push(helpText());
   } else if (command === "/aggiungi") {
-    if (!argument) { pending = "aggiungi"; replies.push("Scrivi il nome della stazione o del corso idrico da aggiungere. Usa /annulla per uscire."); }
+    if (!argument) { pending = ""; replies.push(await regionalMenu(env, "add")); }
     else if (filters.some((x) => x.toLocaleLowerCase("it") === argument.toLocaleLowerCase("it"))) replies.push("Filtro già presente.");
     else { filters.push(argument); replies.push("Aggiunto: <b>" + htmlEscape(argument) + "</b>."); }
   } else if (command === "/rimuovi") {
     const next = filters.filter((x) => x.toLocaleLowerCase("it") !== argument.toLocaleLowerCase("it"));
-    if (!argument) { pending = "rimuovi"; replies.push("Scrivi il filtro da rimuovere. Usa /annulla per uscire."); }
+    if (!argument) { pending = ""; replies.push(await regionalMenu(env, "remove")); }
     else if (next.length === filters.length) replies.push("Filtro non trovato.");
     else { prefs.filtri = next; replies.push("Rimosso: <b>" + htmlEscape(argument) + "</b>."); }
   } else if (command === "/tutte") {
@@ -192,22 +192,11 @@ async function processText(env, text, prefs) {
     } else if (argument) {
       pending = "soglia_valori"; pendingStation = argument;
       replies.push("Per <b>" + htmlEscape(argument) + "</b> inserisci guardia, arancione e rossa, ad es. 1.20 1.80 2.30.");
-    } else replies.push("Uso: /soglia Nome stazione 1.20 1.80 2.30");
+    } else { pending = ""; replies.push(await regionalMenu(env, "threshold")); }
   } else if (command === "/lista") {
-    const lines = filters.length ? filters.map((x) => "• " + htmlEscape(x)) : ["Nessun filtro: tutte le stazioni."];
-    lines.unshift("<b>Filtri attivi</b>");
-    for (const [station, raw] of Object.entries(custom)) {
-      const t = asObject(raw);
-      lines.push("• " + htmlEscape(station) + ": guardia " + thresholdText(t.s1 ?? raw) + ", arancione " + thresholdText(t.s2) + ", rossa " + thresholdText(t.s3));
-    }
-    replies.push(lines.join("\n"));
+    replies.push(await regionalMenu(env, "list"));
   } else if (command === "/stato") {
-    const state = await readJson(env, "state", {});
-    const rows = Object.entries(asObject(state)).filter(([, record]) => {
-      const label = cleanText((record?.nome || "") + " " + (record?.corpo_idrico || "") + " " + (record?.sensore || "")).toLocaleLowerCase("it");
-      return !filters.length || filters.some((f) => label.includes(cleanText(f).toLocaleLowerCase("it")));
-    }).slice(0, 80).map(([, record]) => "• <b>" + htmlEscape(record.nome || "Stazione") + "</b>: " + htmlEscape(record.val ?? "N.D.") + " m — " + htmlEscape(record.ora || "orario N.D."));
-    replies.push("<b>Ultime misure archiviate</b>\n" + (rows.join("\n") || "Nessuna misura corrisponde ai filtri."));
+    replies.push(await regionalMenu(env, "status"));
   } else replies.push("Comando non riconosciuto. Usa /help.");
   prefs.pending_cmd = pending; prefs.pending_staz = pendingStation;
   return replies;
@@ -248,9 +237,11 @@ async function handleTelegram(request, env) {
     return jsonResponse({ ok: true, duplicate: true });
   }
   if (callback) {
-    await answerCallback(env, callback.id, "Usa /help per i comandi disponibili.");
+    const reply = await menuCallback(env, cleanText(callback.data || ""), prefs);
     if (updateId) prefs.last_update_id = updateId;
     await savePrefs(env, id, prefs);
+    await answerCallback(env, callback.id);
+    await sendTelegram(env, chat.id, reply.text, reply.reply_markup);
     return jsonResponse({ ok: true });
   }
   const text = cleanText(message?.text);
@@ -259,7 +250,7 @@ async function handleTelegram(request, env) {
     ? [await processAdminCommand(env, text)] : await processText(env, text, prefs);
   if (updateId) prefs.last_update_id = updateId;
   await savePrefs(env, id, prefs);
-  for (const reply of replies) await sendTelegram(env, chat.id, reply);
+  for (const reply of replies) { if (typeof reply === "string") await sendTelegram(env, chat.id, reply); else if (reply && typeof reply === "object") await sendTelegram(env, chat.id, reply.text, reply.reply_markup || null); }
   return jsonResponse({ ok: true });
 }
 async function requireSyncAuth(request, env) {
