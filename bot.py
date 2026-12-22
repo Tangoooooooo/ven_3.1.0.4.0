@@ -226,7 +226,7 @@ def get_station_overrides(station_text, custom_thresholds):
                 }
             # Vecchio preferenze.json: il numero rappresentava solo la guardia.
             return {"s1": to_float(raw), "s2": None, "s3": None, "s4": None}
-    return {"s1": None, "s2": None, "s3": None, "s4": None, "s4": None}
+    return {"s1": None, "s2": None, "s3": None, "s4": None}
 
 
 def apply_threshold_overrides(item, custom_thresholds):
@@ -526,9 +526,9 @@ def process_telegram_commands(prefs):
             if argument:
                 # /soglia Nome stazione 1.20 1.80 2.30
                 tokens = argument.split()
-                if len(tokens) >= 4:
-                    station = " ".join(tokens[:-3])
-                    values = parse_threshold_input(" ".join(tokens[-3:]))
+                if len(tokens) >= 5:
+                    station = " ".join(tokens[:-4])
+                    values = parse_threshold_input(" ".join(tokens[-4:]))
                     if values is None:
                         send_telegram(
                             "⚠️ Usa: <code>/soglia Nome stazione 1.20 1.80 2.30 2.80</code>"
@@ -709,9 +709,10 @@ def fetch_arpav_station(station_info):
             sensor.findtext("SOGLIA1") or sensor.attrib.get("SOGLIA1") or station_info.get("s1"),
             sensor.findtext("SOGLIA2") or sensor.attrib.get("SOGLIA2") or station_info.get("s2"),
             sensor.findtext("SOGLIA3") or sensor.attrib.get("SOGLIA3") or station_info.get("s3"),
+            sensor.findtext("SOGLIA4") or sensor.attrib.get("SOGLIA4") or station_info.get("s4"),
         )
         if thresholds is None:
-            thresholds = (None, None, None)
+            thresholds = (None, None, None, None)
 
         station_id = station_info.get("id") or station_info.get("nome")
         sensor_name = clean_text(sensor.findtext("NOME") or sensor.findtext("PARAMNM") or sensor.tag or "Livello idrico")
@@ -726,7 +727,7 @@ def fetch_arpav_station(station_info):
             "val": value,
             "prev": previous,
             "ora": timestamp,
-            "s1": thresholds[0], "s2": thresholds[1], "s3": thresholds[2],
+            "s1": thresholds[0], "s2": thresholds[1], "s3": thresholds[2], "s4": thresholds[3],
             "unit": "m",
         })
     return output
@@ -806,6 +807,7 @@ def _parse_arpav_sensor(sensor, station_info):
         _xml_first_text(sensor, ("SOGLIA1",)) or station_info.get("s1"),
         _xml_first_text(sensor, ("SOGLIA2",)) or station_info.get("s2"),
         _xml_first_text(sensor, ("SOGLIA3",)) or station_info.get("s3"),
+        _xml_first_text(sensor, ("SOGLIA4",)) or station_info.get("s4"),
     )
     if thresholds is None:
         thresholds = (None, None, None)
@@ -977,6 +979,7 @@ def parse_arpav_lividro_json(payload):
         "s2": ("soglia2", "threshold2", "prealarmthreshold"),
         "s3": ("soglia3", "threshold3", "alarmthreshold"),
         "s4": ("soglia4", "threshold4", "floodthreshold", "esondazione"),
+        "s4": ("soglia4", "threshold4", "floodthreshold", "esondazione"),
     }
 
     output = []
@@ -1014,7 +1017,7 @@ def parse_arpav_lividro_json(payload):
                 timestamp = clean_text(_api_scalar(context, time_keys) or "N.D.")
                 body = clean_text(_api_scalar(context, body_keys) or "Corpo idrico Veneto")
                 thresholds = normalize_thresholds(
-                    context.get("s1"), context.get("s2"), context.get("s3")
+                    context.get("s1"), context.get("s2"), context.get("s3"), context.get("s4")
                 ) or (None, None, None)
                 output.append({
                     "reg": "PROTEZIONE CIVILE REGIONE DEL VENETO",
@@ -1091,7 +1094,7 @@ def get_arpav_all(prefs):
         if results:
             with_thresholds = sum(
                 1 for item in results
-                if any(item.get(key) is not None for key in ("s1", "s2", "s3"))
+                if any(item.get(key) is not None for key in ("s1", "s2", "s3", "s4"))
             )
             return results, (
                 f"ARPAV: {len(results)} sensori da XML aggregato "
@@ -1323,7 +1326,7 @@ def get_fvg_all(prefs):
             "ora": timestamp,
             # La specifica API documenta name/quantity/unit per i sensori,
             # ma non pubblica soglie ufficiali nel modello Sensor.
-            "s1": None, "s2": None, "s3": None,
+            "s1": None, "s2": None, "s3": None, "s4": None,
             "unit": "m",
         })
 
