@@ -349,7 +349,7 @@ def format_alert(item, thresholds, old_level, new_level, tendency):
     unit = item.get("unit", "m")
     unit = html_escape(unit)
     flood_line = (
-        "<i>🔴 Esondazione:</i> <b>Possibile esondazione in corso</b>\\n"
+        "<i>🔴 Esondazione:</i> <b>Possibile esondazione in corso</b>\n"
         if new_level >= 4 else ""
     )
 
@@ -528,7 +528,7 @@ def process_telegram_commands(prefs):
 
         elif command == "/soglia":
             if argument:
-                # /soglia Nome stazione 1.20 1.80 2.30
+                # /soglia Nome stazione 1.20 1.80 2.30 2.80
                 tokens = argument.split()
                 if len(tokens) >= 5:
                     station = " ".join(tokens[:-4])
