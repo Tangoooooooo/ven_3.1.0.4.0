@@ -1,11 +1,9 @@
-
 name: Controllo Idrometri Veneto e FVG
 
 on:
   schedule:
-    # Cloudflare gestisce i comandi Telegram in tempo reale.
-    # GitHub aggiorna i sensori ogni 15 minuti.
-    - cron: '*/15 * * * *'
+    # GitHub aggiorna i sensori ogni 15 minuti ai minuti 4, 19, 34 e 49.
+    - cron: '4,19,34,49 * * * *'
   workflow_dispatch:
 
 concurrency:
@@ -44,4 +42,4 @@ jobs:
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
           git add stato.json preferenze.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Aggiorna stato e preferenze" && git push)
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Aggiorna stato e preferenze [skip ci]" && git push)
