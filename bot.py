@@ -321,55 +321,49 @@ def crossed_levels(old_level, new_level):
 
 
 def format_alert(item, thresholds, old_level, new_level, tendency):
-    dot, label = badge_criticita(new_level)
+    # Il messaggio segue i layout concordati per i quattro colori.
+    # Il livello 4 resta rosso e sostituisce la quarta soglia con l'avviso
+    # di possibile esondazione; i valori provengono sempre dai dati acquisiti.
+    alert_levels = {
+        0: ("🟢", "CODICE VERDE", "ORDINARIA"),
+        1: ("🟡", "CODICE GIALLO", "ATTENZIONE"),
+        2: ("🟠", "CODICE ARANCIONE", "PREALLARME"),
+        3: ("🔴", "CODICE ROSSO", "ALLARME"),
+        4: ("🔴", "CODICE ROSSO", "EMERGENZA IN CORSO"),
+    }
+    dot, criticity, phase = alert_levels.get(new_level, alert_levels[0])
     date_text, time_text = split_data_ora(item.get("ora"))
-    direction = "in aumento" if new_level > old_level else "in diminuzione"
-    transitions = crossed_levels(old_level, new_level)
 
-    if new_level > old_level:
-        details = ", ".join(
-            LEVEL_NAMES[level][1].lower() for level, _ in transitions
-        )
-        transition_text = f"🚨 Soglie superate tra due rilevazioni: <b>{details}</b>."
-    else:
-        details = ", ".join(
-            LEVEL_NAMES[level][1].lower() for level, _ in transitions
-        )
-        transition_text = f"↘️ Rientro sotto: <b>{details}</b>."
-
-    body_name = html_escape(item.get("nome", "Stazione"))
-    waterbody = html_escape(item.get("fiume", "Corpo idrico"))
+    station = html_escape(item.get("nome", "Stazione"))
     region = html_escape(item.get("reg", ""))
-    source_raw = clean_text(item.get("fonte", ""))
-    if "ARPAV" in source_raw.upper():
-        source_url = "https://www.arpa.veneto.it/dati-ambientali/open-data/dati-arpav-in-formato-xml"
-    else:
-        source_url = "https://monitor.protezionecivile.fvg.it/api/apidocs/index.html"
-    source = f'<a href="{source_url}">{html_escape(source_raw)}</a>'
-    unit = item.get("unit", "m")
-    unit = html_escape(unit)
+    waterbody = html_escape(item.get("fiume", "Corpo idrico"))
+    unit = html_escape(item.get("unit", "m"))
+    value_text = f"{item['val']:.2f}{unit}"
+    tendency_text = html_escape(tendency)
+
+    threshold_lines = {
+        1: f"⚠️ <i>Prima soglia di guardia:</i> <b>{threshold_text(thresholds['s1']).replace(' m', '')}</b>\\n",
+        2: f"⚠️ <i>Seconda soglia di guardia:</i> <b>{threshold_text(thresholds['s2']).replace(' m', '')}</b>\\n",
+        3: f"⚠️ <i>Terza soglia di guardia:</i> <b>{threshold_text(thresholds['s3']).replace(' m', '')}</b>\\n",
+    }
+    threshold_line = threshold_lines.get(new_level, "")
     flood_line = (
-        "<i>🔴 Esondazione:</i> <b>Possibile esondazione in corso</b>\n"
+        "⚠️ <i>Possibile esondazione in corso</i>\\n"
         if new_level >= 4 else ""
     )
 
     return (
-        f"<i>🕗 Rilevamento</i> <b>{html_escape(date_text)}</b> ore "
-        f"<b>{html_escape(time_text)}</b>\n\n"
-        f"<i>🚨 Regione:</i> <b>{region}</b>\n\n"
-        f"{dot} <i>Livello attuale:</i> <b>{label}</b>\n\n"
-        f"<i>🌊 Corpo idrico:</i> <b>{waterbody}</b>\n\n"
-        f"<i>📍 Stazione:</i> <b>{body_name}</b>\n\n"
-        f"<i>📏 Livello rilevato:</i> <b>{item['val']:.3f} {unit}</b>\n\n"
-        f"<i>🟡 Guardia:</i> <b>{threshold_text(thresholds['s1'])}</b>\n"
-        f"<i>🟠 Arancione:</i> <b>{threshold_text(thresholds['s2'])}</b>\n"
-        f"<i>🔴 Rossa:</i> <b>{threshold_text(thresholds['s3'])}</b>\n"
-        f"{flood_line}\n"
-        f"{transition_text}\n\n"
-        f"<i>📈 Tendenza:</i> <b>{html_escape(tendency)}</b> "
-        f"({direction})\n\n"
-        f"<i>Fonte: {source} (CC BY 4.0; dati rielaborati) — "
-        "<a href=\"https://creativecommons.org/licenses/by/4.0/\">licenza</a></i>"
+        f"📍 <i>Idrometro:</i>\\n"
+        f"<b>{station}</b>\\n\\n"
+        f"🕗 <i>Rilevamento del</i> <b>{html_escape(date_text)} {html_escape(time_text)}</b>\\n\\n"
+        f"🏛️ <i>Regione:</i> <b>{region}</b>\\n\\n"
+        f"{dot} <i>Allertamento Criticità:</i> <b>{criticity}</b>\\n\\n"
+        f"🚨 <i>Fase operativa:</i> <b>{phase}</b>\\n\\n"
+        f"🌊 <i>Fiume:</i> <b>{waterbody}</b>\\n\\n"
+        f"{threshold_line}"
+        f"{flood_line}\\n"
+        f"❗ <i>Livello rilevato:</i> <b>{value_text}</b>\\n\\n"
+        f"📉 <i>Tendenza rilevata:</i> <b>{tendency_text}</b>"
     )
 
 
