@@ -16,7 +16,7 @@
     "Monticano a Oderzo Corpo idrico Veneto",
     "Monticano a Vazzola Corpo idrico Veneto"
   ],
-  "last_update_id": 944242304,
+  "last_update_id": 944242309,
   "pending_cmd": "",
   "soglie_manuali": {
     "Monticano a Vazzola Corpo idrico Veneto": {
@@ -4503,5 +4503,5 @@
     ]
   },
   "_legacy_pending_cleanup_done": true,
-  "last_sensor_check_ts": 1797907328.665293
+  "last_sensor_check_ts": 1797932223.832714
 }
