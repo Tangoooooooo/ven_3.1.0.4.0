@@ -1,0 +1,102 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import worker from "../worker/index.js";
+
+function makeEnv() {
+  const rows = new Map();
+  const DB = {
+    prepare(sql) {
+      return {
+        bind(...args) {
+          return {
+            async first() {
+              if (sql.includes("SELECT value FROM bot_data")) {
+                const value = rows.get(args[0]);
+                return value === undefined ? null : { value };
+              }
+              return null;
+            },
+            async run() {
+              if (sql.includes("INSERT INTO bot_data")) rows.set(args[0], args[1]);
+              return { success: true };
+            },
+            async all() {
+              if (sql.includes("SELECT key, value FROM bot_data")) {
+                return { results: [...rows.entries()].filter(([key]) => key.startsWith("authorized_user:")).map(([key, value]) => ({ key, value })) };
+              }
+              return { results: [] };
+            },
+          };
+        },
+      };
+    },
+  };
+  return { DB, TELEGRAM_TOKEN: "test-token", WEBHOOK_SECRET: "hook-secret", SYNC_SECRET: "sync-secret", rows };
+}
+function tgUpdate(env, update) {
+  return worker.fetch(new Request("https://worker.test/telegram", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": env.WEBHOOK_SECRET },
+    body: JSON.stringify(update),
+  }), env);
+}
+function privateMessage(id, text, updateId, chatType = "private") {
+  return { update_id: updateId, message: { from: { id: Number(id) }, chat: { id: Number(id), type: chatType }, text } };
+}
+function authRequest(env, path, method = "GET", body) {
+  return new Request("https://worker.test" + path, {
+    method,
+    headers: { authorization: "Bearer " + env.SYNC_SECRET, "content-type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+test("admin authorizes users and preferences remain isolated", async () => {
+  const env = makeEnv();
+  globalThis.fetch = async () => new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
+  let response = await tgUpdate(env, privateMessage("947324755", "/autorizza 123456789", 1));
+  assert.equal(response.status, 200);
+  response = await tgUpdate(env, privateMessage("123456789", "/start", 2));
+  assert.equal(response.status, 200);
+  await tgUpdate(env, privateMessage("123456789", "/aggiungi Piave", 3));
+  await tgUpdate(env, privateMessage("947324755", "/autorizza 987654321", 4));
+  await tgUpdate(env, privateMessage("987654321", "/start", 5));
+
+  const first = JSON.parse(env.rows.get("user_prefs:123456789"));
+  const second = JSON.parse(env.rows.get("user_prefs:987654321"));
+  assert.deepEqual(first.filtri, ["Piave"]);
+  assert.deepEqual(second.filtri, []);
+
+  response = await worker.fetch(authRequest(env, "/internal/users"), env);
+  const payload = await response.json();
+  assert.equal(payload.ok, true);
+  assert.deepEqual(payload.users.map((u) => u.telegram_id), ["123456789", "947324755", "987654321"]);
+});
+
+test("private chat restriction and per-user notification state", async () => {
+  const env = makeEnv();
+  globalThis.fetch = async () => new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
+  await tgUpdate(env, privateMessage("947324755", "/autorizza 123456789", 1));
+  const groupUpdate = privateMessage("123456789", "/aggiungi Brenta", 2, "group");
+  const ignored = await tgUpdate(env, groupUpdate);
+  assert.equal((await ignored.json()).ignored, true);
+  assert.equal(env.rows.has("user_prefs:123456789"), false);
+
+  let response = await worker.fetch(authRequest(env, "/internal/user-state", "POST", { user_id: "947324755", state: { station: { livello: 2 } } }), env);
+  assert.equal(response.status, 200);
+  response = await worker.fetch(authRequest(env, "/internal/user-state?user_id=947324755"), env);
+  assert.deepEqual((await response.json()).state, { station: { livello: 2 } });
+  response = await worker.fetch(authRequest(env, "/internal/user-state?user_id=123456789"), env);
+  assert.deepEqual((await response.json()).state, {});
+});
+
+test("legacy preferences are migrated once and retained", async () => {
+  const env = makeEnv();
+  env.rows.set("user_prefs", JSON.stringify({ filtri: ["Tagliamento"], soglie_manuali: {} }));
+  const request = authRequest(env, "/internal/bootstrap", "POST", { prefs: { filtri: ["locale"], last_sensor_check_ts: 123 } });
+  const response = await worker.fetch(request, env);
+  assert.equal(response.status, 200);
+  assert.deepEqual(JSON.parse(env.rows.get("user_prefs:947324755")).filtri, ["Tagliamento"]);
+  assert.equal(env.rows.has("user_prefs"), true);
+  assert.deepEqual(JSON.parse(env.rows.get("runtime_prefs")), { last_sensor_check_ts: 123 });
+});
