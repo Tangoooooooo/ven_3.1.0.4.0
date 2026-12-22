@@ -29,6 +29,9 @@ jobs:
       - name: Installa libreria requests
         run: pip install requests
 
+      - name: Test unitari
+        run: python -m unittest discover -s tests -v
+
       - name: Esegui controllo idrometri e sincronizza Cloudflare
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
