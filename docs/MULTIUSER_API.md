@@ -1,6 +1,6 @@
 # Contratto API interno multiutente
 
-Questa specifica accompagna `multiuser.py`. Il modulo è una parte isolata e testabile del dispatcher: non viene attivato automaticamente dal bot finché il Worker non implementa tutte le API qui descritte.
+Questa specifica accompagna `multiuser.py` e `worker/index.js`. Il dispatcher Python è integrato in `bot.py` ma resta disattivato finché non vengono completati i test end-to-end e verificato il Worker in un ambiente Cloudflare di staging.
 
 Tutte le rotte sono protette da `Authorization: Bearer <SYNC_SECRET>`. Non esporre queste rotte pubblicamente senza autenticazione.
 
@@ -46,11 +46,13 @@ La chiave D1 persistente deve essere namespaced per ID (ad esempio `user_state:<
 - Il Worker deve identificare l'utente con `from.id`, accettare soltanto chat private e verificare l'allowlist prima di elaborare messaggi o callback.
 - L'elenco utenti deve essere ordinato in modo deterministico e non deve includere utenti revocati.
 - La revoca deve bloccare subito comandi e notifiche.
-- L'admin iniziale è configurato da secret/env, non da una costante nel codice.
+- L'admin iniziale è l'ID `947324755`; `ADMIN_TELEGRAM_IDS` consente di aggiungere altri amministratori. L'ID iniziale resta sempre amministratore.
 - La migrazione di `user_prefs` storico in `user_prefs:947324755` deve essere idempotente e non cancellare la chiave originale.
 - Le preferenze personali non devono essere salvate nel repository.
 - Non chiamare `setWebhook` durante test o migrazione.
 
 ## Stato implementazione
 
-`multiuser.py` implementa il calcolo/fan-out con stato separato ed è integrato nel ciclo `bot.py` dietro `MULTIUSER_ENABLED=false` (disattivato nel workflow). I test unitari e la verifica di sintassi sono eseguiti da una CI dedicata. Il Worker Cloudflare non è ancora implementato: il sorgente originale non è presente nel repository e il testo copiato in chat era alterato dalla formattazione. Non attivare `MULTIUSER_ENABLED` finché Worker, endpoint, autorizzazioni e test end-to-end non sono verificati.
+`worker/index.js` implementa allowlist D1 (`authorized_user:<id>`), preferenze per utente (`user_prefs:<id>`), stato notifiche isolato (`user_state:<id>`), webhook Telegram con controllo di `from.id` e chat privata, comandi admin e le API `/internal/users`, `/internal/user-state`, `/internal/prefs`, `/internal/bootstrap`, `/internal/runtime` e `/internal/state`. La migrazione usa il vecchio record `user_prefs` solo se la nuova chiave admin non esiste e conserva il record legacy.
+
+Il Worker ricostruito offre al momento comandi testuali: i vecchi menu inline regionali e la selezione a pagine delle stazioni non sono ancora stati ripristinati; i callback preesistenti ricevono una risposta di fallback. È quindi una base di staging, non ancora equivalente al Worker originale. `MULTIUSER_ENABLED` resta `false`. La CI dedicata verifica `node --check worker/index.js` e i test Python; restano necessari test D1/Telegram simulati, test end-to-end e verifica con la soglia 4 prima dell'attivazione.
