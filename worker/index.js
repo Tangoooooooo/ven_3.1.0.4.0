@@ -63,7 +63,7 @@ async function revoke(env, id) {
   return true;
 }
 async function listUsers(env) {
-  const result = await env.DB.prepare("SELECT key, value FROM bot_data WHERE key LIKE 'authorized_user:%' ORDER BY key").all();
+  const result = await env.DB.prepare("SELECT key, value FROM bot_data WHERE key LIKE 'authorized_user:%' ORDER BY key").bind().all();
   const ids = new Set(adminIds(env));
   for (const row of result.results || []) {
     const id = String(row.key).slice("authorized_user:".length);
