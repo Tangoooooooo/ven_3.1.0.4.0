@@ -1622,7 +1622,7 @@ def main():
             "🤖 <b>Diagnostica monitoraggio idrico</b>\n"
             f"• {html_escape(veneto_status)}\n"
             f"• {html_escape(fvg_status)}\n"
-            f"• Sensori archiviate: <b>{archived}</b>\n"
+            f"• Sensori archiviati: <b>{archived}</b>\n"
             "• Tipi di corpo idrico: fiumi, torrenti, laghi, invasi, "
             "lagune e maree, se pubblicati dalle fonti.\n"
             "• Fonti: ARPAV Veneto e Protezione Civile FVG (CC BY 4.0); "
