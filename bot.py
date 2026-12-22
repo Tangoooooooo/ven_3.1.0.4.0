@@ -20,6 +20,12 @@ from urllib3.util.retry import Retry
 TOKEN = os.environ["TELEGRAM_TOKEN"]
 CHAT_ID = str(os.environ["TELEGRAM_CHAT_ID"]).strip()
 
+# In modalita Cloudflare i comandi arrivano via webhook; GitHub Actions
+# continua a occuparsi dell acquisizione idrometrica.
+CLOUDFLARE_WORKER_URL = os.getenv("CLOUDFLARE_WORKER_URL", "").strip().rstrip("/")
+CLOUDFLARE_SYNC_SECRET = os.getenv("CLOUDFLARE_SYNC_SECRET", "").strip()
+CLOUDFLARE_ENABLED = bool(CLOUDFLARE_WORKER_URL and CLOUDFLARE_SYNC_SECRET)
+
 STATE_FILE = "stato.json"
 PREF_FILE = "preferenze.json"
 
@@ -1332,6 +1338,96 @@ def get_fvg_all(prefs):
 # ESECUZIONE
 # ============================================================
 
+def send_saved_status(stato, filters):
+    """Risponde a /stato usando l'ultima acquisizione salvata, senza nuove richieste ai sensori."""
+    rows = []
+    for record in stato.values():
+        if not isinstance(record, dict):
+            continue
+        label = " ".join((
+            str(record.get("nome", "")),
+            str(record.get("corpo_idrico", "")),
+            str(record.get("sensore", "")),
+        ))
+        if not match_filtri(label, filters):
+            continue
+        value = to_float(record.get("val"))
+        if value is None:
+            continue
+        level = int(record.get("soglia", 0) or 0)
+        dot, level_name = badge_criticita(level)
+        date_text, time_text = split_data_ora(record.get("ora"))
+        rows.append(
+            f"• {dot} <b>{html_escape(record.get('nome', 'Stazione'))}</b>: "
+            f"<b>{value:.3f} m</b> — {level_name} "
+            f"<i>(ultima misura: {html_escape(date_text)} {html_escape(time_text)})</i>"
+        )
+
+    if rows:
+        send_telegram(
+            "<b>📊 Stato monitoraggio</b>\n"
+            "<i>Valori dell'ultima acquisizione salvata; non sono una lettura in tempo reale.</i>\n\n"
+            + "\n".join(rows[:100])
+            + (f"\n\n…altre {len(rows) - 100} stazioni." if len(rows) > 100 else "")
+        )
+    else:
+        send_telegram("Non ci sono ancora misure salvate per i filtri attuali.")
+
+
+def cloudflare_internal_request(method, path, payload=None):
+    """Chiama l'API privata del Worker Cloudflare con autenticazione."""
+    if not CLOUDFLARE_ENABLED:
+        raise RuntimeError("Cloudflare non configurato")
+    response = SESSION.request(
+        method,
+        f"{CLOUDFLARE_WORKER_URL}{path}",
+        headers={"Authorization": f"Bearer {CLOUDFLARE_SYNC_SECRET}"},
+        json=payload,
+        timeout=20,
+    )
+    response.raise_for_status()
+    result = response.json()
+    if not result.get("ok", False):
+        raise RuntimeError(result.get("error") or f"Risposta non valida da Cloudflare: {path}")
+    return result
+
+
+def load_cloudflare_preferences(local_prefs):
+    """Legge le preferenze gestite dal webhook; importa il file locale al primo avvio."""
+    result = cloudflare_internal_request("GET", "/internal/prefs")
+    if not result.get("initialized"):
+        cloudflare_internal_request("POST", "/internal/bootstrap", {"prefs": local_prefs})
+        result = cloudflare_internal_request("GET", "/internal/prefs")
+    remote = result.get("prefs")
+    if not isinstance(remote, dict):
+        raise RuntimeError("Cloudflare non ha restituito preferenze valide")
+    merged = dict(local_prefs)
+    merged.update(remote)
+    return merged
+
+
+def push_cloudflare_runtime(prefs):
+    """Sincronizza solo i dati tecnici; non sovrascrive filtri/soglie modificati da Telegram."""
+    if not CLOUDFLARE_ENABLED:
+        return
+    user_keys = {"filtri", "soglie_manuali", "pending_cmd", "pending_staz", "last_update_id"}
+    runtime = {key: value for key, value in prefs.items() if key not in user_keys}
+    try:
+        cloudflare_internal_request("POST", "/internal/runtime", {"runtime": runtime})
+    except (requests.RequestException, ValueError, RuntimeError) as exc:
+        LOG.warning("Sincronizzazione dati tecnici Cloudflare non riuscita: %s", exc)
+
+
+def push_cloudflare_state(stato):
+    """Pubblica su Cloudflare l'ultimo stato, per rispondere subito a /stato."""
+    if not CLOUDFLARE_ENABLED:
+        return
+    try:
+        cloudflare_internal_request("POST", "/internal/state", {"state": stato})
+    except (requests.RequestException, ValueError, RuntimeError) as exc:
+        LOG.warning("Sincronizzazione dello stato su Cloudflare non riuscita: %s", exc)
+
+
 def main():
     default_prefs = {
         "filtri": [],
@@ -1348,16 +1444,55 @@ def main():
     if not isinstance(prefs, dict):
         raise RuntimeError("preferenze.json deve contenere un oggetto JSON.")
 
-    # Migrazione del vecchio stato pending: la prova precedente viene annullata.
-    if prefs.get("pending_cmd") == "soglia_nome":
-        prefs["pending_cmd"] = ""
-        prefs["pending_staz"] = ""
+    # Pulisce una sola volta un eventuale comando incompleto lasciato dalla
+    # vecchia versione. Dopo questa migrazione, i passaggi interattivi
+    # (/soglia, /aggiungi, /rimuovi) devono restare memorizzati tra un ciclo e l'altro.
+    if not prefs.get("_legacy_pending_cleanup_done"):
+        if prefs.get("pending_cmd") == "soglia_nome":
+            prefs["pending_cmd"] = ""
+            prefs["pending_staz"] = ""
+        prefs["_legacy_pending_cleanup_done"] = True
 
     for key, value in default_prefs.items():
         prefs.setdefault(key, value)
 
-    ask_status = process_telegram_commands(prefs)
+    # Con Cloudflare attivo, Telegram invia i comandi direttamente al Worker.
+    # getUpdates non deve essere chiamato mentre e configurato un webhook.
+    if CLOUDFLARE_ENABLED:
+        try:
+            prefs = load_cloudflare_preferences(prefs)
+            LOG.info("Comandi Telegram gestiti dal webhook Cloudflare")
+        except (requests.RequestException, ValueError, RuntimeError) as exc:
+            LOG.error("Cloudflare non raggiungibile: uso le ultime preferenze locali; webhook resta attivo: %s", exc)
+        ask_status = False
+        push_cloudflare_state(stato)
+    else:
+        LOG.info("Cloudflare non configurato: uso il controllo Telegram tramite getUpdates")
+        ask_status = process_telegram_commands(prefs)
+
     filters = prefs.get("filtri", [])
+
+    # Le misure idrometriche continuano a essere aggiornate ogni 15 minuti:
+    # i cicli intermedi servono soltanto a rispondere ai comandi Telegram.
+    sensor_interval_seconds = 15 * 60
+    now_epoch = datetime.now(timezone.utc).timestamp()
+    last_sensor_check = to_float(prefs.get("last_sensor_check_ts")) or 0.0
+    elapsed = now_epoch - last_sensor_check
+
+    if last_sensor_check > 0 and elapsed < sensor_interval_seconds:
+        if ask_status:
+            send_saved_status(stato, filters)
+        remaining = max(0, int(sensor_interval_seconds - elapsed))
+        LOG.info(
+            "Comandi Telegram controllati; prossimo aggiornamento dei sensori tra circa %d minuti",
+            (remaining + 59) // 60,
+        )
+        save_json(PREF_FILE, prefs)
+        push_cloudflare_runtime(prefs)
+        return
+
+    # Memorizza l'ora del tentativo per non interrogare gli enti ogni 15 minuti.
+    prefs["last_sensor_check_ts"] = now_epoch
     custom_thresholds = prefs.get("soglie_manuali", {})
 
     veneto, veneto_status = get_arpav_all(prefs)
@@ -1376,6 +1511,7 @@ def main():
             "dati mancanti come valori reali."
         )
         save_json(PREF_FILE, prefs)
+        push_cloudflare_runtime(prefs)
         return
 
     first_run = not bool(stato)
@@ -1453,6 +1589,8 @@ def main():
 
     save_json(STATE_FILE, stato)
     save_json(PREF_FILE, prefs)
+    push_cloudflare_runtime(prefs)
+    push_cloudflare_state(stato)
     LOG.info("Monitoraggio completato: %d sensori elaborati dopo i filtri", processed)
 
     if first_run:
