@@ -364,7 +364,7 @@ def format_alert(item, thresholds, old_level, new_level, tendency):
         f"<i>🟡 Guardia:</i> <b>{threshold_text(thresholds['s1'])}</b>\n"
         f"<i>🟠 Arancione:</i> <b>{threshold_text(thresholds['s2'])}</b>\n"
         f"<i>🔴 Rossa:</i> <b>{threshold_text(thresholds['s3'])}</b>\n"
-        "<i>🔴 Esondazione:</i> <b>Possibile esondazione in corso</b>\n\n"
+        f"{flood_line}\n"
         f"{transition_text}\n\n"
         f"<i>📈 Tendenza:</i> <b>{html_escape(tendency)}</b> "
         f"({direction})\n\n"
