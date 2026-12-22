@@ -1,1610 +1,855 @@
-import os
-import json
-import re
-import math
-import logging
-import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
-from urllib.parse import urljoin
-from zoneinfo import ZoneInfo
-from concurrent.futures import ThreadPoolExecutor, as_completed
+const USER_PREF_KEYS = new Set([
+  "filtri", "soglie_manuali", "pending_cmd", "pending_staz", "last_update_id"
+]);
 
-import requests
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
+const DEFAULT_PREFS = {
+  filtri: [],
+  soglie_manuali: {},
+  pending_cmd: "",
+  pending_staz: "",
+  last_update_id: 0,
+};
 
-# ============================================================
-# CONFIGURAZIONE
-# ============================================================
-
-TOKEN = os.environ["TELEGRAM_TOKEN"]
-CHAT_ID = str(os.environ["TELEGRAM_CHAT_ID"]).strip()
-
-# In modalita Cloudflare i comandi arrivano via webhook; GitHub Actions
-# continua a occuparsi dell acquisizione idrometrica.
-CLOUDFLARE_WORKER_URL = os.getenv("CLOUDFLARE_WORKER_URL", "").strip().rstrip("/")
-CLOUDFLARE_SYNC_SECRET = os.getenv("CLOUDFLARE_SYNC_SECRET", "").strip()
-CLOUDFLARE_ENABLED = bool(CLOUDFLARE_WORKER_URL and CLOUDFLARE_SYNC_SECRET)
-
-STATE_FILE = "stato.json"
-PREF_FILE = "preferenze.json"
-
-TG_BASE = "https://api.telegram.org/bot"
-ARPAV_BASE = "https://meteo.arpa.veneto.it/meteo/dati_meteo/xml/"
-FVG_BASE = "https://monitor.protezionecivile.fvg.it/api"
-# File XML aggregato pubblicato da ARPAV nella sezione Open Data:
-# contiene i dati idrografici delle stazioni incluse nel dataset ufficiale.
-ARPAV_AGGREGATE_URL = "https://www.arpa.veneto.it/api/risorse/data-meteo/xml/Ultime48ore.xml"
-# Indice JSON del portale dati ARPAV: ultimo valore disponibile per ogni stazione con sensore LIVIDRO.
-ARPAV_LIVIDRO_INDEX_URL = "https://dati.ambienteveneto.it/stazioni.php?json=&sens=LIVIDRO"
-
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; MonitorIdrico/2.0)",
-    "Accept": "application/json, application/xml, text/xml, */*",
-}
-TIMEZONE = ZoneInfo("Europe/Rome")
-
-# Le letture ARPAV/FVG sono concorrenti. Il pool predefinito di requests
-# (10 connessioni per host) era troppo piccolo e generava warning.
-# Per le richieste GET abilitiamo anche retry automatici su timeout,
-# errori temporanei di rete e risposte HTTP temporanee.
-RETRY_POLICY = Retry(
-    total=2,
-    connect=2,
-    read=1,
-    status=2,
-    backoff_factor=1.0,
-    status_forcelist=(429, 500, 502, 503, 504),
-    allowed_methods=frozenset(("GET", "HEAD")),
-    respect_retry_after_header=True,
-)
-HTTP_ADAPTER = HTTPAdapter(
-    pool_connections=12,
-    pool_maxsize=12,
-    max_retries=RETRY_POLICY,
-    pool_block=True,
-)
-SESSION = requests.Session()
-SESSION.headers.update(HEADERS)
-SESSION.mount("https://", HTTP_ADAPTER)
-SESSION.mount("http://", HTTP_ADAPTER)
-
-# Sessione ARPAV separata: niente retry lunghi su host che non rispondono.
-ARPAV_SESSION = requests.Session()
-ARPAV_SESSION.headers.update(HEADERS)
-ARPAV_SESSION.mount("https://", HTTPAdapter(pool_connections=4, pool_maxsize=4, max_retries=Retry(total=0)))
-ARPAV_SESSION.mount("http://", HTTPAdapter(pool_connections=4, pool_maxsize=4, max_retries=Retry(total=0)))
-ARPAV_TIMEOUT = (8, 18)
-
-logging.basicConfig(
-    level=os.getenv("LOG_LEVEL", "INFO"),
-    format="%(asctime)s %(levelname)s %(message)s",
-)
-LOG = logging.getLogger("monitor-idrico")
-
-# Il filtro è semantico: l'unità m/cm da sola NON basta.
-# Include livelli di fiumi, torrenti, laghi, invasi, falde,
-# maree e livelli costieri; esclude neve, meteo e portata.
-WATER_LEVEL_TERMS = (
-    "idrom", "idro", "livello", "marea", "mare", "lago",
-    "invaso", "bacino", "laguna", "falda", "costiero",
-    "acqua", "water level",
-)
-NON_WATER_TERMS = (
-    "neve", "nivo", "snow", "pressione", "barometr",
-    "temperatura", "termometr", "piogg", "precipit",
-    "pluvi", "vento", "anemometr", "umidita", "radiaz",
-    "portata", "velocita", "battente neve", "onda", "onde",
-    "wave", "moto ondoso", "salinita", "ossigeno disciolto",
-)
-
-
-# ============================================================
-# UTILITÀ E FILE JSON
-# ============================================================
-
-def load_json(path, default):
-    if not os.path.exists(path):
-        return default
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-        return data
-    except (OSError, json.JSONDecodeError) as exc:
-        LOG.error("Impossibile leggere %s: %s", path, exc)
-        # Non sovrascrivere automaticamente un file illeggibile.
-        raise RuntimeError(
-            f"Il file {path} non è leggibile. Correggilo prima di continuare."
-        ) from exc
-
-
-def save_json(path, data):
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-        f.flush()
-        os.fsync(f.fileno())
-    os.replace(tmp, path)
-
-
-def now_text():
-    return datetime.now(TIMEZONE).strftime("%d/%m/%y %H:%M")
-
-
-def to_float(value):
-    if value is None or isinstance(value, bool):
-        return None
-    try:
-        result = float(str(value).strip().replace(",", "."))
-        return result if math.isfinite(result) else None
-    except (TypeError, ValueError):
-        return None
-
-
-def clean_text(value):
-    return re.sub(r"\s+", " ", str(value or "")).strip()
-
-
-def html_escape(value):
-    from html import escape
-    return escape(str(value or ""))
-
-
-# ============================================================
-# TELEGRAM
-# ============================================================
-
-def send_telegram(message):
-    url = f"{TG_BASE}{TOKEN}/sendMessage"
-    # Telegram limita il testo a 4096 caratteri.
-    for start in range(0, len(message), 3800):
-        chunk = message[start:start + 3800]
-        try:
-            response = SESSION.post(
-                url,
-                json={
-                    "chat_id": CHAT_ID,
-                    "text": chunk,
-                    "parse_mode": "HTML",
-                    "disable_web_page_preview": True,
-                },
-                timeout=20,
-            )
-            response.raise_for_status()
-            payload = response.json()
-            if not payload.get("ok"):
-                LOG.error("Telegram ha rifiutato il messaggio: %s", payload)
-        except requests.RequestException as exc:
-            LOG.error("Invio Telegram non riuscito: %s", exc)
-
-
-# ============================================================
-# SOGLIE E LIVELLI
-# ============================================================
-
-LEVEL_NAMES = {
-    0: ("🟢", "SOTTO SOGLIA"),
-    1: ("🟡", "SOGLIA DI GUARDIA"),
-    2: ("🟠", "SOGLIA ARANCIONE"),
-    3: ("🔴", "SOGLIA ROSSA"),
+function jsonResponse(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  });
 }
 
-
-def calc_level(value, s1, s2, s3):
-    level = 0
-    for number, threshold in ((1, s1), (2, s2), (3, s3)):
-        if threshold is not None and value >= threshold:
-            level = number
-    return level
-
-
-def normalize_thresholds(s1, s2, s3):
-    values = [to_float(s1), to_float(s2), to_float(s3)]
-    present = [v for v in values if v is not None]
-    if any(present[i] >= present[i + 1] for i in range(len(present) - 1)):
-        return None
-    return tuple(values)
-
-
-def threshold_text(value):
-    return "N.D." if value is None else f"{value:.2f} m"
-
-
-def get_station_overrides(station_text, custom_thresholds):
-    """Compatibilità con il vecchio formato: nome stazione -> numero (guardia)."""
-    wanted = clean_text(station_text).casefold()
-    for key, raw in custom_thresholds.items():
-        candidate = clean_text(key).casefold()
-        if candidate == wanted or (candidate and candidate in wanted):
-            if isinstance(raw, dict):
-                return {
-                    "s1": to_float(raw.get("s1")),
-                    "s2": to_float(raw.get("s2")),
-                    "s3": to_float(raw.get("s3")),
-                }
-            # Vecchio preferenze.json: il numero rappresentava solo la guardia.
-            return {"s1": to_float(raw), "s2": None, "s3": None}
-    return {"s1": None, "s2": None, "s3": None}
-
-
-def apply_threshold_overrides(item, custom_thresholds):
-    result = {"s1": item.get("s1"), "s2": item.get("s2"), "s3": item.get("s3")}
-    overrides = get_station_overrides(
-        f"{item.get('nome', '')} {item.get('fiume', '')}",
-        custom_thresholds,
-    )
-    for key in ("s1", "s2", "s3"):
-        if overrides[key] is not None:
-            result[key] = overrides[key]
-    normalized = normalize_thresholds(result["s1"], result["s2"], result["s3"])
-    if normalized is None:
-        LOG.warning(
-            "Soglie non ordinate per %s: %s",
-            item.get("nome"), result
-        )
-        return {"s1": None, "s2": None, "s3": None}
-    return dict(zip(("s1", "s2", "s3"), normalized))
-
-
-def parse_threshold_input(text):
-    """
-    Restituisce tre valori:
-      numero = imposta override
-      '-'    = lascia invariata la soglia attuale/ufficiale
-      'default' = rimuove l'override di quella soglia
-    """
-    parts = text.split()
-    if len(parts) != 3:
-        return None
-    values = []
-    for part in parts:
-        if part.lower() in ("-", "default"):
-            values.append(part.lower())
-            continue
-        value = to_float(part)
-        if value is None:
-            return None
-        values.append(value)
-    numeric = [v for v in values if isinstance(v, float)]
-    if any(numeric[i] >= numeric[i + 1] for i in range(len(numeric) - 1)):
-        return None
-    return values
-
-
-def set_station_overrides(custom_thresholds, station, values):
-    current = custom_thresholds.get(station, {})
-    if not isinstance(current, dict):
-        current = {"s1": current}
-    updated = dict(current)
-    for key, value in zip(("s1", "s2", "s3"), values):
-        if value == "default":
-            updated.pop(key, None)
-        elif value == "-":
-            pass
-        else:
-            updated[key] = value
-    if updated:
-        custom_thresholds[station] = updated
-    else:
-        custom_thresholds.pop(station, None)
-
-
-def badge_criticita(level):
-    return LEVEL_NAMES.get(level, LEVEL_NAMES[0])
-
-
-def split_data_ora(timestamp):
-    value = str(timestamp or "").strip()
-    if " " in value:
-        date_part, time_part = value.split(" ", 1)
-        return date_part, time_part[:5]
-    if "T" in value:
-        date_part, time_part = value.split("T", 1)
-        return date_part, time_part[:5]
-    return value or "N.D.", "N.D."
-
-
-def crossed_levels(old_level, new_level):
-    if new_level > old_level:
-        return [
-            (level, "superata")
-            for level in range(old_level + 1, new_level + 1)
-        ]
-    if new_level < old_level:
-        return [
-            (level, "rientro sotto")
-            for level in range(old_level, new_level, -1)
-        ]
-    return []
-
-
-def format_alert(item, thresholds, old_level, new_level, tendency):
-    dot, label = badge_criticita(new_level)
-    date_text, time_text = split_data_ora(item.get("ora"))
-    direction = "in aumento" if new_level > old_level else "in diminuzione"
-    transitions = crossed_levels(old_level, new_level)
-
-    if new_level > old_level:
-        details = ", ".join(
-            LEVEL_NAMES[level][1].lower() for level, _ in transitions
-        )
-        transition_text = f"🚨 Soglie superate tra due rilevazioni: <b>{details}</b>."
-    else:
-        details = ", ".join(
-            LEVEL_NAMES[level][1].lower() for level, _ in transitions
-        )
-        transition_text = f"↘️ Rientro sotto: <b>{details}</b>."
-
-    body_name = html_escape(item.get("nome", "Stazione"))
-    waterbody = html_escape(item.get("fiume", "Corpo idrico"))
-    region = html_escape(item.get("reg", ""))
-    source_raw = clean_text(item.get("fonte", ""))
-    if "ARPAV" in source_raw.upper():
-        source_url = "https://www.arpa.veneto.it/dati-ambientali/open-data/dati-arpav-in-formato-xml"
-    else:
-        source_url = "https://monitor.protezionecivile.fvg.it/api/apidocs/index.html"
-    source = f'<a href="{source_url}">{html_escape(source_raw)}</a>'
-    unit = item.get("unit", "m")
-    unit = html_escape(unit)
-
-    return (
-        f"<i>🕗 Rilevamento</i> <b>{html_escape(date_text)}</b> ore "
-        f"<b>{html_escape(time_text)}</b>\n\n"
-        f"<i>🚨 Regione:</i> <b>{region}</b>\n\n"
-        f"{dot} <i>Livello attuale:</i> <b>{label}</b>\n\n"
-        f"<i>🌊 Corpo idrico:</i> <b>{waterbody}</b>\n\n"
-        f"<i>📍 Stazione:</i> <b>{body_name}</b>\n\n"
-        f"<i>📏 Livello rilevato:</i> <b>{item['val']:.3f} {unit}</b>\n\n"
-        f"<i>🟡 Guardia:</i> <b>{threshold_text(thresholds['s1'])}</b>\n"
-        f"<i>🟠 Arancione:</i> <b>{threshold_text(thresholds['s2'])}</b>\n"
-        f"<i>🔴 Rossa:</i> <b>{threshold_text(thresholds['s3'])}</b>\n\n"
-        f"{transition_text}\n\n"
-        f"<i>📈 Tendenza:</i> <b>{html_escape(tendency)}</b> "
-        f"({direction})\n\n"
-        f"<i>Fonte: {source} (CC BY 4.0; dati rielaborati) — "
-        "<a href=\"https://creativecommons.org/licenses/by/4.0/\">licenza</a></i>"
-    )
-
-
-# ============================================================
-# FILTRI E COMANDI TELEGRAM
-# ============================================================
-
-def match_filtri(station_text, filters):
-    if not filters:
-        return True
-    text = clean_text(station_text).casefold()
-    return any(clean_text(f).casefold() in text for f in filters)
-
-
-def process_telegram_commands(prefs):
-    offset = int(prefs.get("last_update_id", 0) or 0)
-    url = f"{TG_BASE}{TOKEN}/getUpdates"
-    ask_status = False
-
-    try:
-        response = SESSION.get(
-            url,
-            params={"offset": offset + 1, "timeout": 5},
-            timeout=15,
-        )
-        response.raise_for_status()
-        updates = response.json().get("result", [])
-    except (requests.RequestException, ValueError) as exc:
-        LOG.error("Lettura comandi Telegram non riuscita: %s", exc)
-        return False
-
-    filters = prefs.setdefault("filtri", [])
-    custom = prefs.setdefault("soglie_manuali", {})
-    pending = prefs.get("pending_cmd", "")
-    pending_station = prefs.get("pending_staz", "")
-
-    for update in updates:
-        update_id = update.get("update_id", 0)
-        prefs["last_update_id"] = max(
-            int(prefs.get("last_update_id", 0) or 0), int(update_id)
-        )
-
-        message = update.get("message") or {}
-        if str((message.get("chat") or {}).get("id", "")) != CHAT_ID:
-            continue
-
-        text = clean_text(message.get("text"))
-        if not text:
-            continue
-
-        if text == "/annulla":
-            pending = ""
-            pending_station = ""
-            send_telegram("Operazione annullata.")
-            continue
-
-        if not text.startswith("/") and pending:
-            if pending == "aggiungi":
-                if text.casefold() not in [x.casefold() for x in filters]:
-                    filters.append(text)
-                    send_telegram(
-                        f"✅ Aggiunto <b>{html_escape(text)}</b> al monitoraggio."
-                    )
-                else:
-                    send_telegram("ℹ️ La stazione è già presente nei filtri.")
-                pending = ""
-
-            elif pending == "rimuovi":
-                new_filters = [x for x in filters if x.casefold() != text.casefold()]
-                if len(new_filters) < len(filters):
-                    filters = new_filters
-                    send_telegram(f"🗑️ Rimosso <b>{html_escape(text)}</b>.")
-                else:
-                    send_telegram("⚠️ Stazione non presente nei filtri.")
-                pending = ""
-
-            elif pending == "soglia_nome":
-                pending_station = text
-                pending = "soglia_valori"
-                send_telegram(
-                    f"📏 Per <b>{html_escape(text)}</b> scrivi tre soglie, "
-                    "nell'ordine <b>guardia arancione rossa</b> (in metri), "
-                    "esempio <code>1.20 1.80 2.30</code>.\n"
-                    "Usa <code>-</code> per lasciare invariata una soglia "
-                    "e <code>default</code> per rimuovere la personalizzazione."
-                )
-
-            elif pending == "soglia_valori":
-                values = parse_threshold_input(text)
-                if values is None:
-                    send_telegram(
-                        "⚠️ Formato non valido. Scrivi tre valori crescenti, "
-                        "es. <code>1.20 1.80 2.30</code>. Usa /annulla per uscire."
-                    )
-                else:
-                    set_station_overrides(custom, pending_station, values)
-                    send_telegram(
-                        f"✅ Soglie aggiornate per <b>{html_escape(pending_station)}</b>."
-                    )
-                    pending = ""
-                    pending_station = ""
-            continue
-
-        if not text.startswith("/"):
-            continue
-
-        parts = text.split(maxsplit=1)
-        command = parts[0].lower().split("@")[0]
-        argument = parts[1].strip() if len(parts) > 1 else ""
-
-        if command == "/start" or command == "/help":
-            pending = ""
-            pending_station = ""
-            send_telegram(
-                "<b>Comandi disponibili</b>\n"
-                "/aggiungi — aggiunge un filtro\n"
-                "/rimuovi — rimuove un filtro\n"
-                "/soglia — personalizza guardia, arancione e rossa\n"
-                "/lista — mostra filtri e soglie personalizzate\n"
-                "/tutte — monitora tutte le stazioni\n"
-                "/stato — riepilogo delle stazioni\n"
-                "/annulla — annulla un'operazione in corso\n\n"
-                "<i>Fonti:</i> <a href=\"https://www.arpa.veneto.it/dati-ambientali/open-data/dati-arpav-in-formato-xml\">ARPAV Veneto</a> "
-                "e <a href=\"https://monitor.protezionecivile.fvg.it/api/apidocs/index.html\">Protezione Civile FVG</a>; "
-                "dati riutilizzati secondo CC BY 4.0 e rielaborati da un bot indipendente.\n"
-                "<a href=\"https://creativecommons.org/licenses/by/4.0/\">Licenza CC BY 4.0</a>. "
-                "Il bot non è un servizio ufficiale di allerta."
-            )
-
-        elif command == "/aggiungi":
-            pending_station = ""
-            if argument:
-                if argument.casefold() not in [x.casefold() for x in filters]:
-                    filters.append(argument)
-                    send_telegram(f"✅ Aggiunto <b>{html_escape(argument)}</b>.")
-                else:
-                    send_telegram("ℹ️ Stazione già presente.")
-                pending = ""
-            else:
-                pending = "aggiungi"
-                send_telegram("Scrivi il nome del fiume, lago, invaso, marea o stazione da aggiungere.")
-
-        elif command == "/rimuovi":
-            pending_station = ""
-            if argument:
-                new_filters = [x for x in filters if x.casefold() != argument.casefold()]
-                if len(new_filters) < len(filters):
-                    filters = new_filters
-                    send_telegram(f"🗑️ Rimosso <b>{html_escape(argument)}</b>.")
-                else:
-                    send_telegram("⚠️ Filtro non trovato.")
-                pending = ""
-            else:
-                pending = "rimuovi"
-                send_telegram("Scrivi il filtro da rimuovere.")
-
-        elif command == "/soglia":
-            if argument:
-                # /soglia Nome stazione 1.20 1.80 2.30
-                tokens = argument.split()
-                if len(tokens) >= 4:
-                    station = " ".join(tokens[:-3])
-                    values = parse_threshold_input(" ".join(tokens[-3:]))
-                    if values is None:
-                        send_telegram(
-                            "⚠️ Usa: <code>/soglia Nome stazione 1.20 1.80 2.30</code>"
-                        )
-                    else:
-                        set_station_overrides(custom, station, values)
-                        pending = ""
-                        pending_station = ""
-                        send_telegram(f"✅ Soglie aggiornate per <b>{html_escape(station)}</b>.")
-                else:
-                    pending_station = argument
-                    pending = "soglia_valori"
-                    send_telegram(
-                        f"📏 Per <b>{html_escape(argument)}</b> scrivi "
-                        "<b>guardia arancione rossa</b> in metri, es. "
-                        "<code>1.20 1.80 2.30</code>. Usa '-' per non modificare "
-                        "una soglia e 'default' per rimuovere il valore personalizzato."
-                    )
-            else:
-                pending = "soglia_nome"
-                pending_station = ""
-                send_telegram("Scrivi il nome esatto della stazione/corpo idrico da personalizzare.")
-
-        elif command == "/lista":
-            pending = ""
-            pending_station = ""
-            lines = []
-            if filters:
-                lines.append("<b>Filtri attivi:</b>\n" + "\n".join(
-                    f"• {html_escape(value)}" for value in filters
-                ))
-            else:
-                lines.append("<b>Filtri:</b> nessuno (tutte le stazioni).")
-            if custom:
-                lines.append(
-                    "<b>Soglie personalizzate:</b>\n" + "\n".join(
-                        f"• {html_escape(key)}: " +
-                        (
-                            ", ".join(
-                                f"{name} {threshold_text(to_float(value))}"
-                                for name, value in raw.items()
-                            ) if isinstance(raw, dict)
-                            else f"guardia {threshold_text(to_float(raw))}"
-                        )
-                        for key, raw in custom.items()
-                    )
-                )
-            send_telegram("\n\n".join(lines))
-
-        elif command == "/tutte":
-            filters = []
-            pending = ""
-            pending_station = ""
-            send_telegram("🌍 Filtri azzerati: monitoraggio di tutte le stazioni idriche disponibili.")
-
-        elif command == "/stato":
-            pending = ""
-            pending_station = ""
-            ask_status = True
-
-    prefs["filtri"] = filters
-    prefs["soglie_manuali"] = custom
-    prefs["pending_cmd"] = pending
-    prefs["pending_staz"] = pending_station
-    return ask_status
-
-
-# ============================================================
-# ARPAV
-# ============================================================
-
-def extract_arpav_value(data_element):
-    """
-    Legge il valore numerico del dato. Il chiamante seleziona prima
-    un sensore identificato semanticamente come livello idrico.
-    """
-    preferred_tags = ("VALORE", "VM", "VAL", "MISURA", "VALUE")
-    for tag in preferred_tags:
-        found = data_element.findtext(tag)
-        value = to_float(found)
-        if value is not None:
-            return value
-    for attr in ("VALORE", "VM", "VAL", "VALUE"):
-        value = to_float(data_element.attrib.get(attr))
-        if value is not None:
-            return value
-    # Non usare il primo campo numerico generico: potrebbe essere quota,
-    # codice o un parametro diverso dal livello idrico.
-    return to_float(data_element.text)
-
-
-def is_water_level_sensor(text):
-    value = clean_text(text).casefold()
-    if any(term in value for term in NON_WATER_TERMS):
-        return False
-    return any(term in value for term in WATER_LEVEL_TERMS)
-
-
-def fetch_arpav_station(station_info):
-    # LINK nell'indice ARPAV può essere assoluto oppure relativo.
-    link = station_info.get("link")
-    if not link:
-        return []
-    station_url = urljoin(ARPAV_BASE, link)
-
-    try:
-        response = ARPAV_SESSION.get(station_url, timeout=ARPAV_TIMEOUT)
-        response.raise_for_status()
-        root = ET.fromstring(response.content)
-    except (requests.RequestException, ET.ParseError) as exc:
-        LOG.warning("ARPAV stazione %s (%s): %s", station_info.get("nome"), station_url, exc)
-        return []
-
-    output = []
-    # Il formato storico ARPAV separa i sensori idrometrici e pluviometrici.
-    # Manteniamo anche il formato SENSORE usato dal parser precedente, ma
-    # non interpretiamo mai la pioggia come livello idrometrico.
-    sensor_nodes = root.findall(".//SENSORE")
-    if not sensor_nodes:
-        sensor_nodes = root.findall(".//LIVIDRO")
-
-    for sensor in sensor_nodes:
-        sensor_text = " ".join([
-            sensor.tag,
-            sensor.findtext("TYPE") or "",
-            sensor.findtext("PARAMNM") or "",
-            sensor.findtext("NOME") or "",
-            sensor.findtext("PARAMETRO") or "",
-            sensor.findtext("TIPO") or "",
-            sensor.attrib.get("PARAMNM") or "",
-            sensor.attrib.get("TYPE") or "",
-        ])
-        # Un nodo LIVIDRO è già identificato dal formato ARPAV come
-        # componente idrometrica; per SENSORE serve la verifica semantica.
-        if sensor.tag.upper() != "LIVIDRO" and not is_water_level_sensor(sensor_text):
-            continue
-
-        data_rows = []
-        for tag in ("DATI", "DATO", "MISURA", "VALORE"):
-            data_rows.extend(sensor.findall(f".//{tag}"))
-        if not data_rows:
-            # In alcuni XML la serie temporale è direttamente sotto LIVIDRO.
-            data_rows = [node for node in list(sensor) if len(node) > 0]
-        if not data_rows:
-            continue
-
-        unique_rows = []
-        seen = set()
-        for row in data_rows:
-            marker = (row.tag, ET.tostring(row, encoding="unicode"))
-            if marker not in seen:
-                seen.add(marker)
-                unique_rows.append(row)
-        data_rows = unique_rows
-
-        parsed_rows = []
-        for row in data_rows:
-            row_value = extract_arpav_value(row)
-            if row_value is not None:
-                parsed_rows.append((row, row_value))
-        if not parsed_rows:
-            # Non si sceglie un numero arbitrario dal documento: evitiamo
-            # di confondere quota, codice stazione o pioggia con il livello.
-            continue
-
-        last, value = parsed_rows[-1]
-        previous = parsed_rows[-2][1] if len(parsed_rows) >= 2 else None
-        timestamp = (
-            last.attrib.get("ISTANTE") or last.attrib.get("DATA")
-            or last.findtext("ISTANTE") or last.findtext("DATA")
-            or last.findtext("ORA") or now_text()
-        )
-        timestamp = clean_text(timestamp)
-        if len(timestamp) == 12 and timestamp.isdigit():
-            timestamp = f"{timestamp[6:8]}/{timestamp[4:6]}/{timestamp[2:4]} {timestamp[8:10]}:{timestamp[10:12]}"
-
-        thresholds = normalize_thresholds(
-            sensor.findtext("SOGLIA1") or sensor.attrib.get("SOGLIA1") or station_info.get("s1"),
-            sensor.findtext("SOGLIA2") or sensor.attrib.get("SOGLIA2") or station_info.get("s2"),
-            sensor.findtext("SOGLIA3") or sensor.attrib.get("SOGLIA3") or station_info.get("s3"),
-        )
-        if thresholds is None:
-            thresholds = (None, None, None)
-
-        station_id = station_info.get("id") or station_info.get("nome")
-        sensor_name = clean_text(sensor.findtext("NOME") or sensor.findtext("PARAMNM") or sensor.tag or "Livello idrico")
-        station_name = clean_text(station_info.get("nome"))
-        output.append({
-            "reg": "PROTEZIONE CIVILE REGIONE DEL VENETO",
-            "fonte": "ARPAV Veneto",
-            "key": f"VEN_{station_id}",
-            "nome": station_name,
-            "fiume": clean_text(station_info.get("fiume") or station_info.get("bacino") or "Corpo idrico Veneto"),
-            "sensore": sensor_name,
-            "val": value,
-            "prev": previous,
-            "ora": timestamp,
-            "s1": thresholds[0], "s2": thresholds[1], "s3": thresholds[2],
-            "unit": "m",
-        })
-    return output
-
-
-def _xml_tag(node):
-    """Nome XML normalizzato, senza namespace e differenze maiuscole/minuscole."""
-    return str(node.tag).split("}")[-1].replace("-", "_").upper()
-
-
-def _xml_first_text(node, names):
-    wanted = {str(name).upper() for name in names}
-    # Preferisce i figli diretti, per evitare di prendere ad esempio l'ID del sensore.
-    for child in list(node):
-        if _xml_tag(child) in wanted and clean_text(child.text):
-            return clean_text(child.text)
-    for child in node.iter():
-        if child is node:
-            continue
-        if _xml_tag(child) in wanted and clean_text(child.text):
-            return clean_text(child.text)
-    return ""
-
-
-def _xml_sensor_text(sensor):
-    parts = [str(sensor.tag)]
-    parts.extend(str(value) for value in sensor.attrib.values())
-    parts.extend(clean_text(value) for value in sensor.itertext() if clean_text(value))
-    return " ".join(parts)
-
-
-def _parse_arpav_sensor(sensor, station_info):
-    sensor_tag = _xml_tag(sensor)
-    sensor_text = _xml_sensor_text(sensor)
-    # LIVIDRO è il nodo esplicito usato dal formato idrometrico ARPAV.
-    if sensor_tag not in {"LIVIDRO", "LIVELLO_IDROMETRICO", "IDROMETRIA"} and not is_water_level_sensor(sensor_text):
-        return None
-
-    # Prima si scelgono i contenitori-riga (DATI/DATO/MISURA), così il
-    # valore VM/VALORE al loro interno non viene contato una seconda volta.
-    row_tags = {"DATI", "DATO", "MISURA"}
-    rows = [node for node in sensor.iter() if node is not sensor and _xml_tag(node) in row_tags]
-    if not rows:
-        rows = [node for node in sensor.iter() if node is not sensor and _xml_tag(node) in {"VALORE", "VM", "VALUE"}]
-    if not rows:
-        rows = [sensor]
-
-    parsed = []
-    seen = set()
-    for row in rows:
-        signature = ET.tostring(row, encoding="unicode")
-        if signature in seen:
-            continue
-        seen.add(signature)
-        value = extract_arpav_value(row)
-        if value is not None:
-            parsed.append((row, value))
-    if not parsed:
-        return None
-
-    # I file ARPAV presentano le righe in ordine temporale; manteniamo
-    # l'ordine originale perché alcuni XML usano date italiane non ordinabili
-    # lessicograficamente.
-    def row_timestamp(row):
-        return clean_text(
-            row.attrib.get("ISTANTE") or row.attrib.get("DATA") or row.attrib.get("DT")
-            or _xml_first_text(row, ("ISTANTE", "DATA", "ORA", "DATETIME", "DT"))
-        )
-
-    last, value = parsed[-1]
-    previous = parsed[-2][1] if len(parsed) >= 2 else None
-    timestamp = row_timestamp(last) or _xml_first_text(sensor, ("ISTANTE", "DATA", "ORA", "DATETIME", "DT")) or "N.D."
-    if len(timestamp) == 12 and timestamp.isdigit():
-        timestamp = f"{timestamp[6:8]}/{timestamp[4:6]}/{timestamp[2:4]} {timestamp[8:10]}:{timestamp[10:12]}"
-
-    thresholds = normalize_thresholds(
-        _xml_first_text(sensor, ("SOGLIA1",)) or station_info.get("s1"),
-        _xml_first_text(sensor, ("SOGLIA2",)) or station_info.get("s2"),
-        _xml_first_text(sensor, ("SOGLIA3",)) or station_info.get("s3"),
-    )
-    if thresholds is None:
-        thresholds = (None, None, None)
-
-    station_id = station_info.get("id") or station_info.get("nome")
-    sensor_name = (
-        _xml_first_text(sensor, ("NOME", "PARAMNM", "PARAMETRO", "TYPE"))
-        or sensor_tag or "Livello idrico"
-    )
+function htmlEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[ch]);
+}
+
+function cleanText(value) {
+  return String(value ?? "").replace(/\s+/g, " ").trim();
+}
+
+// La vista Veneto include anche le stazioni del Friuli che appartengono
+// ai bacini transfrontalieri richiesti dall'utente (in particolare PN,
+// Meduna e Tagliamento). Restano disponibili anche nella vista FVG.
+function isVenetoCrossBorderStation(record) {
+  const name = cleanText(record?.nome || "");
+  const body = cleanText(record?.corpo_idrico || "");
+  const combined = `${name} ${body}`;
+  return /\(\s*PN\s*\)/i.test(combined)
+    || /\bPordenone\b/i.test(combined)
+    || /\bMeduna\b/i.test(combined)
+    || /\bTagliamento\b/i.test(combined);
+}
+
+function belongsToRegionScope(stateKey, record, region) {
+  if (!region) return true;
+  if (stateKey.startsWith(`${region}_`)) return true;
+  // Non filtrare via le stazioni FVG in provincia di Pordenone o sui
+  // bacini Meduna/Tagliamento: devono comparire anche nella vista Veneto.
+  return region === "VEN" && stateKey.startsWith("FVG_") && isVenetoCrossBorderStation(record);
+}
+
+function asObject(value) {
+  return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+}
+
+async function readRaw(env, key) {
+  const row = await env.DB.prepare("SELECT value FROM bot_data WHERE key = ?1 LIMIT 1").bind(key).first();
+  return row ? row.value : null;
+}
+
+async function writeRawIfChanged(env, key, value) {
+  const current = await readRaw(env, key);
+  if (current === value) return false;
+  await env.DB.prepare(
+    "INSERT INTO bot_data (key, value, updated_at) VALUES (?1, ?2, datetime('now')) " +
+    "ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')"
+  ).bind(key, value).run();
+  return true;
+}
+
+async function readJson(env, key, fallback) {
+  const raw = await readRaw(env, key);
+  if (raw === null) return fallback;
+  try { return JSON.parse(raw); } catch { return fallback; }
+}
+
+async function writeJsonIfChanged(env, key, value) {
+  return writeRawIfChanged(env, key, JSON.stringify(value));
+}
+
+async function getUserPrefs(env) {
+  const value = await readJson(env, "user_prefs", DEFAULT_PREFS);
+  return { ...DEFAULT_PREFS, ...asObject(value) };
+}
+
+async function saveUserPrefs(env, prefs) {
+  const safe = {
+    filtri: Array.isArray(prefs.filtri) ? prefs.filtri : [],
+    soglie_manuali: asObject(prefs.soglie_manuali),
+    pending_cmd: String(prefs.pending_cmd || ""),
+    pending_staz: String(prefs.pending_staz || ""),
+    last_update_id: Number(prefs.last_update_id || 0),
+  };
+  await writeJsonIfChanged(env, "user_prefs", safe);
+}
+
+async function sendTelegram(env, text, replyMarkup = null) {
+  const url = `https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/sendMessage`;
+  const chunks = [];
+  const source = String(text || " ");
+  for (let i = 0; i < source.length; i += 3700) chunks.push(source.slice(i, i + 3700));
+  for (let index = 0; index < chunks.length; index++) {
+    const body = {
+      chat_id: env.TELEGRAM_CHAT_ID,
+      text: chunks[index],
+      parse_mode: "HTML",
+      disable_web_page_preview: true,
+    };
+    // La tastiera viene associata soltanto al primo messaggio.
+    if (index === 0 && replyMarkup) body.reply_markup = replyMarkup;
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || !payload.ok) {
+      throw new Error(`Invio Telegram non riuscito: ${payload.description || response.status}`);
+    }
+  }
+}
+
+async function answerTelegramCallback(env, callbackId, text = "") {
+  if (!callbackId) return;
+  const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/answerCallbackQuery`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ callback_query_id: callbackId, text: text || undefined, show_alert: false }),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.ok) {
+    console.warn("Risposta al pulsante Telegram non riuscita:", result.description || response.status);
+  }
+}
+
+function thresholdStationCatalog(state, region) {
+  const grouped = new Map();
+  for (const [stateKey, raw] of Object.entries(asObject(state))) {
+    if (!raw || typeof raw !== "object") continue;
+    if (!belongsToRegionScope(stateKey, raw, region)) continue;
+    const name = cleanText(raw.nome || "");
+    const body = cleanText(raw.corpo_idrico || "");
+    if (!name) continue;
+    // La chiave salvata coincide con il testo cercato dal motore soglie Python:
+    // "nome corpo_idrico". Stazioni con più sensori condividono la soglia di stazione.
+    const overrideKey = cleanText(`${name} ${body}`);
+    const groupKey = `${name.toLocaleLowerCase("it")}|${body.toLocaleLowerCase("it")}`;
+    if (!grouped.has(groupKey)) {
+      const label = body && body.toLocaleLowerCase("it") !== name.toLocaleLowerCase("it")
+        ? `${name} — ${body}` : name;
+      grouped.set(groupKey, { stateKey, overrideKey, label });
+    }
+  }
+  return [...grouped.values()].sort((a, b) => a.label.localeCompare(b.label, "it"));
+}
+
+async function buildThresholdRegionMenu(env) {
+  const state = await readJson(env, "state", {});
+  const venetoCount = thresholdStationCatalog(state, "VEN").length;
+  const fvgCount = thresholdStationCatalog(state, "FVG").length;
+  if (!venetoCount && !fvgCount) {
+    return { text: "Non trovo ancora stazioni salvate. Attendi il prossimo aggiornamento dei sensori e riprova con /soglia.", reply_markup: null };
+  }
+  return {
+    text: "<b>📏 Seleziona la regione della stazione da personalizzare</b>\nScegli una voce qui sotto:",
+    reply_markup: { inline_keyboard: [
+      [{ text: "PROTEZIONE CIVILE\nREGIONE DEL VENETO", callback_data: "threg:VEN:0" }],
+      [{ text: "PROTEZIONE CIVILE\nREGIONE AUTONOMA FRIULI VENEZIA GIULIA", callback_data: "threg:FVG:0" }],
+      [{ text: "✖️ Annulla", callback_data: "thcancel" }],
+    ] },
+  };
+}
+
+async function buildThresholdStationPage(env, region, page) {
+  const state = await readJson(env, "state", {});
+  const stations = thresholdStationCatalog(state, region);
+  const perPage = 8;
+  const pageCount = Math.max(1, Math.ceil(stations.length / perPage));
+  const safePage = Math.min(Math.max(0, page), pageCount - 1);
+  const start = safePage * perPage;
+  const current = stations.slice(start, start + perPage);
+  const regionName = region === "VEN"
+    ? "PROTEZIONE CIVILE\nREGIONE DEL VENETO"
+    : "PROTEZIONE CIVILE\nREGIONE AUTONOMA FRIULI VENEZIA GIULIA";
+  if (!stations.length) {
+    return { text: `Non risultano stazioni ${regionName} nell'ultimo archivio sincronizzato.`, reply_markup: { inline_keyboard: [[{ text: "⬅️ Regioni", callback_data: "thback" }]] } };
+  }
+  const rows = current.map((station) => [{
+    text: station.label.length > 58 ? `${station.label.slice(0, 55)}…` : station.label,
+    callback_data: `thsel:${station.stateKey}`,
+  }]);
+  const navigation = [];
+  if (safePage > 0) navigation.push({ text: "◀️ Indietro", callback_data: `threg:${region}:${safePage - 1}` });
+  if (safePage < pageCount - 1) navigation.push({ text: "Avanti ▶️", callback_data: `threg:${region}:${safePage + 1}` });
+  if (navigation.length) rows.push(navigation);
+  rows.push([{ text: "⬅️ Regioni", callback_data: "thback" }, { text: "✖️ Annulla", callback_data: "thcancel" }]);
+  return {
+    text: `<b>📍 ${regionName}</b>
+Seleziona la stazione (${safePage + 1}/${pageCount}). Le stazioni con più sensori sono mostrate una sola volta.`,
+    reply_markup: { inline_keyboard: rows },
+  };
+}
+
+async function processMenuCallback(env, callbackData, prefs) {
+  if (callbackData === "thcancel" || callbackData === "menucancel") {
+    prefs.pending_cmd = "";
+    prefs.pending_staz = "";
+    return { text: "Operazione annullata.", reply_markup: null };
+  }
+  if (callbackData === "thback") return await buildThresholdRegionMenu(env);
+  const thresholdPageMatch = /^threg:(VEN|FVG):(\d+)$/.exec(callbackData);
+  if (thresholdPageMatch) return await buildThresholdStationPage(env, thresholdPageMatch[1], Number(thresholdPageMatch[2]));
+  const thresholdSelectMatch = /^thsel:([A-Za-z0-9_-]{1,48})$/.exec(callbackData);
+  if (thresholdSelectMatch) {
+    const state = await readJson(env, "state", {});
+    const record = asObject(state)[thresholdSelectMatch[1]];
+    if (!record || typeof record !== "object") return { text: "La stazione selezionata non è più presente nell'archivio. Riprova con /soglia.", reply_markup: null };
+    const station = cleanText(`${record.nome || ""} ${record.corpo_idrico || ""}`);
+    if (!station) return { text: "Non riesco a identificare la stazione. Riprova con /soglia.", reply_markup: null };
+    prefs.pending_cmd = "soglia_valori";
+    prefs.pending_staz = station;
+    const custom = asObject(prefs.soglie_manuali);
+    const existing = custom[station] && typeof custom[station] === "object" ? custom[station] : {};
     return {
-        "reg": "PROTEZIONE CIVILE REGIONE DEL VENETO",
-        "fonte": "ARPAV Veneto",
-        "key": f"VEN_{station_id}",
-        "nome": clean_text(station_info.get("nome")),
-        "fiume": clean_text(station_info.get("fiume") or station_info.get("bacino") or "Corpo idrico Veneto"),
-        "sensore": clean_text(sensor_name),
-        "val": value,
-        "prev": previous,
-        "ora": timestamp,
-        "s1": thresholds[0], "s2": thresholds[1], "s3": thresholds[2],
-        "unit": "m",
+      text: `📏 Hai selezionato <b>${htmlEscape(record.nome || "Stazione")}</b>` +
+        `${record.corpo_idrico ? ` — ${htmlEscape(record.corpo_idrico)}` : ""}.\n\n` +
+        `Inserisci tre valori in metri nell'ordine <b>guardia arancione rossa</b>, ad esempio <code>1.20 1.80 2.30</code>.\n` +
+        `Soglie personalizzate attuali: guardia ${thresholdText(existing.s1)}, arancione ${thresholdText(existing.s2)}, rossa ${thresholdText(existing.s3)}.\n` +
+        `Usa <code>-</code> per lasciare invariata una soglia e <code>default</code> per rimuovere la personalizzazione.`,
+      reply_markup: null,
+    };
+  }
+
+  const commandMatch = /^cmd:(status|list|add|remove):(VEN|FVG)$/.exec(callbackData);
+  if (commandMatch) {
+    const [, command, region] = commandMatch;
+    prefs.pending_cmd = "";
+    prefs.pending_staz = "";
+    if (command === "status") {
+      return { text: await buildStatusMessage(env, prefs.filtri || [], prefs.soglie_manuali || {}, region), reply_markup: { inline_keyboard: [[{ text: "⬅️ Regioni", callback_data: "menuback:status" }]] } };
     }
+    if (command === "list") {
+      return { text: await buildRegionListMessage(env, region, prefs.filtri || [], prefs.soglie_manuali || {}), reply_markup: { inline_keyboard: [[{ text: "⬅️ Regioni", callback_data: "menuback:list" }]] } };
+    }
+    if (command === "add") return await buildAddStationPage(env, region, 0, prefs.filtri || []);
+    if (command === "remove") return await buildRemoveFilterPage(env, region, 0, prefs.filtri || []);
+  }
 
+  const backMatch = /^menuback:(status|list|add|remove)$/.exec(callbackData);
+  if (backMatch) return await buildCommandRegionMenu(env, backMatch[1]);
 
-def parse_arpav_aggregate(root):
-    """Parser tollerante per il file ARPAV aggregato pubblicato negli Open Data."""
-    station_tags = {"STAZIONE", "STATION", "STAZIONE_IDRO"}
-    station_nodes = [node for node in root.iter() if _xml_tag(node) in station_tags]
-    if not station_nodes:
-        return [], 0
+  const addPageMatch = /^addreg:(VEN|FVG):(\d+)$/.exec(callbackData);
+  if (addPageMatch) return await buildAddStationPage(env, addPageMatch[1], Number(addPageMatch[2]), prefs.filtri || []);
+  const addSelectMatch = /^addsel:([A-Za-z0-9_-]{1,48})$/.exec(callbackData);
+  if (addSelectMatch) {
+    const state = await readJson(env, "state", {});
+    const record = asObject(state)[addSelectMatch[1]];
+    if (!record || typeof record !== "object") return { text: "La stazione non è più presente nell'archivio. Riprova con /aggiungi.", reply_markup: null };
+    const station = cleanText(`${record.nome || ""} ${record.corpo_idrico || ""}`);
+    if (!station) return { text: "Non riesco a identificare la stazione selezionata.", reply_markup: null };
+    if ((prefs.filtri || []).some((filter) => matchesFilters(record, [filter]))) {
+      return { text: `ℹ️ <b>${htmlEscape(station)}</b> è già inclusa nel monitoraggio tramite un filtro attivo.`, reply_markup: null };
+    }
+    prefs.filtri = Array.isArray(prefs.filtri) ? prefs.filtri : [];
+    prefs.filtri.push(station);
+    return { text: `✅ Aggiunta al monitoraggio: <b>${htmlEscape(station)}</b>.`, reply_markup: null };
+  }
 
-    results = []
-    valid_station_count = 0
-    for station in station_nodes:
-        def field(*names):
-            return _xml_first_text(station, names)
+  const removePageMatch = /^rmreg:(VEN|FVG):(\d+)$/.exec(callbackData);
+  if (removePageMatch) return await buildRemoveFilterPage(env, removePageMatch[1], Number(removePageMatch[2]), prefs.filtri || []);
+  const removeFilterMatch = /^rmfilter:(\d+)$/.exec(callbackData);
+  if (removeFilterMatch) {
+    const index = Number(removeFilterMatch[1]);
+    prefs.filtri = Array.isArray(prefs.filtri) ? prefs.filtri : [];
+    if (!Number.isInteger(index) || index < 0 || index >= prefs.filtri.length) return { text: "Il filtro selezionato non è più disponibile. Riprova con /rimuovi.", reply_markup: null };
+    const [removed] = prefs.filtri.splice(index, 1);
+    return { text: `🗑️ Filtro rimosso: <b>${htmlEscape(removed)}</b>.`, reply_markup: null };
+  }
+  return { text: "Selezione non riconosciuta. Usa /help e riprova.", reply_markup: null };
+}
 
-        station_type = field("TIPOSTAZ", "TIPO", "TYPE").upper()
-        if station_type and station_type not in ("IDRO", "IDROM", "IDROMETRICA", "IDROMETRICO"):
-            continue
+function parseThresholdInput(text) {
+  const parts = cleanText(text).split(" ");
+  if (parts.length !== 3) return null;
+  const values = [];
+  for (const part of parts) {
+    if (part.toLowerCase() === "-" || part.toLowerCase() === "default") {
+      values.push(part.toLowerCase());
+      continue;
+    }
+    if (!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(part)) return null;
+    const number = Number(part.replace(",", "."));
+    if (!Number.isFinite(number)) return null;
+    values.push(number);
+  }
+  const numeric = values.filter((x) => typeof x === "number");
+  for (let i = 0; i < numeric.length - 1; i++) {
+    if (numeric[i] >= numeric[i + 1]) return null;
+  }
+  return values;
+}
 
-        name = field("NOME", "DENOMINAZIONE", "NOME_STAZIONE", "STAZIONE")
-        station_id = field("ID", "IDSTAZ", "CODICE", "CODICE_STAZIONE", "CODICESTAZIONE") or name
-        if not name or not station_id:
-            continue
+function setStationOverrides(custom, station, values) {
+  const current = custom[station] && typeof custom[station] === "object"
+    ? { ...custom[station] }
+    : (custom[station] !== undefined ? { s1: custom[station] } : {});
+  ["s1", "s2", "s3"].forEach((key, index) => {
+    const value = values[index];
+    if (value === "default") delete current[key];
+    else if (value !== "-") current[key] = value;
+  });
+  if (Object.keys(current).length) custom[station] = current;
+  else delete custom[station];
+}
 
-        station_info = {
-            "id": station_id,
-            "nome": name,
-            "bacino": field("BACINO", "CORPO_IDRICO", "CORSO_ACQUA", "FIUME"),
-            "fiume": field("CORPO_IDRICO", "CORSO_ACQUA", "FIUME", "BACINO"),
-            "s1": to_float(field("SOGLIA1")),
-            "s2": to_float(field("SOGLIA2")),
-            "s3": to_float(field("SOGLIA3")),
+function thresholdText(value) {
+  if (value === null || value === undefined || value === "") return "N.D.";
+  const number = Number(value);
+  return Number.isFinite(number) ? `${number.toFixed(2)} m` : "N.D.";
+}
+
+function matchesFilters(record, filters) {
+  if (!filters.length) return true;
+  const label = cleanText([
+    record.nome || "", record.corpo_idrico || "", record.sensore || ""
+  ].join(" ")).toLocaleLowerCase("it");
+  return filters.some((filter) => label.includes(cleanText(filter).toLocaleLowerCase("it")));
+}
+
+function thresholdsForRecord(record, custom) {
+  const thresholds = { s1: record.s1 ?? null, s2: record.s2 ?? null, s3: record.s3 ?? null };
+  const wanted = cleanText(`${record.nome || ""} ${record.corpo_idrico || ""}`).toLocaleLowerCase("it");
+  for (const [key, raw] of Object.entries(asObject(custom))) {
+    const candidate = cleanText(key).toLocaleLowerCase("it");
+    if (candidate === wanted || (candidate && wanted.includes(candidate))) {
+      if (raw && typeof raw === "object") {
+        for (const name of ["s1", "s2", "s3"]) {
+          if (raw[name] !== undefined && raw[name] !== null) thresholds[name] = Number(raw[name]);
         }
-        valid_station_count += 1
-
-        sensor_tags = {"SENSORE", "LIVIDRO", "LIVELLO_IDROMETRICO", "IDROMETRIA"}
-        sensors = [node for node in station.iter() if node is not station and _xml_tag(node) in sensor_tags]
-        # Se il nodo SENSORE contiene un sotto-nodo LIVIDRO, usa il nodo più specifico.
-        sensors = [node for node in sensors if not (
-            _xml_tag(node) == "SENSORE" and any(
-                child is not node and _xml_tag(child) in {"LIVIDRO", "LIVELLO_IDROMETRICO", "IDROMETRIA"}
-                for child in node.iter()
-            )
-        )]
-        for sensor in sensors:
-            item = _parse_arpav_sensor(sensor, station_info)
-            if item is not None:
-                results.append(item)
-
-    return results, valid_station_count
-
-
-def _load_arpav_station_index(prefs):
-    """L'indice delle stazioni è quasi statico: lo teniamo in preferenze per 24 ore."""
-    now_ts = datetime.now(timezone.utc).timestamp()
-    cached = prefs.get("_cache_arpav_stations")
-    if isinstance(cached, dict):
-        cached_rows = cached.get("stations")
-        cached_at = to_float(cached.get("cached_at"))
-        if isinstance(cached_rows, list) and cached_at and now_ts - cached_at < 86400:
-            return cached_rows
-
-    index_url = urljoin(ARPAV_BASE, "stazioni_idro.xml")
-    response = ARPAV_SESSION.get(index_url, timeout=ARPAV_TIMEOUT)
-    response.raise_for_status()
-    root = ET.fromstring(response.content)
-
-    station_list = []
-    for station in root.iter():
-        if _xml_tag(station) != "STAZIONE":
-            continue
-
-        def first_text(*tags):
-            return _xml_first_text(station, tags)
-
-        station_type = first_text("TIPOSTAZ", "TIPO", "TYPE").upper()
-        if station_type and station_type not in ("IDRO", "IDROM", "IDROMETRICA", "IDROMETRICO"):
-            continue
-
-        name = first_text("NOME", "DENOMINAZIONE", "STAZIONE")
-        link = first_text("LINK", "LINKSTAZ", "URL")
-        station_id = first_text("ID", "IDSTAZ", "CODICE") or name
-        if not name or not link:
-            LOG.warning("ARPAV: elemento stazione incompleto (ID=%r, nome=%r, link=%r)", station_id, name, link)
-            continue
-
-        station_list.append({
-            "id": station_id,
-            "nome": name,
-            "bacino": first_text("BACINO", "CORPO_IDRICO", "CORSO_ACQUA", "FIUME"),
-            "fiume": first_text("CORPO_IDRICO", "CORSO_ACQUA", "FIUME", "BACINO"),
-            "link": link,
-            "s1": to_float(first_text("SOGLIA1")),
-            "s2": to_float(first_text("SOGLIA2")),
-            "s3": to_float(first_text("SOGLIA3")),
-        })
-
-    if not station_list:
-        raise ValueError(f"Indice ARPAV senza stazioni riconosciute (radice XML: {root.tag})")
-
-    prefs["_cache_arpav_stations"] = {"cached_at": now_ts, "stations": station_list}
-    return station_list
-
-
-def _api_key(key):
-    """Normalizza chiavi JSON italiane/tecniche per confronti robusti."""
-    import unicodedata
-    text = unicodedata.normalize("NFKD", str(key)).encode("ascii", "ignore").decode("ascii")
-    return re.sub(r"[^a-z0-9]", "", text.casefold())
-
-
-def _api_scalar(mapping, candidates):
-    if not isinstance(mapping, dict):
-        return None
-    wanted = {_api_key(item) for item in candidates}
-    for key, value in mapping.items():
-        if _api_key(key) in wanted and isinstance(value, (str, int, float)) and not isinstance(value, bool):
-            if clean_text(value):
-                return value
-    return None
-
-
-def parse_arpav_lividro_json(payload):
-    """Estrae record idrometrici da un indice JSON specifico per LIVIDRO.
-
-    La risposta proviene da un endpoint già filtrato per sensore LIVIDRO:
-    si accettano solo record con identificativo/nome stazione e campo valore
-    esplicito, senza indovinare numeri arbitrari.
-    """
-    id_keys = (
-        "codseqst", "idstaz", "station_id", "stationid", "codice_stazione",
-        "codicestazione", "codstaz", "id",
-    )
-    name_keys = (
-        "nome_stazione", "station_name", "namestazione", "nome", "name", "stazione",
-    )
-    value_keys = (
-        "valore", "value", "val", "vm", "lividro", "livello_idrometrico",
-        "lividrometrico", "livello", "misura", "last_value", "lastvalue",
-        "ultimo_valore", "ultimovalore",
-    )
-    time_keys = ("dataora", "data_ora", "timestamp", "datetime", "date", "dt", "data", "ora", "istante")
-    body_keys = ("corso_acqua", "corsoacqua", "fiume", "bacino", "corpo_idrico", "reservoir", "lago")
-    unit_keys = ("unita_misura", "unit", "unita", "um", "unit_name")
-    threshold_sets = {
-        "s1": ("soglia1", "threshold1", "warningthreshold"),
-        "s2": ("soglia2", "threshold2", "prealarmthreshold"),
-        "s3": ("soglia3", "threshold3", "alarmthreshold"),
+      } else if (raw !== null && raw !== undefined) {
+        thresholds.s1 = Number(raw);
+      }
+      break;
     }
+  }
+  return thresholds;
+}
 
-    output = []
+function parseMeasurementTimestamp(raw) {
+  const text = cleanText(raw || "");
+  if (!text) return null;
 
-    def visit(node, inherited=None):
-        if isinstance(node, list):
-            for child in node:
-                visit(child, inherited)
-            return
-        if not isinstance(node, dict):
-            return
+  // ISO 8601 (es. 2026-12-22T10:00:00+01:00)
+  const iso = Date.parse(text);
+  if (Number.isFinite(iso)) return iso;
 
-        context = dict(inherited or {})
-        for field in id_keys + name_keys + body_keys + unit_keys + time_keys:
-            value = _api_scalar(node, (field,))
-            if value is not None:
-                context[field] = value
-        for key, candidates in threshold_sets.items():
-            value = _api_scalar(node, candidates)
-            if value is not None:
-                context[key] = value
+  // Formato italiano (es. 21/12/26 22:00 o 21/12/2026 22:00:00)
+  const match = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/.exec(text);
+  if (!match) return null;
+  const day = Number(match[1]);
+  const month = Number(match[2]) - 1;
+  let year = Number(match[3]);
+  if (year < 100) year += year >= 70 ? 1900 : 2000;
+  const hour = Number(match[4] || 0);
+  const minute = Number(match[5] || 0);
+  const second = Number(match[6] || 0);
+  // I timestamp senza fuso delle fonti italiane sono interpretati in Europe/Rome,
+  // non come UTC (l'ambiente Workers usa UTC).
+  const wallClockUtc = Date.UTC(year, month, day, hour, minute, second);
+  let offsetMinutes = 60;
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Europe/Rome",
+      timeZoneName: "shortOffset",
+    }).formatToParts(new Date(wallClockUtc));
+    const zone = parts.find((part) => part.type === "timeZoneName")?.value || "GMT+1";
+    const offsetMatch = /^GMT([+-])(\d{1,2})(?::(\d{2}))?$/.exec(zone);
+    if (offsetMatch) {
+      const sign = offsetMatch[1] === "-" ? -1 : 1;
+      offsetMinutes = sign * (Number(offsetMatch[2]) * 60 + Number(offsetMatch[3] || 0));
+    }
+  } catch (_) {
+    // Fallback prudenziale per l'Italia nel periodo invernale.
+  }
+  const parsed = wallClockUtc - offsetMinutes * 60 * 1000;
+  return Number.isFinite(parsed) ? parsed : null;
+}
 
-        raw_value = _api_scalar(node, value_keys)
-        if raw_value is not None:
-            station_id = _api_scalar(context, id_keys)
-            station_name = _api_scalar(context, name_keys)
-            value = to_float(raw_value)
-            if station_id is not None and station_name and value is not None:
-                unit_raw = clean_text(_api_scalar(context, unit_keys) or "m").casefold()
-                if unit_raw in ("cm", "centimetri", "centimeter", "centimeters"):
-                    value /= 100.0
-                elif unit_raw not in ("m", "mt", "metro", "metri", "meter", "meters", ""):
-                    LOG.warning("ARPAV LIVIDRO: unità non riconosciuta per %s: %s", station_name, unit_raw)
-                    return
-                timestamp = clean_text(_api_scalar(context, time_keys) or "N.D.")
-                body = clean_text(_api_scalar(context, body_keys) or "Corpo idrico Veneto")
-                thresholds = normalize_thresholds(
-                    context.get("s1"), context.get("s2"), context.get("s3")
-                ) or (None, None, None)
-                output.append({
-                    "reg": "PROTEZIONE CIVILE REGIONE DEL VENETO",
-                    "fonte": "ARPAV Veneto",
-                    "key": f"VEN_{station_id}",
-                    "nome": clean_text(station_name),
-                    "fiume": body,
-                    "sensore": "Livello idrometrico",
-                    "val": value,
-                    "prev": None,
-                    "ora": timestamp,
-                    "s1": thresholds[0], "s2": thresholds[1], "s3": thresholds[2],
-                    "unit": "m",
-                })
+function formatMeasurementTimestamp(timestampMs, rawValue) {
+  if (timestampMs === null || timestampMs === undefined || !Number.isFinite(timestampMs)) {
+    return rawValue ? cleanText(rawValue) : "orario non disponibile";
+  }
+  const parts = new Intl.DateTimeFormat("it-IT", {
+    timeZone: "Europe/Rome",
+    day: "2-digit",
+    month: "2-digit",
+    year: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(timestampMs));
+  const part = (type) => parts.find((item) => item.type === type)?.value || "00";
+  return `${part("day")}/${part("month")}/${part("year")} ore ${part("hour")}:${part("minute")}:${part("second")}`;
+}
 
-        for child in node.values():
-            if isinstance(child, (dict, list)):
-                visit(child, context)
+async function buildStatusMessage(env, filters, custom, region = null) {
+  const state = await readJson(env, "state", {});
+  const latestByStation = new Map();
 
-    visit(payload)
+  for (const [stateKey, record] of Object.entries(asObject(state))) {
+    if (!belongsToRegionScope(stateKey, record, region)) continue;
+    if (!record || typeof record !== "object" || !matchesFilters(record, filters)) continue;
+    const value = Number(record.val);
+    if (!Number.isFinite(value)) continue;
 
-    # Un record per stazione: se la risposta contiene più nodi per lo stesso ID,
-    # conserva l'ultimo incontrato nell'ordine del documento.
-    by_station = {}
-    for item in output:
-        by_station[item["key"]] = item
-    return list(by_station.values())
+    const name = cleanText(record.nome || "Stazione");
+    const body = cleanText(record.corpo_idrico || "");
+    const stationKey = `${name.toLocaleLowerCase("it")} | ${body.toLocaleLowerCase("it")}`;
+    const timestampMs = parseMeasurementTimestamp(record.ora);
+    const candidate = { stateKey, record, value, timestampMs };
+    const previous = latestByStation.get(stationKey);
+
+    // Conserva una sola riga per stazione/corso idrico, scegliendo il timestamp più recente.
+    if (!previous ||
+        (timestampMs !== null && (previous.timestampMs === null || timestampMs > previous.timestampMs)) ||
+        (timestampMs === null && previous.timestampMs === null && stateKey > previous.stateKey)) {
+      latestByStation.set(stationKey, candidate);
+    }
+  }
+
+  const sorted = [...latestByStation.values()].sort((a, b) =>
+    clean_text_for_sort(a.record.nome).localeCompare(clean_text_for_sort(b.record.nome), "it")
+  );
+  const rows = sorted.map(({ record, value, timestampMs }) => {
+    const timestamp = formatMeasurementTimestamp(timestampMs, record.ora);
+    // Il pallino verde è solo un marcatore grafico uniforme dell'elenco:
+    // non certifica un livello idrometrico sicuro né sostituisce le soglie/allerta.
+    return `• 🟢 <b>${htmlEscape(record.nome || "Stazione")}</b>: — ultimo valore <b>${value.toFixed(2)} m</b> <i>rilevato ${htmlEscape(timestamp)}</i>`;
+  });
+
+  const title = region
+    ? `<b>📊 Stato monitoraggio — ${htmlEscape(regionFullName(region))}</b>`
+    : "<b>📊 Stato monitoraggio</b>";
+  if (!rows.length) return `${title}\n\nNon ci sono misure salvate per questa regione e i filtri attuali.`;
+
+  return title + "\n" +
+    "<i>Valori dell'ultima acquisizione salvata; non sono una lettura in tempo reale. 🟢 è solo un marcatore grafico e non indica un livello di sicurezza.</i>\n\n" +
+    rows.slice(0, 100).join("\n\n") +
+    (rows.length > 100 ? `\n\n…altre ${rows.length - 100} stazioni.` : "");
+}
+
+function clean_text_for_sort(value) {
+  return cleanText(value || "");
+}
+
+function regionFullName(region) {
+  return region === "VEN"
+    ? "PROTEZIONE CIVILE\nREGIONE DEL VENETO"
+    : "PROTEZIONE CIVILE\nREGIONE AUTONOMA FRIULI VENEZIA GIULIA";
+}
+
+async function buildCommandRegionMenu(env, command) {
+  const state = await readJson(env, "state", {});
+  const venetoCount = thresholdStationCatalog(state, "VEN").length;
+  const fvgCount = thresholdStationCatalog(state, "FVG").length;
+  if (!venetoCount && !fvgCount) {
+    return { text: "Non trovo ancora stazioni nell'archivio sincronizzato. Attendi il prossimo aggiornamento dei sensori e riprova.", reply_markup: null };
+  }
+  const titles = {
+    status: "📊 Seleziona la regione per il riepilogo dello stato",
+    list: "📋 Seleziona la regione per consultare filtri e soglie",
+    add: "➕ Seleziona la regione per aggiungere una stazione al monitoraggio",
+    remove: "➖ Seleziona la regione per rimuovere un filtro",
+  };
+  return {
+    text: `<b>${titles[command] || "Seleziona la regione"}</b>`,
+    reply_markup: { inline_keyboard: [
+      [{ text: `PROTEZIONE CIVILE\nREGIONE DEL VENETO`, callback_data: `cmd:${command}:VEN` }],
+      [{ text: `PROTEZIONE CIVILE\nREGIONE AUTONOMA FRIULI VENEZIA GIULIA`, callback_data: `cmd:${command}:FVG` }],
+      [{ text: "✖️ Annulla", callback_data: "menucancel" }],
+    ] },
+  };
+}
+
+async function buildAddStationPage(env, region, page, filters) {
+  const state = await readJson(env, "state", {});
+  const stations = thresholdStationCatalog(state, region);
+  const perPage = 8;
+  const pageCount = Math.max(1, Math.ceil(stations.length / perPage));
+  const safePage = Math.min(Math.max(0, page), pageCount - 1);
+  const current = stations.slice(safePage * perPage, safePage * perPage + perPage);
+  if (!stations.length) {
+    return { text: `Non risultano stazioni per ${regionFullName(region)}.`, reply_markup: { inline_keyboard: [[{ text: "⬅️ Regioni", callback_data: "menuback:add" }]] } };
+  }
+  const rows = current.map((station) => {
+    const related = Object.entries(asObject(state))
+      .filter(([key, record]) => belongsToRegionScope(key, record, region) &&
+        cleanText(record?.nome || "").toLocaleLowerCase("it") === cleanText(station.label.split(" — ")[0]).toLocaleLowerCase("it"));
+    const already = related.some(([, record]) => matchesFilters(record, filters));
+    const label = `${already ? "✅ " : ""}${station.label}`;
+    return [{ text: label.length > 58 ? `${label.slice(0, 55)}…` : label, callback_data: `addsel:${station.stateKey}` }];
+  });
+  const nav = [];
+  if (safePage > 0) nav.push({ text: "◀️ Indietro", callback_data: `addreg:${region}:${safePage - 1}` });
+  if (safePage < pageCount - 1) nav.push({ text: "Avanti ▶️", callback_data: `addreg:${region}:${safePage + 1}` });
+  if (nav.length) rows.push(nav);
+  rows.push([{ text: "⬅️ Regioni", callback_data: "menuback:add" }, { text: "✖️ Annulla", callback_data: "menucancel" }]);
+  return { text: `<b>➕ ${regionFullName(region)}</b>\nScegli la stazione da aggiungere (${safePage + 1}/${pageCount}). ✅ indica una stazione già inclusa nei filtri.`, reply_markup: { inline_keyboard: rows } };
+}
+
+async function buildRemoveFilterPage(env, region, page, filters) {
+  const state = await readJson(env, "state", {});
+  const regionRecords = Object.entries(asObject(state))
+    .filter(([key, record]) => belongsToRegionScope(key, record, region) && record && typeof record === "object")
+    .map(([, record]) => record);
+  const entries = filters.map((value, index) => ({ value: String(value), index }))
+    .filter(({ value }) => regionRecords.some((record) => matchesFilters(record, [value])));
+  const perPage = 8;
+  const pageCount = Math.max(1, Math.ceil(entries.length / perPage));
+  const safePage = Math.min(Math.max(0, page), pageCount - 1);
+  const current = entries.slice(safePage * perPage, safePage * perPage + perPage);
+  if (!entries.length) {
+    return { text: `Non risultano filtri attivi associati a stazioni di ${regionFullName(region)}.`, reply_markup: { inline_keyboard: [[{ text: "⬅️ Regioni", callback_data: "menuback:remove" }]] } };
+  }
+  const rows = current.map(({ value, index }) => [{
+    text: value.length > 58 ? `${value.slice(0, 55)}…` : value,
+    callback_data: `rmfilter:${index}`,
+  }]);
+  const nav = [];
+  if (safePage > 0) nav.push({ text: "◀️ Indietro", callback_data: `rmreg:${region}:${safePage - 1}` });
+  if (safePage < pageCount - 1) nav.push({ text: "Avanti ▶️", callback_data: `rmreg:${region}:${safePage + 1}` });
+  if (nav.length) rows.push(nav);
+  rows.push([{ text: "⬅️ Regioni", callback_data: "menuback:remove" }, { text: "✖️ Annulla", callback_data: "menucancel" }]);
+  return { text: `<b>➖ Filtri attivi — ${regionFullName(region)}</b>\nSeleziona il filtro da rimuovere (${safePage + 1}/${pageCount}). La rimozione elimina il filtro anche se viene usato per più stazioni.`, reply_markup: { inline_keyboard: rows } };
+}
+
+async function buildRegionListMessage(env, region, filters, custom) {
+  const state = await readJson(env, "state", {});
+  const stations = thresholdStationCatalog(state, region);
+  const regionRecords = Object.entries(asObject(state))
+    .filter(([key, record]) => belongsToRegionScope(key, record, region) && record && typeof record === "object")
+    .map(([, record]) => record);
+  const matchingFilters = filters.filter((filter) => regionRecords.some((record) => matchesFilters(record, [filter])));
+  const monitoredCount = filters.length
+    ? stations.filter((station) => regionRecords.some((record) =>
+        cleanText(record.nome || "").toLocaleLowerCase("it") === cleanText(station.label.split(" — ")[0]).toLocaleLowerCase("it") &&
+        matchesFilters(record, filters))).length
+    : stations.length;
+  const lines = [
+    `<b>📋 Elenco — ${htmlEscape(regionFullName(region))}</b>`,
+    `Stazioni disponibili: <b>${stations.length}</b>`,
+    `Stazioni raggiunte dai filtri attuali: <b>${monitoredCount}</b>`,
+  ];
+  if (!filters.length) lines.push("<b>Filtri:</b> nessuno (tutte le stazioni della regione sono incluse).");
+  else if (matchingFilters.length) lines.push("<b>Filtri attivi in questa regione:</b>\n" + matchingFilters.map((x) => `• ${htmlEscape(x)}`).join("\n"));
+  else lines.push("<b>Filtri:</b> nessun filtro attivo corrisponde alle stazioni di questa regione.");
+
+  const catalogKeys = stations.map((station) => cleanText(station.overrideKey).toLocaleLowerCase("it"));
+  const customEntries = Object.entries(custom).filter(([key]) => {
+    const candidate = cleanText(key).toLocaleLowerCase("it");
+    return catalogKeys.some((stationKey) => stationKey === candidate || stationKey.includes(candidate) || candidate.includes(stationKey));
+  });
+  if (customEntries.length) {
+    lines.push("<b>Soglie personalizzate in questa regione:</b>\n" + customEntries.map(([key, raw]) => {
+      if (raw && typeof raw === "object") {
+        return `• ${htmlEscape(key)}: guardia ${thresholdText(raw.s1)}, arancione ${thresholdText(raw.s2)}, rossa ${thresholdText(raw.s3)}`;
+      }
+      return `• ${htmlEscape(key)}: guardia ${thresholdText(raw)}`;
+    }).join("\n"));
+  } else {
+    lines.push("<b>Soglie personalizzate:</b> nessuna per questa regione.");
+  }
+  return lines.join("\n\n");
+}
 
 
-def _json_shape_preview(payload):
-    """Riepilogo minimo e non sensibile della struttura restituita dall'API."""
-    if isinstance(payload, list):
-        first = payload[0] if payload else None
-        return f"root=list count={len(payload)} first_keys={list(first)[:30] if isinstance(first, dict) else type(first).__name__}"
-    if isinstance(payload, dict):
-        return f"root=dict keys={list(payload)[:40]}"
-    return f"root={type(payload).__name__}"
+async function processText(env, text, prefs) {
+  const replies = [];
+  const filters = Array.isArray(prefs.filtri) ? prefs.filtri : (prefs.filtri = []);
+  const custom = asObject(prefs.soglie_manuali);
+  prefs.soglie_manuali = custom;
+  let pending = prefs.pending_cmd || "";
+  let pendingStation = prefs.pending_staz || "";
 
+  if (text === "/annulla") {
+    pending = "";
+    pendingStation = "";
+    prefs.pending_cmd = pending;
+    prefs.pending_staz = pendingStation;
+    return ["Operazione annullata."];
+  }
 
-def get_arpav_all(prefs):
-    # Primo tentativo: indice JSON dedicato ai sensori LIVIDRO su dati.ambienteveneto.it.
-    # Il portale dichiara aggiornamento ogni 10 minuti e offre un indice separato
-    # con l'ultimo valore per ogni stazione/sensore. È un host diverso da quelli
-    # che hanno restituito ConnectTimeout su GitHub Actions.
-    try:
-        response = ARPAV_SESSION.get(ARPAV_LIVIDRO_INDEX_URL, timeout=ARPAV_TIMEOUT)
-        response.raise_for_status()
-        payload = response.json()
-        results = parse_arpav_lividro_json(payload)
-        if results:
-            with_thresholds = sum(
-                1 for item in results
-                if any(item.get(key) is not None for key in ("s1", "s2", "s3"))
-            )
-            return results, (
-                f"ARPAV: {len(results)} sensori da indice JSON LIVIDRO "
-                f"(dati.ambienteveneto.it; {with_thresholds} con soglie)"
-            )
-        # Se il server risponde ma cambia schema, non tentiamo decine di file:
-        # il log espone solo tipo e nomi dei campi per correggere il parser.
-        LOG.warning("ARPAV indice LIVIDRO raggiunto ma schema non riconosciuto: %s", _json_shape_preview(payload))
-        return [], "ARPAV: endpoint LIVIDRO raggiunto ma schema JSON da adattare"
-    except (requests.RequestException, ValueError) as exc:
-        LOG.warning("ARPAV indice JSON LIVIDRO non raggiungibile: %s; provo XML ufficiale", exc)
+  if (!text.startsWith("/") && pending) {
+    if (pending === "aggiungi") {
+      if (!filters.some((x) => String(x).toLocaleLowerCase("it") === text.toLocaleLowerCase("it"))) {
+        filters.push(text);
+        replies.push(`✅ Aggiunto <b>${htmlEscape(text)}</b> al monitoraggio.`);
+      } else replies.push("ℹ️ Il filtro è già presente.");
+      pending = "";
+    } else if (pending === "rimuovi") {
+      const remaining = filters.filter((x) => String(x).toLocaleLowerCase("it") !== text.toLocaleLowerCase("it"));
+      if (remaining.length < filters.length) {
+        prefs.filtri = remaining;
+        replies.push(`🗑️ Rimosso <b>${htmlEscape(text)}</b>.`);
+      } else replies.push("⚠️ Filtro non trovato.");
+      pending = "";
+    } else if (pending === "soglia_nome") {
+      pendingStation = text;
+      pending = "soglia_valori";
+      replies.push(`📏 Per <b>${htmlEscape(text)}</b> scrivi tre soglie, nell'ordine <b>guardia arancione rossa</b> (in metri), esempio <code>1.20 1.80 2.30</code>. Usa <code>-</code> per lasciare invariata una soglia e <code>default</code> per rimuovere la personalizzazione.`);
+    } else if (pending === "soglia_valori") {
+      const values = parseThresholdInput(text);
+      if (!values) {
+        replies.push("⚠️ Formato non valido. Scrivi tre valori crescenti, es. <code>1.20 1.80 2.30</code>. Usa /annulla per uscire.");
+      } else {
+        setStationOverrides(custom, pendingStation, values);
+        replies.push(`✅ Soglie aggiornate per <b>${htmlEscape(pendingStation)}</b>.`);
+        pending = "";
+        pendingStation = "";
+      }
+    }
+    prefs.pending_cmd = pending;
+    prefs.pending_staz = pendingStation;
+    return replies;
+  }
 
-    # Secondo tentativo: file aggregato pubblicato nella pagina Open Data ARPAV.
-    # Se il formato XML cambia o non è leggibile, si conserva il ripiego a indice
-    # + file singoli, con concorrenza ridotta.
-    try:
-        response = ARPAV_SESSION.get(ARPAV_AGGREGATE_URL, timeout=ARPAV_TIMEOUT)
-        response.raise_for_status()
-        root = ET.fromstring(response.content)
-        results, station_count = parse_arpav_aggregate(root)
-        if results:
-            with_thresholds = sum(
-                1 for item in results
-                if any(item.get(key) is not None for key in ("s1", "s2", "s3"))
-            )
-            return results, (
-                f"ARPAV: {len(results)} sensori da XML aggregato "
-                f"({station_count} stazioni riconosciute; {with_thresholds} con soglie)"
-            )
-        LOG.warning(
-            "ARPAV XML aggregato raggiunto ma schema non riconosciuto (radice=%s, stazioni=%s); uso ripiego",
-            root.tag, station_count,
-        )
-    except (requests.RequestException, ET.ParseError) as exc:
-        LOG.warning("ARPAV XML aggregato non disponibile/leggibile: %s; uso ripiego", exc)
+  if (!text.startsWith("/")) return replies;
+  const firstSpace = text.search(/\s/);
+  const commandToken = firstSpace < 0 ? text : text.slice(0, firstSpace);
+  const command = commandToken.toLowerCase().split("@")[0];
+  const argument = firstSpace < 0 ? "" : text.slice(firstSpace).trim();
+  const clearPending = () => { pending = ""; pendingStation = ""; };
 
-    try:
-        station_list = _load_arpav_station_index(prefs)
-    except (requests.RequestException, ET.ParseError, ValueError) as exc:
-        LOG.error("Indice idrometrico ARPAV non disponibile: %s", exc)
-        return [], f"ARPAV: errore indice ({type(exc).__name__})"
-
-    results = []
-    with ThreadPoolExecutor(max_workers=3) as executor:
-        futures = [executor.submit(fetch_arpav_station, station) for station in station_list]
-        for future in as_completed(futures):
-            try:
-                results.extend(future.result())
-            except Exception:
-                LOG.exception("Errore imprevisto durante lettura ARPAV")
-
-    with_thresholds = sum(
-        1 for item in results
-        if any(item.get(key) is not None for key in ("s1", "s2", "s3"))
-    )
-    return results, (
-        f"ARPAV: {len(results)} sensori da {len(station_list)} file stazione "
-        f"({with_thresholds} con soglie; ripiego attivo)"
-    )
-
-
-# ============================================================
-# PROTEZIONE CIVILE FVG
-# ============================================================
-
-def unwrap_list(payload, keys):
-    if isinstance(payload, list):
-        return payload
-    if isinstance(payload, dict):
-        for key in keys:
-            value = payload.get(key)
-            if isinstance(value, list):
-                return value
-        for value in payload.values():
-            if isinstance(value, list):
-                return value
-    return []
-
-
-def sensor_description(sensor):
-    fields = (
-        "name", "description", "parameter", "parameter_name",
-        "type", "sensor_type", "label", "unit_name", "measure",
-        "quantity", "code",
-    )
-    return " ".join(str(sensor.get(field) or "") for field in fields)
-
-
-def _fvg_api_collection(payload, collection_key, endpoint_label):
-    if not isinstance(payload, dict):
-        raise ValueError(f"Risposta FVG non valida per {endpoint_label}: atteso oggetto JSON")
-    result_flag = payload.get("result")
-    if result_flag not in (None, "OK"):
-        raise ValueError(f"API FVG ha restituito result={result_flag!r} per {endpoint_label}")
-    values = payload.get(collection_key)
-    if not isinstance(values, list):
-        raise ValueError(f"Campo {collection_key!r} assente o non è una lista in {endpoint_label}")
-    return values
-
-
-def _get_fvg_metadata(prefs):
-    """Scarica stazioni e definizioni sensori al massimo una volta ogni 24 ore."""
-    now_ts = datetime.now(timezone.utc).timestamp()
-    cached = prefs.get("_cache_fvg_metadata")
-    cache_valid = (
-        isinstance(cached, dict)
-        and isinstance(cached.get("stations"), list)
-        and isinstance(cached.get("sensors"), list)
-        and to_float(cached.get("cached_at")) is not None
-    )
-    if cache_valid and now_ts - float(cached["cached_at"]) < 86400:
-        return cached["stations"], cached["sensors"], "cache 24h"
-
-    old_cache = cached if cache_valid else None
-    try:
-        stations_response = SESSION.get(f"{FVG_BASE}/stations", timeout=(8, 25))
-        stations_response.raise_for_status()
-        stations_payload = stations_response.json()
-        stations = _fvg_api_collection(stations_payload, "stations", "/stations")
-
-        sensors_response = SESSION.get(f"{FVG_BASE}/sensors", timeout=(8, 25))
-        sensors_response.raise_for_status()
-        sensors_payload = sensors_response.json()
-        sensors = _fvg_api_collection(sensors_payload, "sensors", "/sensors")
-
-        if not stations or not sensors:
-            raise ValueError("API FVG ha restituito un elenco stazioni o sensori vuoto")
-
-        prefs["_cache_fvg_metadata"] = {
-            "cached_at": now_ts,
-            "stations": stations,
-            "sensors": sensors,
+  if (command === "/start" || command === "/help") {
+    clearPending();
+    replies.push(
+      "<b>Comandi disponibili</b>\n" +
+      "/aggiungi — aggiunge una stazione dai menu regionali\n" +
+      "/rimuovi — rimuove un filtro dai menu regionali\n" +
+      "/soglia — personalizza guardia, arancione e rossa\n" +
+      "/lista — mostra filtri e soglie per regione\n" +
+      "/tutte — azzera tutti i filtri globalmente\n" +
+      "/stato — riepilogo delle stazioni per regione\n" +
+      "/annulla — annulla un'operazione in corso\n\n" +
+      "<i>Fonti:</i> <a href=\"https://www.arpa.veneto.it/dati-ambientali/open-data/dati-arpav-in-formato-xml\">ARPAV Veneto</a> " +
+      "e <a href=\"https://monitor.protezionecivile.fvg.it/api/apidocs/index.html\">Protezione Civile FVG</a>; " +
+      "dati riutilizzati secondo CC BY 4.0 e rielaborati da un bot indipendente. " +
+      "<a href=\"https://creativecommons.org/licenses/by/4.0/\">Licenza CC BY 4.0</a>. " +
+      "Il bot non è un servizio ufficiale di allerta."
+    );
+  } else if (command === "/aggiungi") {
+    clearPending();
+    if (argument) {
+      if (!filters.some((x) => String(x).toLocaleLowerCase("it") === argument.toLocaleLowerCase("it"))) {
+        filters.push(argument);
+        replies.push(`✅ Aggiunto <b>${htmlEscape(argument)}</b>.`);
+      } else replies.push("ℹ️ Filtro già presente.");
+    } else replies.push(await buildCommandRegionMenu(env, "add"));
+  } else if (command === "/rimuovi") {
+    clearPending();
+    if (argument) {
+      const remaining = filters.filter((x) => String(x).toLocaleLowerCase("it") !== argument.toLocaleLowerCase("it"));
+      if (remaining.length < filters.length) {
+        prefs.filtri = remaining;
+        replies.push(`🗑️ Rimosso <b>${htmlEscape(argument)}</b>.`);
+      } else replies.push("⚠️ Filtro non trovato.");
+    } else replies.push(await buildCommandRegionMenu(env, "remove"));
+  } else if (command === "/soglia") {
+    if (argument) {
+      const tokens = argument.split(/\s+/);
+      if (tokens.length >= 4) {
+        const station = tokens.slice(0, -3).join(" ");
+        const values = parseThresholdInput(tokens.slice(-3).join(" "));
+        if (!values) replies.push("⚠️ Usa: <code>/soglia Nome stazione 1.20 1.80 2.30</code>");
+        else {
+          setStationOverrides(custom, station, values);
+          clearPending();
+          replies.push(`✅ Soglie aggiornate per <b>${htmlEscape(station)}</b>.`);
         }
-        return stations, sensors, "aggiornati"
-    except (requests.RequestException, ValueError) as exc:
-        # Se i metadati remoti sono temporaneamente irraggiungibili, usa la
-        # copia già salvata (fino a 7 giorni) e non moltiplica le richieste.
-        if old_cache and now_ts - float(old_cache["cached_at"]) < 7 * 86400:
-            LOG.warning("Aggiornamento metadati FVG non riuscito; uso cache precedente: %s", exc)
-            return old_cache["stations"], old_cache["sensors"], "cache precedente"
-        raise
-
-
-def _fvg_timestamp_local(value):
-    raw = clean_text(value)
-    if not raw:
-        return "N.D."
-    try:
-        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
-        if parsed.tzinfo is None:
-            parsed = parsed.replace(tzinfo=timezone.utc)
-        return parsed.astimezone(TIMEZONE).strftime("%d/%m/%y %H:%M")
-    except ValueError:
-        return raw
-
-
-def _fvg_unit_factor(unit_value):
-    unit = clean_text(unit_value).casefold().replace(" ", "")
-    unit = unit.replace("metri", "m").replace("metro", "m").replace("meters", "m").replace("meter", "m")
-    unit = unit.replace("centimetri", "cm").replace("centimetro", "cm").replace("centimeters", "cm").replace("centimeter", "cm")
-    unit = unit.replace("millimetri", "mm").replace("millimetro", "mm").replace("millimeters", "mm").replace("millimeter", "mm")
-    if unit in {"m", "mt"}:
-        return 1.0
-    if unit == "cm":
-        return 0.01
-    if unit == "mm":
-        return 0.001
-    return None
-
-
-def get_fvg_all(prefs):
-    try:
-        stations, sensors, cache_status = _get_fvg_metadata(prefs)
-        measures_response = SESSION.get(f"{FVG_BASE}/measures/latest", timeout=(8, 35))
-        measures_response.raise_for_status()
-        measures_payload = measures_response.json()
-        measures = _fvg_api_collection(measures_payload, "measures", "/measures/latest")
-    except (requests.RequestException, ValueError) as exc:
-        LOG.error("Recupero dati aggregati FVG non riuscito: %s", exc)
-        return [], f"FVG: errore API aggregata ({type(exc).__name__})"
-
-    station_by_id = {
-        str(item.get("id")): item
-        for item in stations
-        if isinstance(item, dict) and item.get("id") is not None
+      } else {
+        pendingStation = argument;
+        pending = "soglia_valori";
+        replies.push(`📏 Per <b>${htmlEscape(argument)}</b> scrivi <b>guardia arancione rossa</b> in metri, es. <code>1.20 1.80 2.30</code>. Usa '-' per non modificare una soglia e 'default' per rimuovere il valore personalizzato.`);
+      }
+    } else {
+      clearPending();
+      replies.push(await buildThresholdRegionMenu(env));
     }
-    sensor_by_id = {
-        str(item.get("id")): item
-        for item in sensors
-        if isinstance(item, dict) and item.get("id") is not None
-    }
+  } else if (command === "/lista") {
+    clearPending();
+    if (argument) replies.push("Per consultare l'elenco, usa /lista e scegli la regione dal menu.");
+    else replies.push(await buildCommandRegionMenu(env, "list"));
+  } else if (command === "/tutte") {
+    prefs.filtri = [];
+    clearPending();
+    replies.push("🌍 Filtri azzerati: monitoraggio di tutte le stazioni idriche disponibili in entrambe le regioni.");
+  } else if (command === "/stato") {
+    clearPending();
+    if (argument) replies.push("Per consultare lo stato, usa /stato e scegli la regione dal menu.");
+    else replies.push(await buildCommandRegionMenu(env, "status"));
+  } else {
+    replies.push("Comando non riconosciuto. Usa /help per vedere i comandi disponibili.");
+  }
 
-    # /measures/latest restituisce una riga per l'ultima misura disponibile;
-    # teniamo comunque la più recente in caso di righe duplicate.
-    latest_by_pair = {}
-    for measure in measures:
-        if not isinstance(measure, dict):
-            continue
-        station_id = measure.get("station_id")
-        sensor_id = measure.get("sensor_id")
-        if station_id is None or sensor_id is None:
-            continue
-        pair = (str(station_id), str(sensor_id))
-        current = latest_by_pair.get(pair)
-        if current is None or str(measure.get("dt") or "") > str(current.get("dt") or ""):
-            latest_by_pair[pair] = measure
+  prefs.filtri = Array.isArray(prefs.filtri) ? prefs.filtri : filters;
+  prefs.soglie_manuali = custom;
+  prefs.pending_cmd = pending;
+  prefs.pending_staz = pendingStation;
+  return replies;
+}
 
-    output = []
-    skipped_unknown_unit = 0
-    skipped_unmatched = 0
-    for (station_id, sensor_id), measure in latest_by_pair.items():
-        station = station_by_id.get(station_id)
-        sensor = sensor_by_id.get(sensor_id)
-        if station is None or sensor is None:
-            skipped_unmatched += 1
-            continue
+async function requireSyncAuth(request, env) {
+  const header = request.headers.get("authorization") || "";
+  return header === `Bearer ${env.SYNC_SECRET}`;
+}
 
-        description = sensor_description(sensor)
-        if not is_water_level_sensor(description):
-            continue
+const setupPage = `<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attiva webhook Telegram</title><style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:620px;margin:40px auto;padding:0 18px;line-height:1.5;color:#18212f}
+main{border:1px solid #d5dbe5;border-radius:14px;padding:24px}input{width:100%;padding:12px;border:1px solid #aeb8c7;border-radius:8px;box-sizing:border-box;font-size:16px;margin:8px 0 16px}button{padding:12px 18px;border:0;border-radius:8px;background:#1f6feb;color:#fff;font-size:16px;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6f8;padding:12px;border-radius:8px}
+</style></head><body><main><h1>Attiva il bot Telegram</h1>
+<p>Questa operazione collega Telegram a questo Worker. Incolla la chiave di configurazione che hai salvato come segreto <code>SYNC_SECRET</code> su Cloudflare.</p>
+<label for="key">Chiave di configurazione</label><input id="key" type="password" autocomplete="off" placeholder="SYNC_SECRET">
+<button id="go">Attiva webhook Telegram</button><p id="status"></p><pre id="result" hidden></pre>
+<script>
+document.getElementById('go').addEventListener('click',async()=>{const key=document.getElementById('key').value;const status=document.getElementById('status');const out=document.getElementById('result');status.textContent='Collegamento in corso…';out.hidden=true;try{const r=await fetch('/admin/register',{method:'POST',headers:{'Authorization':'Bearer '+key}});const j=await r.json();status.textContent=r.ok?'Operazione completata.':'Non è riuscito.';out.textContent=JSON.stringify(j,null,2);out.hidden=false;}catch(e){status.textContent='Errore di rete: '+e.message;}});
+</script></main></body></html>`;
 
-        value = to_float(measure.get("value"))
-        if value is None:
-            continue
-        factor = _fvg_unit_factor(sensor.get("unit"))
-        if factor is None:
-            skipped_unknown_unit += 1
-            LOG.warning(
-                "FVG: sensore di possibile livello ignorato per unità non riconosciuta "
-                "(stazione=%s, sensore=%s, unità=%r)",
-                station_id, sensor_id, sensor.get("unit"),
-            )
-            continue
-        value *= factor
+async function registerWebhook(request, env) {
+  if (!(await requireSyncAuth(request, env))) return jsonResponse({ ok: false, error: "Chiave non valida" }, 401);
+  if (!env.TELEGRAM_TOKEN || !env.WEBHOOK_SECRET) return jsonResponse({ ok: false, error: "Mancano TELEGRAM_TOKEN o WEBHOOK_SECRET nei segreti del Worker" }, 500);
+  const origin = new URL(request.url).origin;
+  const webhookUrl = `${origin}/telegram`;
+  const tgResponse = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/setWebhook`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      url: webhookUrl,
+      secret_token: env.WEBHOOK_SECRET,
+      allowed_updates: ["message", "callback_query"],
+      drop_pending_updates: false,
+    }),
+  });
+  const result = await tgResponse.json().catch(() => ({}));
+  if (!tgResponse.ok || !result.ok) return jsonResponse({ ok: false, telegram: result }, 502);
+  return jsonResponse({ ok: true, description: result.description || "Webhook registrato", webhook_url: webhookUrl });
+}
 
-        station_name = clean_text(station.get("name") or station.get("code") or f"Stazione {station_id}")
-        waterbody = clean_text(
-            station.get("water_body") or station.get("waterBody") or station.get("river")
-            or station.get("lake") or station.get("basin") or station_name
-        )
-        sensor_name = clean_text(sensor.get("name") or sensor.get("quantity") or "Livello idrico")
-        timestamp = _fvg_timestamp_local(measure.get("dt"))
+async function handleTelegram(request, env) {
+  const suppliedSecret = request.headers.get("x-telegram-bot-api-secret-token") || "";
+  if (!env.WEBHOOK_SECRET || suppliedSecret !== env.WEBHOOK_SECRET) {
+    return jsonResponse({ ok: false, error: "Webhook non autorizzato" }, 403);
+  }
+  const update = await request.json();
+  const message = update.message;
+  const callback = update.callback_query;
+  const chatId = message?.chat?.id ?? callback?.message?.chat?.id;
+  if (chatId === undefined || String(chatId) !== String(env.TELEGRAM_CHAT_ID)) {
+    if (callback?.id) await answerTelegramCallback(env, callback.id, "Chat non autorizzata");
+    return jsonResponse({ ok: true, ignored: true });
+  }
 
-        output.append({
-            "reg": "PROTEZIONE CIVILE REGIONE AUTONOMA FRIULI VENEZIA GIULIA",
-            "fonte": "Protezione Civile della Regione Friuli Venezia Giulia",
-            "key": f"FVG_{station_id}_{sensor_id}",
-            "nome": station_name,
-            "fiume": waterbody,
-            "sensore": sensor_name,
-            "val": value,
-            "prev": None,
-            "ora": timestamp,
-            # La specifica API documenta name/quantity/unit per i sensori,
-            # ma non pubblica soglie ufficiali nel modello Sensor.
-            "s1": None, "s2": None, "s3": None,
-            "unit": "m",
-        })
+  const prefs = await getUserPrefs(env);
+  const updateId = Number(update.update_id || 0);
+  if (updateId && updateId <= Number(prefs.last_update_id || 0)) {
+    if (callback?.id) await answerTelegramCallback(env, callback.id);
+    return jsonResponse({ ok: true, duplicate: true });
+  }
 
-    with_thresholds = sum(
-        1 for item in output
-        if any(item.get(key) is not None for key in ("s1", "s2", "s3"))
-    )
-    return output, (
-        f"FVG: {len(output)} sensori di livello da /measures/latest "
-        f"(metadati {cache_status}; {with_thresholds} con soglie; "
-        f"misure non abbinate {skipped_unmatched}; unità non riconosciute {skipped_unknown_unit})"
-    )
+  if (callback) {
+    const data = cleanText(callback.data || "");
+    const reply = await processMenuCallback(env, data, prefs);
+    if (updateId) prefs.last_update_id = updateId;
+    await saveUserPrefs(env, prefs);
+    await answerTelegramCallback(env, callback.id);
+    await sendTelegram(env, reply.text, reply.reply_markup);
+    return jsonResponse({ ok: true });
+  }
 
+  const text = cleanText(message?.text);
+  if (!text) return jsonResponse({ ok: true, ignored: true });
+  const replies = await processText(env, text, prefs);
+  if (updateId) prefs.last_update_id = updateId;
+  await saveUserPrefs(env, prefs);
+  for (const reply of replies) {
+    if (typeof reply === "string") await sendTelegram(env, reply);
+    else if (reply && typeof reply === "object") await sendTelegram(env, reply.text, reply.reply_markup || null);
+  }
+  return jsonResponse({ ok: true });
+}
 
-# ============================================================
-# ESECUZIONE
-# ============================================================
+export default {
+  async fetch(request, env) {
+    try {
+      const url = new URL(request.url);
+      const path = url.pathname;
+      if (request.method === "GET" && (path === "/" || path === "/setup")) {
+        return new Response(setupPage, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+      }
+      if (request.method === "GET" && path === "/health") return jsonResponse({ ok: true, service: "monitor-idrico-telegram" });
+      if (request.method === "POST" && path === "/admin/register") return await registerWebhook(request, env);
+      if (request.method === "POST" && path === "/telegram") return await handleTelegram(request, env);
 
-def send_saved_status(stato, filters):
-    """Risponde a /stato usando l'ultima acquisizione salvata, senza nuove richieste ai sensori."""
-    rows = []
-    for record in stato.values():
-        if not isinstance(record, dict):
-            continue
-        label = " ".join((
-            str(record.get("nome", "")),
-            str(record.get("corpo_idrico", "")),
-            str(record.get("sensore", "")),
-        ))
-        if not match_filtri(label, filters):
-            continue
-        value = to_float(record.get("val"))
-        if value is None:
-            continue
-        level = int(record.get("soglia", 0) or 0)
-        dot, level_name = badge_criticita(level)
-        date_text, time_text = split_data_ora(record.get("ora"))
-        rows.append(
-            f"• {dot} <b>{html_escape(record.get('nome', 'Stazione'))}</b>: "
-            f"<b>{value:.3f} m</b> — {level_name} "
-            f"<i>(ultima misura: {html_escape(date_text)} {html_escape(time_text)})</i>"
-        )
-
-    if rows:
-        send_telegram(
-            "<b>📊 Stato monitoraggio</b>\n"
-            "<i>Valori dell'ultima acquisizione salvata; non sono una lettura in tempo reale.</i>\n\n"
-            + "\n".join(rows[:100])
-            + (f"\n\n…altre {len(rows) - 100} stazioni." if len(rows) > 100 else "")
-        )
-    else:
-        send_telegram("Non ci sono ancora misure salvate per i filtri attuali.")
-
-
-def cloudflare_internal_request(method, path, payload=None):
-    """Chiama l'API privata del Worker Cloudflare con autenticazione."""
-    if not CLOUDFLARE_ENABLED:
-        raise RuntimeError("Cloudflare non configurato")
-    response = SESSION.request(
-        method,
-        f"{CLOUDFLARE_WORKER_URL}{path}",
-        headers={"Authorization": f"Bearer {CLOUDFLARE_SYNC_SECRET}"},
-        json=payload,
-        timeout=20,
-    )
-    response.raise_for_status()
-    result = response.json()
-    if not result.get("ok", False):
-        raise RuntimeError(result.get("error") or f"Risposta non valida da Cloudflare: {path}")
-    return result
-
-
-def load_cloudflare_preferences(local_prefs):
-    """Legge le preferenze gestite dal webhook; importa il file locale al primo avvio."""
-    result = cloudflare_internal_request("GET", "/internal/prefs")
-    if not result.get("initialized"):
-        cloudflare_internal_request("POST", "/internal/bootstrap", {"prefs": local_prefs})
-        result = cloudflare_internal_request("GET", "/internal/prefs")
-    remote = result.get("prefs")
-    if not isinstance(remote, dict):
-        raise RuntimeError("Cloudflare non ha restituito preferenze valide")
-    merged = dict(local_prefs)
-    merged.update(remote)
-    return merged
-
-
-def push_cloudflare_runtime(prefs):
-    """Sincronizza solo i dati tecnici; non sovrascrive filtri/soglie modificati da Telegram."""
-    if not CLOUDFLARE_ENABLED:
-        return
-    user_keys = {"filtri", "soglie_manuali", "pending_cmd", "pending_staz", "last_update_id"}
-    runtime = {key: value for key, value in prefs.items() if key not in user_keys}
-    try:
-        cloudflare_internal_request("POST", "/internal/runtime", {"runtime": runtime})
-    except (requests.RequestException, ValueError, RuntimeError) as exc:
-        LOG.warning("Sincronizzazione dati tecnici Cloudflare non riuscita: %s", exc)
-
-
-def push_cloudflare_state(stato):
-    """Pubblica su Cloudflare l'ultimo stato, per rispondere subito a /stato."""
-    if not CLOUDFLARE_ENABLED:
-        return
-    try:
-        cloudflare_internal_request("POST", "/internal/state", {"state": stato})
-    except (requests.RequestException, ValueError, RuntimeError) as exc:
-        LOG.warning("Sincronizzazione dello stato su Cloudflare non riuscita: %s", exc)
-
-
-def main():
-    default_prefs = {
-        "filtri": [],
-        "last_update_id": 0,
-        "pending_cmd": "",
-        "pending_staz": "",
-        "soglie_manuali": {},
-    }
-    stato = load_json(STATE_FILE, {})
-    prefs = load_json(PREF_FILE, default_prefs)
-
-    if not isinstance(stato, dict):
-        raise RuntimeError("stato.json deve contenere un oggetto JSON.")
-    if not isinstance(prefs, dict):
-        raise RuntimeError("preferenze.json deve contenere un oggetto JSON.")
-
-    # Pulisce una sola volta un eventuale comando incompleto lasciato dalla
-    # vecchia versione. Dopo questa migrazione, i passaggi interattivi
-    # (/soglia, /aggiungi, /rimuovi) devono restare memorizzati tra un ciclo e l'altro.
-    if not prefs.get("_legacy_pending_cleanup_done"):
-        if prefs.get("pending_cmd") == "soglia_nome":
-            prefs["pending_cmd"] = ""
-            prefs["pending_staz"] = ""
-        prefs["_legacy_pending_cleanup_done"] = True
-
-    for key, value in default_prefs.items():
-        prefs.setdefault(key, value)
-
-    # Con Cloudflare attivo, Telegram invia i comandi direttamente al Worker.
-    # getUpdates non deve essere chiamato mentre e configurato un webhook.
-    if CLOUDFLARE_ENABLED:
-        try:
-            prefs = load_cloudflare_preferences(prefs)
-            LOG.info("Comandi Telegram gestiti dal webhook Cloudflare")
-        except (requests.RequestException, ValueError, RuntimeError) as exc:
-            LOG.error("Cloudflare non raggiungibile: uso le ultime preferenze locali; webhook resta attivo: %s", exc)
-        ask_status = False
-        push_cloudflare_state(stato)
-    else:
-        LOG.info("Cloudflare non configurato: uso il controllo Telegram tramite getUpdates")
-        ask_status = process_telegram_commands(prefs)
-
-    filters = prefs.get("filtri", [])
-
-    # Le misure idrometriche continuano a essere aggiornate ogni 15 minuti:
-    # i cicli intermedi servono soltanto a rispondere ai comandi Telegram.
-    sensor_interval_seconds = 15 * 60
-    now_epoch = datetime.now(timezone.utc).timestamp()
-    last_sensor_check = to_float(prefs.get("last_sensor_check_ts")) or 0.0
-    elapsed = now_epoch - last_sensor_check
-
-    if last_sensor_check > 0 and elapsed < sensor_interval_seconds:
-        if ask_status:
-            send_saved_status(stato, filters)
-        remaining = max(0, int(sensor_interval_seconds - elapsed))
-        LOG.info(
-            "Comandi Telegram controllati; prossimo aggiornamento dei sensori tra circa %d minuti",
-            (remaining + 59) // 60,
-        )
-        save_json(PREF_FILE, prefs)
-        push_cloudflare_runtime(prefs)
-        return
-
-    # Memorizza l'ora del tentativo per non interrogare gli enti ogni 15 minuti.
-    prefs["last_sensor_check_ts"] = now_epoch
-    custom_thresholds = prefs.get("soglie_manuali", {})
-
-    veneto, veneto_status = get_arpav_all(prefs)
-    fvg, fvg_status = get_fvg_all(prefs)
-    LOG.info("%s | %s", veneto_status, fvg_status)
-    all_stations = veneto + fvg
-    LOG.info(
-        "Acquisizione complessiva: %d sensori ARPAV + %d sensori FVG = %d",
-        len(veneto), len(fvg), len(all_stations),
-    )
-
-    if not all_stations:
-        send_telegram(
-            "⚠️ Non è stato possibile recuperare alcuna misura idrica. "
-            "Non aggiorno lo storico delle stazioni per evitare di registrare "
-            "dati mancanti come valori reali."
-        )
-        save_json(PREF_FILE, prefs)
-        push_cloudflare_runtime(prefs)
-        return
-
-    first_run = not bool(stato)
-    status_rows = []
-    processed = 0
-
-    for item in all_stations:
-        full_label = f"{item.get('nome', '')} {item.get('fiume', '')} {item.get('sensore', '')}"
-        if not match_filtri(full_label, filters):
-            continue
-
-        value = to_float(item.get("val"))
-        if value is None:
-            continue
-
-        thresholds = apply_threshold_overrides(item, custom_thresholds)
-        has_threshold = any(
-            thresholds[name] is not None for name in ("s1", "s2", "s3")
-        )
-        key = item["key"]
-        old_record = stato.get(key, {})
-        old_level = int(old_record.get("soglia", 0) or 0)
-        new_level = calc_level(
-            value,
-            thresholds["s1"],
-            thresholds["s2"],
-            thresholds["s3"],
-        ) if has_threshold else 0
-
-        previous = to_float(item.get("prev"))
-        if previous is None:
-            previous = to_float(old_record.get("val"))
-        if previous is None:
-            tendency = "N.D."
-        else:
-            difference = value - previous
-            tendency = f"{'+' if difference >= 0 else '-'} {abs(difference):.3f} m"
-
-        # Alla prima acquisizione di una stazione nuova si registra lo stato,
-        # ma non si invia un falso avviso di attraversamento.
-        if key in stato and new_level != old_level and has_threshold:
-            send_telegram(
-                format_alert(item, thresholds, old_level, new_level, tendency)
-            )
-
-        if ask_status:
-            level_dot, level_name = badge_criticita(new_level)
-            status_rows.append(
-                f"• {level_dot} <b>{html_escape(item['nome'])}</b>: "
-                f"<b>{value:.3f} m</b> — {level_name}"
-            )
-
-        stato[key] = {
-            "nome": item.get("nome", ""),
-            "corpo_idrico": item.get("fiume", ""),
-            "sensore": item.get("sensore", ""),
-            "soglia": new_level,
-            "val": value,
-            "ora": item.get("ora", ""),
-            "s1": thresholds["s1"],
-            "s2": thresholds["s2"],
-            "s3": thresholds["s3"],
+      if (path.startsWith("/internal/")) {
+        if (!(await requireSyncAuth(request, env))) return jsonResponse({ ok: false, error: "Non autorizzato" }, 401);
+        if (request.method === "GET" && path === "/internal/prefs") {
+          const userRaw = await readRaw(env, "user_prefs");
+          const runtime = await readJson(env, "runtime_prefs", {});
+          const user = await getUserPrefs(env);
+          return jsonResponse({ ok: true, initialized: userRaw !== null, prefs: { ...asObject(runtime), ...user } });
         }
-        processed += 1
-
-    if ask_status:
-        if status_rows:
-            send_telegram(
-                "<b>📊 Stato monitoraggio</b>\n\n"
-                + "\n".join(status_rows[:100])
-                + (f"\n\n…altre {len(status_rows) - 100} stazioni." if len(status_rows) > 100 else "")
-            )
-        else:
-            send_telegram("Nessuna stazione trovata con i filtri attuali.")
-
-    save_json(STATE_FILE, stato)
-    save_json(PREF_FILE, prefs)
-    push_cloudflare_runtime(prefs)
-    push_cloudflare_state(stato)
-    LOG.info("Monitoraggio completato: %d sensori elaborati dopo i filtri", processed)
-
-    if first_run:
-        send_telegram(
-            "🤖 <b>Diagnostica monitoraggio idrico</b>\n"
-            f"• {html_escape(veneto_status)}\n"
-            f"• {html_escape(fvg_status)}\n"
-            f"• Sensori elaborati: <b>{processed}</b>\n"
-            "• Tipi di corpo idrico: fiumi, torrenti, laghi, invasi, "
-            "lagune e maree, se pubblicati dalle fonti.\n"
-            "• Fonti: ARPAV Veneto e Protezione Civile FVG (CC BY 4.0); "
-            "dati rielaborati automaticamente, servizio indipendente non ufficiale."
-        )
-
-
-if __name__ == "__main__":
-    main()
+        if (request.method === "POST" && path === "/internal/bootstrap") {
+          const body = await request.json();
+          const existing = await readRaw(env, "user_prefs");
+          if (existing !== null) return jsonResponse({ ok: true, initialized: true, already_initialized: true });
+          const incoming = asObject(body.prefs);
+          const user = { ...DEFAULT_PREFS };
+          const runtime = {};
+          for (const [key, value] of Object.entries(incoming)) {
+            if (USER_PREF_KEYS.has(key)) user[key] = value;
+            else runtime[key] = value;
+          }
+          await saveUserPrefs(env, user);
+          await writeJsonIfChanged(env, "runtime_prefs", runtime);
+          return jsonResponse({ ok: true, initialized: true, bootstrapped: true });
+        }
+        if (request.method === "POST" && path === "/internal/runtime") {
+          const body = asObject(await request.json());
+          const runtime = {};
+          for (const [key, value] of Object.entries(asObject(body.runtime))) {
+            if (!USER_PREF_KEYS.has(key)) runtime[key] = value;
+          }
+          const current = await readJson(env, "runtime_prefs", {});
+          const merged = { ...asObject(current), ...runtime };
+          const changed = await writeJsonIfChanged(env, "runtime_prefs", merged);
+          return jsonResponse({ ok: true, changed });
+        }
+        if (request.method === "POST" && path === "/internal/state") {
+          const body = asObject(await request.json());
+          const state = asObject(body.state);
+          const encoded = JSON.stringify(state);
+          if (encoded.length > 1_900_000) return jsonResponse({ ok: false, error: "Archivio stato troppo grande" }, 413);
+          const changed = await writeRawIfChanged(env, "state", encoded);
+          return jsonResponse({ ok: true, changed });
+        }
+        return jsonResponse({ ok: false, error: "Endpoint interno non trovato" }, 404);
+      }
+      return jsonResponse({ ok: false, error: "Not found" }, 404);
+    } catch (error) {
+      console.error("Worker error:", error && error.stack ? error.stack : error);
+      return jsonResponse({ ok: false, error: "Errore interno del Worker" }, 500);
+    }
+  },
+};
