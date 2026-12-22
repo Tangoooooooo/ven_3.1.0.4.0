@@ -1516,24 +1516,39 @@ def main():
 
     first_run = not bool(stato)
     status_rows = []
-    processed = 0
+    archived = 0
+    monitored = 0
 
     for item in all_stations:
         full_label = f"{item.get('nome', '')} {item.get('fiume', '')} {item.get('sensore', '')}"
-        if not match_filtri(full_label, filters):
-            continue
+        selected = match_filtri(full_label, filters)
 
         value = to_float(item.get("val"))
         if value is None:
             continue
 
-        thresholds = apply_threshold_overrides(item, custom_thresholds)
+        # L'archivio comune conserva le soglie pubblicate dalla fonte.
+        # Le soglie personali vengono applicate soltanto alle stazioni selezionate.
+        if selected:
+            thresholds = apply_threshold_overrides(item, custom_thresholds)
+        else:
+            official = normalize_thresholds(
+                item.get("s1"), item.get("s2"), item.get("s3")
+            )
+            thresholds = (
+                dict(zip(("s1", "s2", "s3"), official))
+                if official is not None
+                else {"s1": None, "s2": None, "s3": None}
+            )
+
         has_threshold = any(
             thresholds[name] is not None for name in ("s1", "s2", "s3")
         )
         key = item["key"]
         old_record = stato.get(key, {})
-        old_level = int(old_record.get("soglia", 0) or 0)
+        old_level = int(
+            old_record.get("livello_monitorato", old_record.get("soglia", 0)) or 0
+        )
         new_level = calc_level(
             value,
             thresholds["s1"],
@@ -1550,14 +1565,16 @@ def main():
             difference = value - previous
             tendency = f"{'+' if difference >= 0 else '-'} {abs(difference):.3f} m"
 
-        # Alla prima acquisizione di una stazione nuova si registra lo stato,
-        # ma non si invia un falso avviso di attraversamento.
-        if key in stato and new_level != old_level and has_threshold:
+        # Gli avvisi riguardano esclusivamente i filtri personali.
+        # Per una stazione appena aggiunta al monitoraggio si inizializza
+        # il livello senza inviare un falso avviso di attraversamento.
+        was_monitored = bool(old_record.get("monitorata", key in stato))
+        if selected and was_monitored and new_level != old_level and has_threshold:
             send_telegram(
                 format_alert(item, thresholds, old_level, new_level, tendency)
             )
 
-        if ask_status:
+        if selected and ask_status:
             level_dot, level_name = badge_criticita(new_level)
             status_rows.append(
                 f"• {level_dot} <b>{html_escape(item['nome'])}</b>: "
@@ -1568,14 +1585,21 @@ def main():
             "nome": item.get("nome", ""),
             "corpo_idrico": item.get("fiume", ""),
             "sensore": item.get("sensore", ""),
-            "soglia": new_level,
+            # "soglia" resta compatibile con il formato storico del bot.
+            "soglia": new_level if selected else int(old_record.get("soglia", 0) or 0),
+            "livello_monitorato": new_level if selected else old_record.get(
+                "livello_monitorato", old_record.get("soglia", 0)
+            ),
+            "monitorata": selected,
             "val": value,
             "ora": item.get("ora", ""),
             "s1": thresholds["s1"],
             "s2": thresholds["s2"],
             "s3": thresholds["s3"],
         }
-        processed += 1
+        archived += 1
+        if selected:
+            monitored += 1
 
     if ask_status:
         if status_rows:
@@ -1591,14 +1615,14 @@ def main():
     save_json(PREF_FILE, prefs)
     push_cloudflare_runtime(prefs)
     push_cloudflare_state(stato)
-    LOG.info("Monitoraggio completato: %d sensori elaborati dopo i filtri", processed)
+    LOG.info("Archivio aggiornato: %d sensori; monitoraggio personale: %d sensori", archived, monitored)
 
     if first_run:
         send_telegram(
             "🤖 <b>Diagnostica monitoraggio idrico</b>\n"
             f"• {html_escape(veneto_status)}\n"
             f"• {html_escape(fvg_status)}\n"
-            f"• Sensori elaborati: <b>{processed}</b>\n"
+            f"• Sensori archiviati: <b>{archived}</b>\n"
             "• Tipi di corpo idrico: fiumi, torrenti, laghi, invasi, "
             "lagune e maree, se pubblicati dalle fonti.\n"
             "• Fonti: ARPAV Veneto e Protezione Civile FVG (CC BY 4.0); "

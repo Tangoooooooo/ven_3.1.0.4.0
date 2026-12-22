@@ -1,0 +1,24 @@
+name: Verifica sintassi Python
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica repository
+        uses: actions/checkout@v7.0.1
+      - name: Imposta Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Verifica sintassi
+        run: python -m py_compile bot.py
