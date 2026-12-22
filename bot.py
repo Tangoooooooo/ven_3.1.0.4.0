@@ -827,7 +827,7 @@ def _parse_arpav_sensor(sensor, station_info):
         "val": value,
         "prev": previous,
         "ora": timestamp,
-        "s1": thresholds[0], "s2": thresholds[1], "s3": thresholds[2],
+        "s1": thresholds[0], "s2": thresholds[1], "s3": thresholds[2], "s4": thresholds[3],
         "unit": "m",
     }
 
@@ -979,7 +979,6 @@ def parse_arpav_lividro_json(payload):
         "s2": ("soglia2", "threshold2", "prealarmthreshold"),
         "s3": ("soglia3", "threshold3", "alarmthreshold"),
         "s4": ("soglia4", "threshold4", "floodthreshold", "esondazione"),
-        "s4": ("soglia4", "threshold4", "floodthreshold", "esondazione"),
     }
 
     output = []
@@ -1124,7 +1123,7 @@ def get_arpav_all(prefs):
 
     with_thresholds = sum(
         1 for item in results
-        if any(item.get(key) is not None for key in ("s1", "s2", "s3"))
+        if any(item.get(key) is not None for key in ("s1", "s2", "s3", "s4"))
     )
     return results, (
         f"ARPAV: {len(results)} sensori da {len(station_list)} file stazione "
