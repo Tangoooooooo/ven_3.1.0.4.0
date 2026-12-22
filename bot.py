@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import requests
+from multiuser import dispatch_user_alerts
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
@@ -25,6 +26,9 @@ CHAT_ID = str(os.environ["TELEGRAM_CHAT_ID"]).strip()
 CLOUDFLARE_WORKER_URL = os.getenv("CLOUDFLARE_WORKER_URL", "").strip().rstrip("/")
 CLOUDFLARE_SYNC_SECRET = os.getenv("CLOUDFLARE_SYNC_SECRET", "").strip()
 CLOUDFLARE_ENABLED = bool(CLOUDFLARE_WORKER_URL and CLOUDFLARE_SYNC_SECRET)
+MULTIUSER_ENABLED = os.getenv("MULTIUSER_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
+if MULTIUSER_ENABLED and not CLOUDFLARE_ENABLED:
+    raise RuntimeError("MULTIUSER_ENABLED richiede Cloudflare e CLOUDFLARE_SYNC_SECRET")
 
 STATE_FILE = "stato.json"
 PREF_FILE = "preferenze.json"
@@ -1374,6 +1378,27 @@ def send_saved_status(stato, filters):
         send_telegram("Non ci sono ancora misure salvate per i filtri attuali.")
 
 
+def send_telegram_to(chat_id, message):
+    """Invia un messaggio a una chat specifica (fan-out multiutente)."""
+    url = f"{TG_BASE}{TOKEN}/sendMessage"
+    for start in range(0, len(message), 3800):
+        chunk = message[start:start + 3800]
+        response = SESSION.post(
+            url,
+            json={
+                "chat_id": str(chat_id),
+                "text": chunk,
+                "parse_mode": "HTML",
+                "disable_web_page_preview": True,
+            },
+            timeout=20,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        if not payload.get("ok"):
+            raise RuntimeError(f"Telegram ha rifiutato il messaggio per chat {chat_id}")
+
+
 def cloudflare_internal_request(method, path, payload=None):
     """Chiama l'API privata del Worker Cloudflare con autenticazione."""
     if not CLOUDFLARE_ENABLED:
@@ -1390,6 +1415,49 @@ def cloudflare_internal_request(method, path, payload=None):
     if not result.get("ok", False):
         raise RuntimeError(result.get("error") or f"Risposta non valida da Cloudflare: {path}")
     return result
+
+
+def dispatch_multiuser_notifications(stations):
+    """Carica utenti autorizzati e invia alert usando stati isolati in D1."""
+    result = cloudflare_internal_request("GET", "/internal/users")
+    users = result.get("users")
+    if not isinstance(users, list):
+        raise RuntimeError("Cloudflare non ha restituito una lista utenti valida")
+
+    def load_user_state(user_id):
+        response = cloudflare_internal_request(
+            "GET", f"/internal/user-state?user_id={user_id}"
+        )
+        state = response.get("state", {})
+        if not isinstance(state, dict):
+            raise RuntimeError(f"Stato non valido per utente {user_id}")
+        return state
+
+    def save_user_state(user_id, state):
+        cloudflare_internal_request(
+            "POST", "/internal/user-state",
+            {"user_id": user_id, "state": state},
+        )
+
+    summary = dispatch_user_alerts(
+        stations,
+        users,
+        load_user_state,
+        save_user_state,
+        send_telegram_to,
+        match_filters=match_filtri,
+        apply_overrides=apply_threshold_overrides,
+        calculate_level=calc_level,
+        format_message=format_alert,
+        to_number=to_float,
+    )
+    LOG.info(
+        "Fan-out multiutente: %d utenti, %d avvisi, %d errori",
+        summary["users"], summary["alerts"], summary["errors"],
+    )
+    if summary["errors"]:
+        LOG.warning("Il ciclo multiutente ha registrato %d errori", summary["errors"])
+    return summary
 
 
 def load_cloudflare_preferences(local_prefs):
@@ -1514,6 +1582,14 @@ def main():
         push_cloudflare_runtime(prefs)
         return
 
+    if MULTIUSER_ENABLED:
+        # In modalità multiutente le notifiche sono calcolate separatamente
+        # per ogni profilo; in caso di errore non si ripiega sull'invio singolo.
+        try:
+            dispatch_multiuser_notifications(all_stations)
+        except (requests.RequestException, ValueError, RuntimeError) as exc:
+            LOG.exception("Fan-out multiutente non riuscito: %s", exc)
+
     first_run = not bool(stato)
     status_rows = []
     archived = 0
@@ -1569,7 +1645,7 @@ def main():
         # Per una stazione appena aggiunta al monitoraggio si inizializza
         # il livello senza inviare un falso avviso di attraversamento.
         was_monitored = bool(old_record.get("monitorata", key in stato))
-        if selected and was_monitored and new_level != old_level and has_threshold:
+        if selected and was_monitored and new_level != old_level and has_threshold and not MULTIUSER_ENABLED:
             send_telegram(
                 format_alert(item, thresholds, old_level, new_level, tendency)
             )
