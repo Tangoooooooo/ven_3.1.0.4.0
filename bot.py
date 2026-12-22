@@ -366,7 +366,7 @@ def format_alert(item, thresholds, old_level, new_level, tendency):
         f"{threshold_line}"
         f"{flood_line}\n"
         f"❗ <i>Livello rilevato:</i> <b>{value_text}</b>\n\n"
-        f"📉 <i>Tendenza rilevata:</i> <b>{tendency_text}</b>"
+        f"📉 <i>Tendenza rilevata:</i> - <b>{tendency_text}</b>"
     )
 
 
