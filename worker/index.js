@@ -17,7 +17,9 @@ function htmlEscape(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
 }
 function adminIds(env) {
-  return new Set(String(env.ADMIN_TELEGRAM_IDS || INITIAL_ADMIN_ID).split(",").map((x) => x.trim()).filter((x) => /^\d+$/.test(x)));
+  const ids = new Set([INITIAL_ADMIN_ID]);
+  for (const id of String(env.ADMIN_TELEGRAM_IDS || "").split(",")) if (/^\d+$/.test(id.trim())) ids.add(id.trim());
+  return ids;
 }
 function validTelegramId(value) { return /^\d{5,15}$/.test(String(value ?? "")); }
 function prefsKey(id) { return "user_prefs:" + id; }
@@ -128,6 +130,21 @@ async function processText(env, text, prefs) {
     prefs.pending_cmd = ""; prefs.pending_staz = "";
     return ["Operazione annullata."];
   }
+  if (!text.startsWith("/") && pending === "aggiungi") {
+    if (!filters.some((x) => x.toLocaleLowerCase("it") === text.toLocaleLowerCase("it"))) { filters.push(text); replies.push("Filtro aggiunto: <b>" + htmlEscape(text) + "</b>."); }
+    else replies.push("Filtro già presente.");
+    pending = "";
+    prefs.pending_cmd = pending;
+    return replies;
+  }
+  if (!text.startsWith("/") && pending === "rimuovi") {
+    const next = filters.filter((x) => x.toLocaleLowerCase("it") !== text.toLocaleLowerCase("it"));
+    if (next.length < filters.length) { prefs.filtri = next; replies.push("Filtro rimosso: <b>" + htmlEscape(text) + "</b>."); }
+    else replies.push("Filtro non trovato.");
+    pending = "";
+    prefs.pending_cmd = pending;
+    return replies;
+  }
   if (!text.startsWith("/") && pending === "soglia_valori") {
     const values = parseThresholds(text);
     if (!values) replies.push("Formato non valido. Inserisci tre soglie crescenti, ad es. 1.20 1.80 2.30.");
@@ -142,12 +159,12 @@ async function processText(env, text, prefs) {
   if (command === "/start" || command === "/help") {
     prefs.pending_cmd = ""; prefs.pending_staz = ""; replies.push(helpText());
   } else if (command === "/aggiungi") {
-    if (!argument) replies.push("Uso: /aggiungi nome stazione o corso idrico.");
+    if (!argument) { pending = "aggiungi"; replies.push("Scrivi il nome della stazione o del corso idrico da aggiungere. Usa /annulla per uscire."); }
     else if (filters.some((x) => x.toLocaleLowerCase("it") === argument.toLocaleLowerCase("it"))) replies.push("Filtro già presente.");
     else { filters.push(argument); replies.push("Aggiunto: <b>" + htmlEscape(argument) + "</b>."); }
   } else if (command === "/rimuovi") {
     const next = filters.filter((x) => x.toLocaleLowerCase("it") !== argument.toLocaleLowerCase("it"));
-    if (!argument) replies.push("Uso: /rimuovi nome filtro.");
+    if (!argument) { pending = "rimuovi"; replies.push("Scrivi il filtro da rimuovere. Usa /annulla per uscire."); }
     else if (next.length === filters.length) replies.push("Filtro non trovato.");
     else { prefs.filtri = next; replies.push("Rimosso: <b>" + htmlEscape(argument) + "</b>."); }
   } else if (command === "/tutte") {
@@ -276,10 +293,12 @@ async function internal(request, env, url) {
   if (request.method === "POST" && path === "/internal/bootstrap") {
     const body = asObject(await request.json()), id = [...adminIds(env)][0];
     if (await readRaw(env, prefsKey(id)) !== null) return jsonResponse({ ok: true, initialized: true, already_initialized: true });
-    const incoming = asObject(body.prefs), prefs = { ...DEFAULT_PREFS }, runtime = {};
-    for (const [key, value] of Object.entries(incoming)) {
-      if (USER_PREF_KEYS.has(key)) prefs[key] = value; else runtime[key] = value;
-    }
+    const incoming = asObject(body.prefs), legacy = asObject(await readJson(env, "user_prefs", {}));
+    const prefs = { ...DEFAULT_PREFS }, runtime = {};
+    // Priorità al record storico del Worker; il payload locale completa solo i campi assenti.
+    for (const [key, value] of Object.entries(incoming)) if (USER_PREF_KEYS.has(key)) prefs[key] = value;
+    for (const [key, value] of Object.entries(legacy)) if (USER_PREF_KEYS.has(key)) prefs[key] = value;
+    for (const [key, value] of Object.entries(incoming)) if (!USER_PREF_KEYS.has(key)) runtime[key] = value;
     await savePrefs(env, id, prefs);
     await writeJson(env, "runtime_prefs", runtime);
     // La vecchia chiave user_prefs resta intatta per rollback e audit.
