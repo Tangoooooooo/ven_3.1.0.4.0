@@ -67,10 +67,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 1.04,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_21_23": {
     "nome": "Casera Pradut",
@@ -85,11 +86,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.61,
-    "ora": "23/12/26 01:00",
+    "val": 0.62,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_22_23": {
     "nome": "Casera Zoufplan bassa",
@@ -104,11 +106,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.53,
-    "ora": "23/12/26 01:00",
+    "val": 0.54,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_12_24": {
     "nome": "Basaldella",
@@ -117,11 +120,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.27,
-    "ora": "23/12/26 01:00",
+    "val": 0.26,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_587_24": {
     "nome": "Gorgazzo Idro",
@@ -131,10 +135,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 1.12,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_17_24": {
     "nome": "Cà Zul invaso",
@@ -143,11 +148,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 588.02,
-    "ora": "23/12/26 01:00",
+    "val": 588.05,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_49_24": {
     "nome": "Corno di Rosazzo",
@@ -157,10 +163,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.31,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_19_23": {
     "nome": "Campone",
@@ -175,11 +182,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 1.14,
-    "ora": "23/12/26 01:00",
+    "val": 1.13,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_530_23": {
     "nome": "Forni di sopra",
@@ -194,11 +202,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 468.02,
-    "ora": "23/12/26 01:00",
+    "val": 468.03,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_68_24": {
     "nome": "Grado Marea",
@@ -207,11 +216,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.503333333333333,
-    "ora": "23/12/26 01:00",
+    "val": 0.45,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_68_86": {
     "nome": "Grado Marea",
@@ -220,11 +230,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.303333333333333,
-    "ora": "23/12/26 01:00",
+    "val": 0.25,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_42_23": {
     "nome": "Collina",
@@ -245,11 +256,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.88,
-    "ora": "23/12/26 01:00",
+    "val": 0.87,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_11_24": {
     "nome": "Barcis invaso",
@@ -259,10 +271,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 398.59,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_589_24": {
     "nome": "Foce Isonzo",
@@ -282,11 +295,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.25,
-    "ora": "23/12/26 01:00",
+    "val": 0.27,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_61_23": {
     "nome": "Forni Avoltri",
@@ -301,11 +315,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.82,
-    "ora": "23/12/26 01:00",
+    "val": 0.81,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_598_23": {
     "nome": "Ampezzo",
@@ -320,11 +335,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 2.58,
-    "ora": "23/12/26 01:00",
+    "val": 2.59,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_58_24": {
     "nome": "Fiaschetti",
@@ -334,10 +350,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 3.28,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_53_24": {
     "nome": "Dogna",
@@ -346,11 +363,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -0.94,
-    "ora": "23/12/26 01:00",
+    "val": -0.97,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_54_23": {
     "nome": "Erto e Casso",
@@ -366,10 +384,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": -0.14,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_25_24": {
     "nome": "Cedarchis",
@@ -378,11 +397,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.86,
-    "ora": "23/12/26 01:00",
+    "val": 0.84,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_25_25": {
     "nome": "Cedarchis",
@@ -392,10 +412,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 1.03,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_604_23": {
     "nome": "Passo della Mauria",
@@ -410,11 +431,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.38,
-    "ora": "23/12/26 01:00",
+    "val": 0.37,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_97_24": {
     "nome": "Muscoli",
@@ -424,10 +446,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.48,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_127_23": {
     "nome": "Pontebba T. P.",
@@ -442,11 +465,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 2.79,
-    "ora": "23/12/26 01:00",
+    "val": 2.78,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_24_24": {
     "nome": "Cave del Predil Idro",
@@ -455,11 +479,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.34,
-    "ora": "23/12/26 01:00",
+    "val": 0.35,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_27_24": {
     "nome": "Cellina Vajont",
@@ -469,10 +494,11 @@
     "livello_monitorato": 0,
     "monitorata": true,
     "val": 1.81,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_85_24": {
     "nome": "Maniago",
@@ -481,11 +507,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 2.04,
-    "ora": "23/12/26 01:00",
+    "val": 2.02,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_109_23": {
     "nome": "Passo Predil",
@@ -506,11 +533,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.203333333333333,
-    "ora": "23/12/26 01:00",
+    "val": 0.14,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_87_86": {
     "nome": "Marano Lagunare",
@@ -519,11 +547,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.203333333333333,
-    "ora": "23/12/26 01:00",
+    "val": 0.14,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_104_24": {
     "nome": "Palazzolo dello Stella",
@@ -532,11 +561,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -1.09,
-    "ora": "23/12/26 01:00",
+    "val": -1.18,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_82_23": {
     "nome": "Malga Acomizza",
@@ -552,10 +582,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": -0.73,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_575_50": {
     "nome": "Largo di Grado - DWRG1",
@@ -577,10 +608,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 1.24,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_128_24": {
     "nome": "Pontebba T. Pontebbana",
@@ -589,11 +621,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -1.08,
-    "ora": "23/12/26 01:00",
+    "val": -1.07,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_96_24": {
     "nome": "Mure",
@@ -603,10 +636,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 1.45,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_76_24": {
     "nome": "Lestizza",
@@ -616,10 +650,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 9.36,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_91_24": {
     "nome": "Molmentet",
@@ -629,10 +664,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.42,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_136_23": {
     "nome": "Pramosio",
@@ -647,11 +683,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 6.71,
-    "ora": "23/12/26 01:00",
+    "val": 6.72,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_576_50": {
     "nome": "Isola Sant'Andrea - DWRG2",
@@ -678,11 +715,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.76,
-    "ora": "23/12/26 01:00",
+    "val": 0.75,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_99_24": {
     "nome": "Muzzana Rio Revonchio",
@@ -692,10 +730,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.05,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_35_24": {
     "nome": "Cividale idro",
@@ -705,10 +744,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.46,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_45_24": {
     "nome": "Colugna",
@@ -723,11 +763,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.283333333333333,
-    "ora": "23/12/26 01:00",
+    "val": 0.22,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_77_86": {
     "nome": "Lignano marea",
@@ -736,11 +777,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.283333333333333,
-    "ora": "23/12/26 01:00",
+    "val": 0.22,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_108_23": {
     "nome": "Passo Pramollo",
@@ -755,11 +797,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.28,
-    "ora": "23/12/26 01:00",
+    "val": 0.25,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_130_24": {
     "nome": "Pordenone Meduna",
@@ -769,10 +812,11 @@
     "livello_monitorato": 0,
     "monitorata": true,
     "val": 17.07,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_117_24": {
     "nome": "Pocenia",
@@ -782,10 +826,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 1.54,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_86_24": {
     "nome": "Manzano",
@@ -795,10 +840,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.59,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_81_24": {
     "nome": "Malborghetto F. Fella",
@@ -807,11 +853,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -2.25,
-    "ora": "23/12/26 01:00",
+    "val": -2.24,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_75_24": {
     "nome": "Lesis (ex Claut)",
@@ -820,11 +867,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -0.24,
-    "ora": "23/12/26 01:00",
+    "val": -0.23,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_92_24": {
     "nome": "Monfalcone",
@@ -833,11 +881,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.0933333333333333,
-    "ora": "23/12/26 01:00",
+    "val": 0.106666666666667,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_92_86": {
     "nome": "Monfalcone",
@@ -846,11 +895,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.0933333333333333,
-    "ora": "23/12/26 01:00",
+    "val": 0.106666666666667,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_125_24": {
     "nome": "Ponte di Versa",
@@ -860,10 +910,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": -0.4,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_105_23": {
     "nome": "Paluzza",
@@ -879,10 +930,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 1.82,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_79_25": {
     "nome": "Madrisio",
@@ -891,11 +943,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 1.77,
-    "ora": "23/12/26 01:00",
+    "val": 1.78,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_79_26": {
     "nome": "Madrisio",
@@ -904,11 +957,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 1.89,
-    "ora": "23/12/26 01:00",
+    "val": 1.9,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_121_24": {
     "nome": "Ponte della Muda",
@@ -937,10 +991,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 1.12,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_30_24": {
     "nome": "Cerneglons T.Torre",
@@ -950,10 +1005,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.97,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_184_23": {
     "nome": "Tramonti di Sotto",
@@ -974,11 +1030,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 1.97,
-    "ora": "23/12/26 01:00",
+    "val": 1.98,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_644_24": {
     "nome": "ISPRA Muggia marea",
@@ -987,11 +1044,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.44,
-    "ora": "23/12/26 01:00",
+    "val": 0.4,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_644_86": {
     "nome": "ISPRA Muggia marea",
@@ -1000,11 +1058,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.16,
-    "ora": "23/12/26 01:00",
+    "val": 0.12,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_513_24": {
     "nome": "Scolmatore Corno Tag.",
@@ -1014,10 +1073,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 2.1,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_32_24": {
     "nome": "Chiusaforte",
@@ -1026,11 +1086,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -0.47,
-    "ora": "23/12/26 01:00",
+    "val": -0.48,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_597_24": {
     "nome": "Ariis Idro",
@@ -1040,10 +1101,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.55,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_67_24": {
     "nome": "Gradisca",
@@ -1052,11 +1114,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 5.79,
-    "ora": "23/12/26 01:00",
+    "val": 5.73,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_156_24": {
     "nome": "San Francesco idro",
@@ -1066,10 +1129,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.92,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_168_24": {
     "nome": "Selvis",
@@ -1079,10 +1143,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.66,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_199_24": {
     "nome": "Villa Santina T. Degano",
@@ -1092,10 +1157,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": -0.73,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_145_23": {
     "nome": "Ravascletto",
@@ -1110,11 +1176,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.91,
-    "ora": "23/12/26 01:00",
+    "val": 0.89,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_122_24": {
     "nome": "Ponte di Nimis",
@@ -1124,10 +1191,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.48,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_119_24": {
     "nome": "Ponte Avons",
@@ -1137,10 +1205,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": -0.22,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_5_24": {
     "nome": "Arba",
@@ -1150,10 +1219,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 5.8,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_112_24": {
     "nome": "Pentina",
@@ -1162,11 +1232,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.32,
-    "ora": "23/12/26 01:00",
+    "val": 0.31,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_151_23": {
     "nome": "Rifugio Pordenone",
@@ -1181,11 +1252,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 312.6,
-    "ora": "23/12/26 01:00",
+    "val": 312.59,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_200_24": {
     "nome": "Villesse",
@@ -1195,10 +1267,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 1.56,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_166_23": {
     "nome": "Sella Chianzutan",
@@ -1220,10 +1293,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.03,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_526_25": {
     "nome": "Venzone Tagliamento",
@@ -1233,10 +1307,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.02,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_526_26": {
     "nome": "Venzone Tagliamento",
@@ -1251,11 +1326,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.71,
-    "ora": "23/12/26 00:45",
+    "val": 0.68,
+    "ora": "23/12/26 01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_583_86": {
     "nome": "Bevazzana",
@@ -1264,11 +1340,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.29,
-    "ora": "23/12/26 00:45",
+    "val": 0.26,
+    "ora": "23/12/26 01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_241_24": {
     "nome": "Cellina Prescudin idro",
@@ -1278,10 +1355,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.4,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_572_24": {
     "nome": "Tarvisio Cave",
@@ -1290,11 +1368,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.59,
-    "ora": "23/12/26 00:45",
+    "val": 0.6,
+    "ora": "23/12/26 01:15",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_541_23": {
     "nome": "Livinal Lunc",
@@ -1334,11 +1413,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.29,
-    "ora": "23/12/26 01:00",
+    "val": 0.23,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_626_86": {
     "nome": "Porto Nogaro Marea",
@@ -1347,11 +1427,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.293333333333333,
-    "ora": "23/12/26 01:00",
+    "val": 0.23,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_633_24": {
     "nome": "SGRI Porto Buso",
@@ -1372,10 +1453,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": -0.23,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_63_23": {
     "nome": "Fusine Alpe del lago",
@@ -1390,11 +1472,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 1.37,
-    "ora": "23/12/26 01:00",
+    "val": 1.35,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_611_23": {
     "nome": "Val dei Sass NIVO",
@@ -1416,10 +1499,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.3,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_204_24": {
     "nome": "Visinale di Sopra",
@@ -1428,11 +1512,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": true,
-    "val": 1.3,
-    "ora": "23/12/26 01:00",
+    "val": 1.31,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_149_23": {
     "nome": "Rifugio Maniago",
@@ -2515,11 +2600,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 2.5,
-    "ora": "23/12/26 01:00",
+    "val": 2.52,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_71_24": {
     "nome": "La Baita Idro",
@@ -2528,11 +2614,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -0.25,
-    "ora": "23/12/26 01:00",
+    "val": -0.26,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_90_24": {
     "nome": "Moggio Udinese",
@@ -2542,10 +2629,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.88,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_98_24": {
     "nome": "Musi (nivometrica)",
@@ -2554,11 +2642,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -0.28,
-    "ora": "23/12/26 01:00",
+    "val": -0.24,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_100_24": {
     "nome": "Oblino",
@@ -2568,10 +2657,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.41,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_106_24": {
     "nome": "Panigai",
@@ -2580,11 +2670,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 4.03,
-    "ora": "23/12/26 01:00",
+    "val": 4.01,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_115_24": {
     "nome": "Pieris",
@@ -2593,11 +2684,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 2.73,
-    "ora": "23/12/26 01:00",
+    "val": 2.78,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_120_24": {
     "nome": "Ponte Delizia",
@@ -2607,10 +2699,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.93,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_124_24": {
     "nome": "Ponte Sambo",
@@ -2619,11 +2712,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.79,
-    "ora": "23/12/26 01:00",
+    "val": 0.77,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_126_24": {
     "nome": "Pontebba Idro Fella",
@@ -2632,11 +2726,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.32,
-    "ora": "23/12/26 01:00",
+    "val": 0.3,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_132_24": {
     "nome": "Pordenone Noncello",
@@ -2646,10 +2741,11 @@
     "livello_monitorato": 0,
     "monitorata": true,
     "val": 1.6,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_137_24": {
     "nome": "Prata di Pordenone F. Meduna",
@@ -2658,11 +2754,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": true,
-    "val": 2.33,
-    "ora": "23/12/26 01:00",
+    "val": 2.31,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_138_24": {
     "nome": "Prata di Sopra",
@@ -2671,11 +2768,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": true,
-    "val": 1.77,
-    "ora": "23/12/26 01:00",
+    "val": 1.76,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_139_24": {
     "nome": "Prato Carnico",
@@ -2684,11 +2782,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.35,
-    "ora": "23/12/26 01:00",
+    "val": 0.37,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_144_24": {
     "nome": "Pulfero",
@@ -2697,11 +2796,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.76,
-    "ora": "23/12/26 01:00",
+    "val": 0.73,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_147_24": {
     "nome": "Resiutta",
@@ -2710,11 +2810,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 1.05,
-    "ora": "23/12/26 01:00",
+    "val": 1.06,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_154_24": {
     "nome": "Sant'Andrat del Cormor",
@@ -2723,11 +2824,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.44,
-    "ora": "23/12/26 01:00",
+    "val": 0.43,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_155_24": {
     "nome": "San Cassiano",
@@ -2736,11 +2838,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": true,
-    "val": 2.02,
-    "ora": "23/12/26 01:00",
+    "val": 2.0,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_165_24": {
     "nome": "Savogna d'Isonzo",
@@ -2749,11 +2852,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 2.57,
-    "ora": "23/12/26 01:00",
+    "val": 2.54,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_169_24": {
     "nome": "Settimana Briglia",
@@ -2763,10 +2867,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.01,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_172_24": {
     "nome": "Stalis",
@@ -2776,10 +2881,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.91,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_175_24": {
     "nome": "Tavagnacco",
@@ -2788,11 +2894,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.28,
-    "ora": "23/12/26 01:00",
+    "val": 0.26,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_176_24": {
     "nome": "Terme di Arta",
@@ -2801,11 +2908,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.59,
-    "ora": "23/12/26 01:00",
+    "val": 0.6,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_176_25": {
     "nome": "Terme di Arta",
@@ -2815,10 +2923,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.01,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_181_24": {
     "nome": "Torreano T. Chiarò",
@@ -2827,11 +2936,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.6,
-    "ora": "23/12/26 01:00",
+    "val": 0.59,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_182_24": {
     "nome": "Torrente Alba",
@@ -2840,11 +2950,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.31,
-    "ora": "23/12/26 01:00",
+    "val": 0.32,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_186_24": {
     "nome": "Travesio",
@@ -2854,10 +2965,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 1.23,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_187_24": {
     "nome": "Tremeacque Livenza",
@@ -2866,11 +2978,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": true,
-    "val": 5.11,
-    "ora": "23/12/26 01:00",
+    "val": 5.09,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_188_24": {
     "nome": "Tremeacque Meduna",
@@ -2879,11 +2992,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": true,
-    "val": 5.68,
-    "ora": "23/12/26 01:00",
+    "val": 5.64,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_192_24": {
     "nome": "Turriaco",
@@ -2892,11 +3006,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 3.07,
-    "ora": "23/12/26 01:00",
+    "val": 3.08,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_195_24": {
     "nome": "Ugovizza Uque",
@@ -2905,11 +3020,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -0.01,
-    "ora": "23/12/26 01:00",
+    "val": 0.02,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_196_24": {
     "nome": "Vacile",
@@ -2919,10 +3035,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 34.08,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_201_24": {
     "nome": "Villotta di Chions",
@@ -2932,10 +3049,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.32,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_202_24": {
     "nome": "Villuzza",
@@ -2944,11 +3062,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 1.32,
-    "ora": "23/12/26 01:00",
+    "val": 1.31,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_203_24": {
     "nome": "Viscone",
@@ -2957,11 +3076,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 1.1,
-    "ora": "23/12/26 01:00",
+    "val": 1.09,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_205_24": {
     "nome": "Zavattina T. Cormor",
@@ -2970,11 +3090,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 1.21,
-    "ora": "23/12/26 01:00",
+    "val": 1.22,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_207_24": {
     "nome": "Zompitta idro",
@@ -2983,11 +3104,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.46,
-    "ora": "23/12/26 01:00",
+    "val": 0.47,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_239_24": {
     "nome": "Latisana 2 ss14 idro",
@@ -2996,11 +3118,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 1.3,
-    "ora": "23/12/26 01:00",
+    "val": 1.24,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_240_24": {
     "nome": "Latisana 1 idro",
@@ -3009,11 +3132,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.79,
-    "ora": "23/12/26 01:00",
+    "val": 0.74,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_502_24": {
     "nome": "Trieste Marea",
@@ -3022,11 +3146,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 1.79066666666667,
-    "ora": "23/12/26 01:00",
+    "val": 1.75066666666667,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_502_86": {
     "nome": "Trieste Marea",
@@ -3035,11 +3160,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.13,
-    "ora": "23/12/26 01:00",
+    "val": 0.0933333333333333,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_524_24": {
     "nome": "Ravedis invaso",
@@ -3048,11 +3174,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 308.54,
-    "ora": "23/12/26 01:00",
+    "val": 308.56,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_529_24": {
     "nome": "Forni di sopra idro",
@@ -3061,11 +3188,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -0.33,
-    "ora": "23/12/26 01:00",
+    "val": -0.34,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_540_24": {
     "nome": "Invillino F. Tagliamento",
@@ -3075,10 +3203,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 1.4,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_543_24": {
     "nome": "Sacile",
@@ -3088,10 +3217,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 3.49,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_550_24": {
     "nome": "Tarcento Idro",
@@ -3101,10 +3231,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.33,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_571_24": {
     "nome": "Tarvisio Coccau",
@@ -3113,11 +3244,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.93,
-    "ora": "23/12/26 01:00",
+    "val": 0.94,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_579_24": {
     "nome": "Ponte di Corva sul fiume Meduna",
@@ -3127,10 +3259,11 @@
     "livello_monitorato": 0,
     "monitorata": true,
     "val": 8.26,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300000161": {
     "nome": "Cordevole a Saviner",
@@ -3140,10 +3273,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.04,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300000190": {
     "nome": "Cordevole di Visdende a Cima Canale",
@@ -3153,10 +3287,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.05,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300000191": {
     "nome": "Padola a Santo Stefano",
@@ -3166,10 +3301,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.46,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300000193": {
     "nome": "Sonna a Feltre",
@@ -3178,11 +3314,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -0.22,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": -0.21,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300000241": {
     "nome": "Posina a Bazzoni (Posina)",
@@ -3192,10 +3329,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.08,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300000248": {
     "nome": "Boite a Podestagno",
@@ -3205,10 +3343,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.08,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300000333": {
     "nome": "Fiorentina a Sottorovei",
@@ -3218,10 +3357,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.11,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001640": {
     "nome": "Adige a Albaredo",
@@ -3231,10 +3371,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": -7.5,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001660": {
     "nome": "Piave a Belluno Ponte Vittoria",
@@ -3244,10 +3385,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.92,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001662": {
     "nome": "Alpone a Monteforte",
@@ -3257,10 +3399,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.29,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001681": {
     "nome": "Bacchiglione a Ponte Marchese",
@@ -3270,10 +3413,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": -0.09,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001700": {
     "nome": "Cordevole a Ponte Mas",
@@ -3282,11 +3426,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -0.22,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": -0.23,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001701": {
     "nome": "Agno a Recoaro Terme",
@@ -3296,10 +3441,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.18,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001720": {
     "nome": "Adige a Badia Polesine",
@@ -3309,10 +3455,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": -3.32,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001722": {
     "nome": "Brenta a Barzizza",
@@ -3321,11 +3468,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 1.11,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 1.1,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001723": {
     "nome": "Adige a Boara Pisani",
@@ -3334,11 +3482,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -14.9,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": -14.88,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001724": {
     "nome": "Tesina a Bolzano Vicentino",
@@ -3348,10 +3497,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.9,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001725": {
     "nome": "Frassine a Borgofrassine",
@@ -3360,11 +3510,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -1.7,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": -1.72,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001726": {
     "nome": "Bacchiglione a Bovolenta",
@@ -3373,11 +3524,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 3.03,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 3.02,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001727": {
     "nome": "Frassine a Brancaglia",
@@ -3386,11 +3538,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -1.6,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": -1.62,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001730": {
     "nome": "Gorzone a Carmignano",
@@ -3399,11 +3552,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -0.56,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": -0.57,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001731": {
     "nome": "Muson dei Sassi a Castelfranco Veneto",
@@ -3413,10 +3567,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.24,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001732": {
     "nome": "Adige a Cavarzere",
@@ -3425,11 +3580,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -0.9,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": -0.92,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001733": {
     "nome": "Livenza a Cessalto",
@@ -3438,11 +3594,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": true,
-    "val": 0.96,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 0.95,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001734": {
     "nome": "Gua' a Cologna Veneta",
@@ -3451,11 +3608,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.39,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 0.38,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001735": {
     "nome": "Meschio a Cordignano",
@@ -3464,11 +3622,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.03,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 0.04,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001736": {
     "nome": "Piave a Eraclea",
@@ -3477,11 +3636,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.78,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 0.71,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001737": {
     "nome": "Monticano a Fontanelle",
@@ -3491,10 +3651,11 @@
     "livello_monitorato": 0,
     "monitorata": true,
     "val": 0.29,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001738": {
     "nome": "Monticano a Gorgo al Monticano",
@@ -3504,10 +3665,11 @@
     "livello_monitorato": 0,
     "monitorata": true,
     "val": -0.65,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001739": {
     "nome": "Livenza a La Salute di Livenza",
@@ -3516,11 +3678,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": true,
-    "val": 1.4,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 1.35,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001740": {
     "nome": "Adige a Legnago",
@@ -3530,10 +3693,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": -5.28,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001741": {
     "nome": "Brenta a Limena",
@@ -3542,11 +3706,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 1.07,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 1.06,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001742": {
     "nome": "Bacchiglione a Longare",
@@ -3555,11 +3720,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.87,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 0.86,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001743": {
     "nome": "Gua' a Lonigo",
@@ -3568,11 +3734,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.97,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 0.95,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001744": {
     "nome": "Astico a Lugo di Vicenza",
@@ -3581,11 +3748,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.28,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 0.27,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001745": {
     "nome": "Livenza a Meduna di Livenza",
@@ -3594,11 +3762,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": true,
-    "val": 1.33,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 1.31,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001761": {
     "nome": "Bacchiglione a Montegalda",
@@ -3608,10 +3777,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.79,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001762": {
     "nome": "Piave a Nervesa della Battaglia",
@@ -3620,11 +3790,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.36,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 0.35,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001763": {
     "nome": "Monticano a Oderzo",
@@ -3634,10 +3805,11 @@
     "livello_monitorato": 0,
     "monitorata": true,
     "val": 0.58,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001765": {
     "nome": "Lago di Garda a Peschiera Navigarda",
@@ -3647,10 +3819,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.69,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001766": {
     "nome": "Gua' a Ponte Arzignano",
@@ -3660,10 +3833,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.64,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001768": {
     "nome": "Agno a Ponte Brogliano",
@@ -3673,10 +3847,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.26,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001769": {
     "nome": "Piave a Ponte di Piave",
@@ -3685,11 +3860,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.89,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 0.88,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001770": {
     "nome": "Gua' a Ponte Gua'",
@@ -3699,10 +3875,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.5,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001772": {
     "nome": "Po a Porto Levante",
@@ -3711,11 +3888,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.6,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 0.55,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001773": {
     "nome": "Lemene a Portogruaro",
@@ -3725,10 +3903,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 2.25,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001774": {
     "nome": "Retrone a Vicenza S.Agostino",
@@ -3737,11 +3916,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -0.04,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": -0.03,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001775": {
     "nome": "Alpone a S.Bonifacio",
@@ -3751,10 +3931,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": -0.91,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001776": {
     "nome": "Piave a S.Dona' di Piave",
@@ -3763,11 +3944,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 1.27,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 1.21,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001778": {
     "nome": "Fratta a S.Salvaro",
@@ -3776,11 +3958,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -1.65,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": -1.66,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001781": {
     "nome": "Piave a Segusino",
@@ -3789,11 +3972,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -0.41,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": -0.42,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001782": {
     "nome": "Gorzone a Stanghella",
@@ -3803,10 +3987,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": -1.31,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001783": {
     "nome": "Brenta a Stra",
@@ -3816,10 +4001,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 3.83,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001784": {
     "nome": "Fratta a Valli Mocenighe",
@@ -3828,11 +4014,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -0.29,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": -0.31,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001785": {
     "nome": "Monticano a Vazzola",
@@ -3842,10 +4029,11 @@
     "livello_monitorato": 0,
     "monitorata": true,
     "val": -0.5,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001786": {
     "nome": "Adige a Verona",
@@ -3854,11 +4042,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -2.06,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": -2.07,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001787": {
     "nome": "Bacchiglione a Vicenza",
@@ -3867,11 +4056,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.85,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 0.84,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001788": {
     "nome": "Bacchiglione a Padova Voltabarozzo",
@@ -3881,10 +4071,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 8.22,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001809": {
     "nome": "Adige a Trento (TN)",
@@ -3893,11 +4084,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.51,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 0.48,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001810": {
     "nome": "Adige a Marco (TN)",
@@ -3906,11 +4098,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -0.21,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": -0.22,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001811": {
     "nome": "Adige a Vo' Destro (TN)",
@@ -3919,11 +4112,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 1.02,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 1.01,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001820": {
     "nome": "Meduna a Pordenone (PN)",
@@ -3933,10 +4127,11 @@
     "livello_monitorato": 0,
     "monitorata": true,
     "val": 17.07,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001822": {
     "nome": "Livenza a S.Cassiano (PN)",
@@ -3946,10 +4141,11 @@
     "livello_monitorato": 0,
     "monitorata": true,
     "val": 2.02,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001826": {
     "nome": "Tagliamento a Ponte della Delizia (PN)",
@@ -3959,10 +4155,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.93,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001827": {
     "nome": "Tagliamento a Madrisio (PN)",
@@ -3971,11 +4168,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 1.8,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 1.82,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001843": {
     "nome": "Tagliamento a Latisana 1 (UD)",
@@ -3984,11 +4182,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.85,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 0.79,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001844": {
     "nome": "Tagliamento a Latisana 2 (UD)",
@@ -3997,11 +4196,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 1.35,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 1.3,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001860": {
     "nome": "Adige a Borghetto (TN)",
@@ -4011,10 +4211,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.97,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001861": {
     "nome": "Brenta a Ponte Filippini (TN)",
@@ -4024,10 +4225,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.41,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001863": {
     "nome": "Brenta a Borgo Valsugana (TN)",
@@ -4036,11 +4238,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.32,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 0.31,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001880": {
     "nome": "Brenta a Enego",
@@ -4050,10 +4253,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.33,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001921": {
     "nome": "Chiampo a S.Vito Veronese",
@@ -4063,10 +4267,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.6,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001922": {
     "nome": "Livenza a Tremeacque (PN)",
@@ -4075,11 +4280,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": true,
-    "val": 5.13,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 5.11,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001923": {
     "nome": "Meduna a Tremeacque (PN)",
@@ -4088,11 +4294,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": true,
-    "val": 5.69,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 5.68,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001924": {
     "nome": "Meduna a Visinale di Sopra (PN)",
@@ -4101,11 +4308,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": true,
-    "val": 1.34,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 1.3,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300002000": {
     "nome": "Po a Ficarolo",
@@ -4114,11 +4322,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -1.94,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": -1.95,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300002020": {
     "nome": "Livenza a Portobuffole'",
@@ -4127,11 +4336,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": true,
-    "val": 1.67,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 1.64,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300002021": {
     "nome": "Livenza a Motta di Livenza",
@@ -4140,11 +4350,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": true,
-    "val": 1.06,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 1.04,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300002040": {
     "nome": "Biois a Cencenighe",
@@ -4153,11 +4364,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.19,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 0.2,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300002041": {
     "nome": "Boite a Cancia",
@@ -4167,10 +4379,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": -0.01,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300002042": {
     "nome": "Astico a Pedescala",
@@ -4179,11 +4392,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.35,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 0.34,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300002080": {
     "nome": "Piave a Ponte della Lasta",
@@ -4193,10 +4407,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.5,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300002081": {
     "nome": "Posina a Stancari",
@@ -4206,10 +4421,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 1.15,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300002100": {
     "nome": "Bisatto a Vo' Vecchio",
@@ -4218,11 +4434,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -0.85,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": -0.86,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300002221": {
     "nome": "Cismon a Fiera di Primiero (TN)",
@@ -4232,10 +4449,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.51,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300002320": {
     "nome": "Tesina Padovano a Veggiano",
@@ -4245,10 +4463,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 1.42,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300002540": {
     "nome": "Meschio a Borgo Campion",
@@ -4258,10 +4477,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.77,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300002541": {
     "nome": "Meschio a Vittorio Veneto",
@@ -4271,10 +4491,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.32,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300003240": {
     "nome": "Tagliamento a Braulins (UD)",
@@ -4284,10 +4505,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.75,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300003260": {
     "nome": "Meduna a Prata di Pordenone (PN)",
@@ -4296,11 +4518,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": true,
-    "val": 2.34,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 2.33,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300003300": {
     "nome": "Po a Porto Barricata",
@@ -4309,11 +4532,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.96,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 0.91,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300003340": {
     "nome": "Muson dei Sassi ad Asolo",
@@ -4323,10 +4547,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.73,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300003440": {
     "nome": "Gua' a Ponte Asse",
@@ -4336,10 +4561,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.45,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300003960": {
     "nome": "Squaranto a Pigozzo",
@@ -4349,10 +4575,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": -0.01,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300004200": {
     "nome": "Brenta a Levico Ponte Cervia (TN)",
@@ -4361,11 +4588,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.35,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 0.36,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300004221": {
     "nome": "Brenta a Ospedaletto (TN)",
@@ -4375,10 +4603,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.56,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300004223": {
     "nome": "Brenta a Ponte Zaccon (TN)",
@@ -4388,10 +4617,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.45,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300004280": {
     "nome": "Bacchiglione a Ponte San Nicolo'",
@@ -4400,11 +4630,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -0.26,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": -0.27,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300004380": {
     "nome": "Biois a Vallada",
@@ -4414,10 +4645,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.07,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300005140": {
     "nome": "Illasi a Badia Calavena (BIM Adige)",
@@ -4437,11 +4669,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -2.26,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": -2.28,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300006120": {
     "nome": "Piave a Busche",
@@ -4450,11 +4683,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.06,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 0.07,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300006140": {
     "nome": "Brenta a Pontevigodarzere",
@@ -4464,10 +4698,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": -2.37,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300006280": {
     "nome": "Cordevole a Sass Muss",
@@ -4477,10 +4712,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.76,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300006400": {
     "nome": "Sile a Santa Cristina",
@@ -4490,10 +4726,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.7,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300006420": {
     "nome": "Muson dei Sassi a Cadoneghe",
@@ -4503,10 +4740,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.66,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300006440": {
     "nome": "Brenta a Vigonovo",
@@ -4516,10 +4754,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 1.03,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300006460": {
     "nome": "Colmeda a Pedavena",
@@ -4529,10 +4768,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.15,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300006461": {
     "nome": "Ardo a Fisterre (Belluno)",
@@ -4542,10 +4782,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.28,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300006462": {
     "nome": "Cordevole ad Agordo",
@@ -4555,10 +4796,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.37,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300006463": {
     "nome": "Stizzon a Seren del Grappa",
@@ -4568,10 +4810,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.21,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300006464": {
     "nome": "Piave a Longarone",
@@ -4581,10 +4824,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 1.13,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300006465": {
     "nome": "Piave a Davestra",
@@ -4594,10 +4838,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": -0.16,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300006480": {
     "nome": "Avenale a Castelfranco Veneto",
@@ -4607,10 +4852,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.56,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300006880": {
     "nome": "Canal Bianco ad Adria",
@@ -4619,11 +4865,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 1.44,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 1.39,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300006900": {
     "nome": "Canal Bianco a Ca' Moro Dona'",
@@ -4633,10 +4880,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.92,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300006920": {
     "nome": "Canal Bianco a Fenil del Turco",
@@ -4645,11 +4893,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 1.23,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 1.2,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300006980": {
     "nome": "Cagnola a Bovolenta",
@@ -4658,11 +4907,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 1.97,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 1.95,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300007000": {
     "nome": "Chiampo a Chiampo",
@@ -4672,10 +4922,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.41,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300007020": {
     "nome": "Ansiei a Ponte Malon",
@@ -4683,12 +4934,13 @@
     "sensore": "Livello idrometrico",
     "soglia": 0,
     "livello_monitorato": 0,
-    "monitorata": true,
-    "val": 0.45,
-    "ora": "2026-12-23T00:00:00+01:00",
+    "monitorata": false,
+    "val": 0.44,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300007022": {
     "nome": "Boite a Socol (Cortina)",
@@ -4696,12 +4948,13 @@
     "sensore": "Livello idrometrico",
     "soglia": 0,
     "livello_monitorato": 0,
-    "monitorata": true,
+    "monitorata": false,
     "val": 0.17,
-    "ora": "2026-12-23T00:00:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300007023": {
     "nome": "Caorame a Pont (Feltre)",
@@ -4709,12 +4962,13 @@
     "sensore": "Livello idrometrico",
     "soglia": 0,
     "livello_monitorato": 0,
-    "monitorata": true,
+    "monitorata": false,
     "val": 0.38,
-    "ora": "2026-12-23T00:00:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300007024": {
     "nome": "Cordevole ad Alleghe",
@@ -4722,12 +4976,13 @@
     "sensore": "Livello idrometrico",
     "soglia": 0,
     "livello_monitorato": 0,
-    "monitorata": true,
-    "val": 0.23,
-    "ora": "2026-12-23T00:00:00+01:00",
+    "monitorata": false,
+    "val": 0.24,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300007025": {
     "nome": "Maè a Maresòn (Val di Zoldo)",
@@ -4735,12 +4990,13 @@
     "sensore": "Livello idrometrico",
     "soglia": 0,
     "livello_monitorato": 0,
-    "monitorata": true,
+    "monitorata": false,
     "val": 0.29,
-    "ora": "2026-12-23T00:00:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300007026": {
     "nome": "Mis a Gena (Sospirolo)",
@@ -4748,12 +5004,13 @@
     "sensore": "Livello idrometrico",
     "soglia": 0,
     "livello_monitorato": 0,
-    "monitorata": true,
-    "val": 0.29,
-    "ora": "2026-12-23T00:00:00+01:00",
+    "monitorata": false,
+    "val": 0.28,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300007027": {
     "nome": "Turriga a Visome (Belluno)",
@@ -4761,12 +5018,13 @@
     "sensore": "Livello idrometrico",
     "soglia": 0,
     "livello_monitorato": 0,
-    "monitorata": true,
+    "monitorata": false,
     "val": 0.47,
-    "ora": "2026-12-23T00:00:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300007240": {
     "nome": "Canal Bianco a Zelo",
@@ -4775,11 +5033,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 6.66,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 6.67,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_602_24": {
     "nome": "Francovez Rosandra",
@@ -4803,7 +5062,8 @@
     "ora": "23/12/26 01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300004440": {
     "nome": "A7P - Malcontenta",
@@ -4813,10 +5073,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 3.12,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300004441": {
     "nome": "B2P - Zero",
@@ -4825,11 +5086,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 3.17,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 3.16,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300004442": {
     "nome": "C2P - Marzenego",
@@ -4838,11 +5100,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 1.84,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 1.86,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300004443": {
     "nome": "D2P - Canale Morto",
@@ -4851,11 +5114,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 2.32,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 2.34,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300004444": {
     "nome": "G1P - Vela",
@@ -4864,11 +5128,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 3.48,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 3.5,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001940": {
     "nome": "Meschio a Ponte della Muda (PN)",
@@ -4890,11 +5155,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.1,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 0.09,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_66_24": {
     "nome": "Gorizia idro",
@@ -4917,10 +5183,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.87,
-    "ora": "23/12/26 01:00",
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_177_24": {
     "nome": "Tesis T. Colvera",
@@ -4929,11 +5196,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -0.75,
-    "ora": "23/12/26 01:00",
+    "val": -0.74,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_174_24": {
     "nome": "Tarvisio",
@@ -4946,7 +5214,8 @@
     "ora": "23/12/26 01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "FVG_134_24": {
     "nome": "Pradis T. Aupa",
@@ -4955,11 +5224,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.44,
-    "ora": "23/12/26 01:00",
+    "val": 0.43,
+    "ora": "23/12/26 01:30",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300002180": {
     "nome": "Po a Boretto (RE)",
@@ -4968,11 +5238,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 0.54,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 0.52,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300002185": {
     "nome": "Po a Piacenza (PC)",
@@ -4982,10 +5253,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 0.7,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300002187": {
     "nome": "Po a Pontelagoscuro",
@@ -4994,11 +5266,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": -2.18,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": -2.19,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300003620": {
     "nome": "Po a Cavanella Po",
@@ -5008,10 +5281,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 1.82,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300003621": {
     "nome": "Po a Pila",
@@ -5020,11 +5294,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 1.29,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 1.27,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300003622": {
     "nome": "Po a Polesella",
@@ -5033,11 +5308,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 3.53,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 3.52,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300004400": {
     "nome": "Adige a Bronzolo (BZ)",
@@ -5046,11 +5322,12 @@
     "soglia": 0,
     "livello_monitorato": 0,
     "monitorata": false,
-    "val": 1.42,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "val": 1.4,
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300004420": {
     "nome": "Isarco a Bolzano Sud (BZ)",
@@ -5060,10 +5337,11 @@
     "livello_monitorato": 0,
     "monitorata": false,
     "val": 1.37,
-    "ora": "2026-12-23T00:30:00+01:00",
+    "ora": "2026-12-23T01:00:00+01:00",
     "s1": null,
     "s2": null,
-    "s3": null
+    "s3": null,
+    "s4": null
   },
   "VEN_300001841": {
     "nome": "Tagliamento a Venzone 1 (UD)",
