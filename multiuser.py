@@ -1,10 +1,23 @@
-"""Fan-out degli avvisi idrometrici con preferenze e storico isolati per utente.
-
-Il modulo non effettua chiamate di rete: il chiamante fornisce i callback.
-"""
+"""Fan-out degli avvisi idrometrici con preferenze e storico isolati per utente."""
 from __future__ import annotations
 
+import inspect
 from typing import Callable, Iterable, Mapping, Any
+
+
+def _call_level_fn(calc_fn: Callable, value: float, thresholds: Mapping[str, Any]) -> int:
+    s1 = thresholds.get("s1")
+    s2 = thresholds.get("s2")
+    s3 = thresholds.get("s3")
+    s4 = thresholds.get("s4")
+    try:
+        params = inspect.signature(calc_fn).parameters
+        accepts_varargs = any(p.kind == inspect.Parameter.VAR_POSITIONAL for p in params.values())
+        if accepts_varargs or len(params) >= 5:
+            return calc_fn(value, s1, s2, s3, s4)
+    except (TypeError, ValueError):
+        pass
+    return calc_fn(value, s1, s2, s3)
 
 
 def dispatch_user_alerts(
@@ -16,15 +29,10 @@ def dispatch_user_alerts(
     *,
     match_filters: Callable[[str, list], bool],
     apply_overrides: Callable[[Mapping[str, Any], dict], dict],
-    calculate_level: Callable[[float, float | None, float | None, float | None], int],
+    calculate_level: Callable[..., int],
     format_message: Callable[[Mapping[str, Any], dict, int, int, str], str],
     to_number: Callable[[Any], float | None],
 ) -> dict:
-    """Invia le transizioni pertinenti e aggiorna uno storico indipendente per utente.
-
-    Il profilo utente deve avere telegram_id (o id) e prefs. Gli utenti senza
-    identificativo valido o con preferenze malformate vengono ignorati.
-    """
     summary = {"users": 0, "alerts": 0, "errors": 0}
     station_rows = list(stations)
 
@@ -35,8 +43,8 @@ def dispatch_user_alerts(
             summary["errors"] += 1
             continue
 
-        filters = prefs.get("filtri", [])
-        custom = prefs.get("soglie_manuali", {})
+        filters = prefs.get("filtri") or []
+        custom = prefs.get("soglie_manuali") or {}
         if not isinstance(filters, list):
             filters = []
         if not isinstance(custom, dict):
@@ -64,18 +72,22 @@ def dispatch_user_alerts(
                 continue
 
             thresholds = apply_overrides(item, custom)
-            if not any(thresholds.get(key) is not None for key in ("s1", "s2", "s3")):
+            if not any(thresholds.get(k) is not None for k in ("s1", "s2", "s3", "s4")):
                 continue
 
-            new_level = calculate_level(
-                value, thresholds.get("s1"), thresholds.get("s2"), thresholds.get("s3")
-            )
             key = str(item.get("key") or "")
             if not key:
                 continue
-            previous = user_state.get(key, {})
+            previous = user_state.get(key) or {}
             old_level = int(previous.get("livello", 0) or 0)
             was_monitored = bool(previous.get("monitorata", False))
+
+            s0 = to_number(thresholds.get("s0"))
+            raw_level = _call_level_fn(calculate_level, value, thresholds)
+            if raw_level == 0 and old_level >= 1 and s0 is not None and value >= s0:
+                new_level = old_level
+            else:
+                new_level = raw_level
 
             prior_value = to_number(item.get("prev"))
             if prior_value is None:
@@ -92,8 +104,6 @@ def dispatch_user_alerts(
                     summary["alerts"] += 1
                 except Exception:
                     summary["errors"] += 1
-                    # Non aggiornare lo storico se Telegram non ha accettato l'invio:
-                    # il ciclo successivo potrà ritentare la notifica.
                     continue
 
             user_state[key] = {
