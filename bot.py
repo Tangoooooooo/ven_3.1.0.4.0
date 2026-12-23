@@ -195,7 +195,8 @@ LEVEL_NAMES = {
 }
 
 
-def calc_level(value, s1, s2, s3, s4=None):
+def calc_level(value, s1, s2, s3, s4=None, s0=None):
+    """Calcola il livello di allerta; S0 è la soglia di rientro sotto S1."""
     level = 0
     for number, threshold in ((1, s1), (2, s2), (3, s3), (4, s4)):
         if threshold is not None and value >= threshold:
@@ -203,13 +204,15 @@ def calc_level(value, s1, s2, s3, s4=None):
     return level
 
 
-def normalize_thresholds(s1, s2, s3, s4=None):
-    values = [to_float(s1), to_float(s2), to_float(s3), to_float(s4)]
-    present = [v for v in values if v is not None]
-    if any(present[i] >= present[i + 1] for i in range(len(present) - 1)):
+def normalize_thresholds(s1, s2, s3, s4=None, s0=None):
+    """Restituisce S1-S4 e S0; S0 deve essere inferiore a S1."""
+    values = [to_float(s1), to_float(s2), to_float(s3), to_float(s4), to_float(s0)]
+    present_main = [v for v in values[:4] if v is not None]
+    if any(present_main[i] >= present_main[i + 1] for i in range(len(present_main) - 1)):
+        return None
+    if values[4] is not None and values[0] is not None and values[4] >= values[0]:
         return None
     return tuple(values)
-
 
 def threshold_text(value):
     return "N.D." if value is None else f"{value:.2f} m"
@@ -227,40 +230,41 @@ def get_station_overrides(station_text, custom_thresholds):
                     "s2": to_float(raw.get("s2")),
                     "s3": to_float(raw.get("s3")),
                     "s4": to_float(raw.get("s4")),
+                    "s0": to_float(raw.get("s0")),
                 }
             # Vecchio preferenze.json: il numero rappresentava solo la guardia.
-            return {"s1": to_float(raw), "s2": None, "s3": None, "s4": None}
-    return {"s1": None, "s2": None, "s3": None, "s4": None}
+            return {"s1": to_float(raw), "s2": None, "s3": None, "s4": None, "s0": None}
+    return {"s1": None, "s2": None, "s3": None, "s4": None, "s0": None}
 
 
 def apply_threshold_overrides(item, custom_thresholds):
-    result = {key: item.get(key) for key in ("s1", "s2", "s3", "s4")}
+    result = {key: item.get(key) for key in ("s1", "s2", "s3", "s4", "s0")}
     overrides = get_station_overrides(
         f"{item.get('nome', '')} {item.get('fiume', '')}",
         custom_thresholds,
     )
-    for key in ("s1", "s2", "s3", "s4"):
+    for key in ("s1", "s2", "s3", "s4", "s0"):
         if overrides[key] is not None:
             result[key] = overrides[key]
-    normalized = normalize_thresholds(result["s1"], result["s2"], result["s3"], result["s4"])
+    normalized = normalize_thresholds(result["s1"], result["s2"], result["s3"], result["s4"], result["s0"])
     if normalized is None:
         LOG.warning(
             "Soglie non ordinate per %s: %s",
             item.get("nome"), result
         )
-        return {"s1": None, "s2": None, "s3": None, "s4": None}
-    return dict(zip(("s1", "s2", "s3", "s4"), normalized))
+        return {"s1": None, "s2": None, "s3": None, "s4": None, "s0": None}
+    return dict(zip(("s1", "s2", "s3", "s4", "s0"), normalized))
 
 
 def parse_threshold_input(text):
     """
-    Restituisce quattro valori:
+    Restituisce cinque valori (S1 S2 S3 S4 S0):
       numero = imposta override
       '-'    = lascia invariata la soglia attuale/ufficiale
       'default' = rimuove l'override di quella soglia
     """
     parts = text.split()
-    if len(parts) != 4:
+    if len(parts) not in (4, 5):
         return None
     values = []
     for part in parts:
@@ -271,8 +275,12 @@ def parse_threshold_input(text):
         if value is None:
             return None
         values.append(value)
-    numeric = [v for v in values if isinstance(v, float)]
-    if any(numeric[i] >= numeric[i + 1] for i in range(len(numeric) - 1)):
+    if len(values) == 4:
+        values.append("-")
+    main_numeric = [v for v in values[:4] if isinstance(v, float)]
+    if any(main_numeric[i] >= main_numeric[i + 1] for i in range(len(main_numeric) - 1)):
+        return None
+    if isinstance(values[4], float) and isinstance(values[0], float) and values[4] >= values[0]:
         return None
     return values
 
@@ -282,7 +290,7 @@ def set_station_overrides(custom_thresholds, station, values):
     if not isinstance(current, dict):
         current = {"s1": current}
     updated = dict(current)
-    for key, value in zip(("s1", "s2", "s3", "s4"), values):
+    for key, value in zip(("s1", "s2", "s3", "s4", "s0"), values):
         if value == "default":
             updated.pop(key, None)
         elif value == "-":
@@ -325,6 +333,17 @@ def crossed_levels(old_level, new_level):
 
 
 def format_alert(item, thresholds, old_level, new_level, tendency):
+    if old_level == 1 and new_level == 0 and thresholds.get("s0") is not None:
+        date_text, time_text = split_data_ora(item.get("ora"))
+        return (
+            f"🟢 <b>RIENTRO ALLA SOGLIA S0</b>\n\n"
+            f"📍 <b>{html_escape(item.get('nome', 'Stazione'))}</b>\n"
+            f"🌊 {html_escape(item.get('fiume', 'Corpo idrico'))}\n"
+            f"📏 Livello rilevato: <b>{item['val']:.2f} m</b>\n"
+            f"📉 Soglia S0: <b>{thresholds['s0']:.2f} m</b>\n"
+            f"🕗 {html_escape(date_text)} {html_escape(time_text)}\n"
+            f"↘️ Il livello è rientrato da S1 a S0."
+        )
     # Il messaggio segue i layout concordati per i quattro colori.
     # Il livello 4 resta rosso e sostituisce la quarta soglia con l'avviso
     # di possibile esondazione; i valori provengono sempre dai dati acquisiti.
@@ -451,9 +470,9 @@ def process_telegram_commands(prefs):
                 pending_station = text
                 pending = "soglia_valori"
                 send_telegram(
-                    f"📏 Per <b>{html_escape(text)}</b> scrivi quattro soglie, "
-                    "nell'ordine <b>guardia arancione rossa esondazione</b> (in metri), "
-                    "esempio <code>1.20 1.80 2.30 2.80</code>.\n"
+                    f"📏 Per <b>{html_escape(text)}</b> scrivi le soglie "
+                    "nell'ordine <b>S1 S2 S3 S4 S0</b> (in metri), "
+                    "esempio <code>1.20 1.80 2.30 2.80 0.90</code>. S0 deve essere inferiore a S1.\n"
                     "Usa <code>-</code> per lasciare invariata una soglia "
                     "e <code>default</code> per rimuovere la personalizzazione."
                 )
@@ -462,8 +481,8 @@ def process_telegram_commands(prefs):
                 values = parse_threshold_input(text)
                 if values is None:
                     send_telegram(
-                        "⚠️ Formato non valido. Scrivi quattro valori crescenti, "
-                        "es. <code>1.20 1.80 2.30 2.80</code>. Usa /annulla per uscire."
+                        "⚠️ Formato non valido. Scrivi S1 S2 S3 S4 e, facoltativamente, S0 "
+                        "(inferiore a S1), es. <code>1.20 1.80 2.30 2.80 0.90</code>. Usa /annulla per uscire."
                     )
                 else:
                     set_station_overrides(custom, pending_station, values)
@@ -529,14 +548,18 @@ def process_telegram_commands(prefs):
 
         elif command == "/soglia":
             if argument:
-                # /soglia Nome stazione 1.20 1.80 2.30 2.80
+                # /soglia Nome stazione S1 S2 S3 S4 [S0]
                 tokens = argument.split()
                 if len(tokens) >= 5:
-                    station = " ".join(tokens[:-4])
-                    values = parse_threshold_input(" ".join(tokens[-4:]))
+                    count = 5
+                    values = parse_threshold_input(" ".join(tokens[-5:])) if len(tokens) >= 6 else None
+                    if values is None:
+                        count = 4
+                        values = parse_threshold_input(" ".join(tokens[-4:]))
+                    station = " ".join(tokens[:-count])
                     if values is None:
                         send_telegram(
-                            "⚠️ Usa: <code>/soglia Nome stazione 1.20 1.80 2.30 2.80</code>"
+                            "⚠️ Usa: <code>/soglia Nome stazione S1 S2 S3 S4 [S0]</code>"
                         )
                     else:
                         set_station_overrides(custom, station, values)
@@ -548,8 +571,8 @@ def process_telegram_commands(prefs):
                     pending = "soglia_valori"
                     send_telegram(
                         f"📏 Per <b>{html_escape(argument)}</b> scrivi "
-                        "<b>guardia arancione rossa esondazione</b> in metri, es. "
-                        "<code>1.20 1.80 2.30 2.80</code>. Usa '-' per non modificare "
+                        "<b>S1 S2 S3 S4 S0</b> in metri, es. "
+                        "<code>1.20 1.80 2.30 2.80 0.90</code>. S0 deve essere inferiore a S1. Usa '-' per non modificare "
                         "una soglia e 'default' per rimuovere il valore personalizzato."
                     )
             else:
@@ -715,9 +738,10 @@ def fetch_arpav_station(station_info):
             sensor.findtext("SOGLIA2") or sensor.attrib.get("SOGLIA2") or station_info.get("s2"),
             sensor.findtext("SOGLIA3") or sensor.attrib.get("SOGLIA3") or station_info.get("s3"),
             sensor.findtext("SOGLIA4") or sensor.attrib.get("SOGLIA4") or station_info.get("s4"),
+            sensor.findtext("SOGLIA0") or sensor.attrib.get("SOGLIA0") or station_info.get("s0"),
         )
         if thresholds is None:
-            thresholds = (None, None, None, None)
+            thresholds = (None, None, None, None, None)
 
         station_id = station_info.get("id") or station_info.get("nome")
         sensor_name = clean_text(sensor.findtext("NOME") or sensor.findtext("PARAMNM") or sensor.tag or "Livello idrico")
@@ -732,7 +756,7 @@ def fetch_arpav_station(station_info):
             "val": value,
             "prev": previous,
             "ora": timestamp,
-            "s1": thresholds[0], "s2": thresholds[1], "s3": thresholds[2], "s4": thresholds[3],
+            "s1": thresholds[0], "s2": thresholds[1], "s3": thresholds[2], "s4": thresholds[3], "s0": thresholds[4],
             "unit": "m",
         })
     return output
@@ -813,9 +837,10 @@ def _parse_arpav_sensor(sensor, station_info):
         _xml_first_text(sensor, ("SOGLIA2",)) or station_info.get("s2"),
         _xml_first_text(sensor, ("SOGLIA3",)) or station_info.get("s3"),
         _xml_first_text(sensor, ("SOGLIA4",)) or station_info.get("s4"),
+        _xml_first_text(sensor, ("SOGLIA0",)) or station_info.get("s0"),
     )
     if thresholds is None:
-        thresholds = (None, None, None, None)
+        thresholds = (None, None, None, None, None)
 
     station_id = station_info.get("id") or station_info.get("nome")
     sensor_name = (
@@ -832,7 +857,7 @@ def _parse_arpav_sensor(sensor, station_info):
         "val": value,
         "prev": previous,
         "ora": timestamp,
-        "s1": thresholds[0], "s2": thresholds[1], "s3": thresholds[2], "s4": thresholds[3],
+        "s1": thresholds[0], "s2": thresholds[1], "s3": thresholds[2], "s4": thresholds[3], "s0": thresholds[4],
         "unit": "m",
     }
 
@@ -867,6 +892,7 @@ def parse_arpav_aggregate(root):
             "s1": to_float(field("SOGLIA1")),
             "s2": to_float(field("SOGLIA2")),
             "s3": to_float(field("SOGLIA3")),
+            "s0": to_float(field("SOGLIA0")),
         }
         valid_station_count += 1
 
@@ -930,6 +956,7 @@ def _load_arpav_station_index(prefs):
             "s1": to_float(first_text("SOGLIA1")),
             "s2": to_float(first_text("SOGLIA2")),
             "s3": to_float(first_text("SOGLIA3")),
+            "s0": to_float(first_text("SOGLIA0")),
         })
 
     if not station_list:
@@ -984,6 +1011,7 @@ def parse_arpav_lividro_json(payload):
         "s2": ("soglia2", "threshold2", "prealarmthreshold"),
         "s3": ("soglia3", "threshold3", "alarmthreshold"),
         "s4": ("soglia4", "threshold4", "floodthreshold", "esondazione"),
+        "s0": ("soglia0", "threshold0", "recoverythreshold", "segnalazione0"),
     }
 
     output = []
@@ -1021,8 +1049,8 @@ def parse_arpav_lividro_json(payload):
                 timestamp = clean_text(_api_scalar(context, time_keys) or "N.D.")
                 body = clean_text(_api_scalar(context, body_keys) or "Corpo idrico Veneto")
                 thresholds = normalize_thresholds(
-                    context.get("s1"), context.get("s2"), context.get("s3"), context.get("s4")
-                ) or (None, None, None, None)
+                    context.get("s1"), context.get("s2"), context.get("s3"), context.get("s4"), context.get("s0")
+                ) or (None, None, None, None, None)
                 output.append({
                     "reg": "PROTEZIONE CIVILE REGIONE DEL VENETO",
                     "fonte": "ARPAV Veneto",
@@ -1033,7 +1061,7 @@ def parse_arpav_lividro_json(payload):
                     "val": value,
                     "prev": None,
                     "ora": timestamp,
-                    "s1": thresholds[0], "s2": thresholds[1], "s3": thresholds[2], "s4": thresholds[3],
+                    "s1": thresholds[0], "s2": thresholds[1], "s3": thresholds[2], "s4": thresholds[3], "s0": thresholds[4],
                     "unit": "m",
                 })
 
@@ -1074,7 +1102,7 @@ def get_arpav_all(prefs):
         if results:
             with_thresholds = sum(
                 1 for item in results
-                if any(item.get(key) is not None for key in ("s1", "s2", "s3", "s4"))
+                if any(item.get(key) is not None for key in ("s1", "s2", "s3", "s4", "s0"))
             )
             return results, (
                 f"ARPAV: {len(results)} sensori da indice JSON LIVIDRO "
@@ -1098,7 +1126,7 @@ def get_arpav_all(prefs):
         if results:
             with_thresholds = sum(
                 1 for item in results
-                if any(item.get(key) is not None for key in ("s1", "s2", "s3", "s4"))
+                if any(item.get(key) is not None for key in ("s1", "s2", "s3", "s4", "s0"))
             )
             return results, (
                 f"ARPAV: {len(results)} sensori da XML aggregato "
@@ -1128,7 +1156,7 @@ def get_arpav_all(prefs):
 
     with_thresholds = sum(
         1 for item in results
-        if any(item.get(key) is not None for key in ("s1", "s2", "s3", "s4"))
+        if any(item.get(key) is not None for key in ("s1", "s2", "s3", "s4", "s0"))
     )
     return results, (
         f"ARPAV: {len(results)} sensori da {len(station_list)} file stazione "
@@ -1330,13 +1358,13 @@ def get_fvg_all(prefs):
             "ora": timestamp,
             # La specifica API documenta name/quantity/unit per i sensori,
             # ma non pubblica soglie ufficiali nel modello Sensor.
-            "s1": None, "s2": None, "s3": None, "s4": None,
+            "s1": None, "s2": None, "s3": None, "s4": None, "s0": None,
             "unit": "m",
         })
 
     with_thresholds = sum(
         1 for item in output
-        if any(item.get(key) is not None for key in ("s1", "s2", "s3", "s4"))
+        if any(item.get(key) is not None for key in ("s1", "s2", "s3", "s4", "s0"))
     )
     return output, (
         f"FVG: {len(output)} sensori di livello da /measures/latest "
@@ -1616,16 +1644,16 @@ def main():
             thresholds = apply_threshold_overrides(item, custom_thresholds)
         else:
             official = normalize_thresholds(
-                item.get("s1"), item.get("s2"), item.get("s3"), item.get("s4")
+                item.get("s1"), item.get("s2"), item.get("s3"), item.get("s4"), item.get("s0")
             )
             thresholds = (
-                dict(zip(("s1", "s2", "s3", "s4"), official))
+                dict(zip(("s1", "s2", "s3", "s4", "s0"), official))
                 if official is not None
-                else {"s1": None, "s2": None, "s3": None, "s4": None}
+                else {"s1": None, "s2": None, "s3": None, "s4": None, "s0": None}
             )
 
         has_threshold = any(
-            thresholds[name] is not None for name in ("s1", "s2", "s3", "s4")
+            thresholds[name] is not None for name in ("s1", "s2", "s3", "s4", "s0")
         )
         key = item["key"]
         old_record = stato.get(key, {})
@@ -1639,6 +1667,10 @@ def main():
             thresholds["s3"],
             thresholds["s4"],
         ) if has_threshold else 0
+        # S0 è una soglia di rientro: il livello resta S1 finché il valore
+        # non scende fino a S0. La notifica avviene solo nel passaggio 1 -> 0.
+        if old_level >= 1 and new_level == 0 and thresholds.get("s0") is not None and value > thresholds["s0"]:
+            new_level = 1
 
         previous = to_float(item.get("prev"))
         if previous is None:
@@ -1681,6 +1713,7 @@ def main():
             "s2": thresholds["s2"],
             "s3": thresholds["s3"],
             "s4": thresholds["s4"],
+            "s0": thresholds["s0"],
         }
         archived += 1
         if selected:
