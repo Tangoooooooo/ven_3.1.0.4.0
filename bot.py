@@ -1399,6 +1399,7 @@ def get_fvg_all(prefs):
 
 def send_saved_status(stato, filters):
     """Risponde a /stato usando l'ultima acquisizione salvata, senza nuove richieste ai sensori."""
+    name_overrides = load_station_name_overrides()
     rows = []
     for record in stato.values():
         if not isinstance(record, dict):
@@ -1417,7 +1418,7 @@ def send_saved_status(stato, filters):
         dot, level_name = badge_criticita(level)
         date_text, time_text = split_data_ora(record.get("ora"))
         rows.append(
-            f"• {dot} <b>{html_escape(record.get('nome', 'Stazione'))}</b>: "
+            f"• {dot} <b>{html_escape(record.get('nome_personalizzato') or name_overrides.get(clean_text(record.get('nome', '')).casefold()) or record.get('nome', 'Stazione'))}</b>: "
             f"<b>{value:.3f} m</b> — {level_name} "
             f"<i>(ultima misura: {html_escape(date_text)} {html_escape(time_text)})</i>"
         )
