@@ -161,7 +161,7 @@ def load_station_name_overrides():
     try:
         response = SESSION.get(SHEET_CSV_URL, timeout=15)
         response.raise_for_status()
-        rows = csv.DictReader(response.text.lstrip("\\ufeff").splitlines())
+        rows = csv.DictReader(response.text.lstrip("\ufeff").splitlines())
         overrides = {}
         for row in rows:
             original = clean_text(row.get("Originale", ""))
