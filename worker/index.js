@@ -762,7 +762,7 @@ function resolveBestRecord(state, stationItem) {
 }
 
 function formatHydrometerOutput(stationItem, resolved, customThresholds = {}, nameOverrides = {}) {
-  const displayName = displayStationName(stationItem.n, nameOverrides);
+  const displayName = nameOverrides[stationNameKey(stationItem.n)] || nameOverrides[stationNameKey(resolved?.rec?.nome)] || displayStationName(stationItem.n, nameOverrides);
   const lines = ["📍 <b>" + htmlEscape(displayName) + "</b>"];
   if (stationItem.river) lines.push("🌊 Corso d'acqua: <b>" + htmlEscape(stationItem.river) + "</b>");
   else lines.push("📂 Categoria: <b>" + htmlEscape(stationItem.cat) + "</b>");
@@ -1149,7 +1149,7 @@ async function regionalStatus(env, prefs, region) {
     }
 
     const riverTag = st.river ? " (" + htmlEscape(st.river) + ")" : "";
-    return "• " + icon + " <b>" + htmlEscape(displayStationName(st.n, nameOverrides)) + "</b>" + riverTag + ": <b>" + valStr + "</b> — " + htmlEscape(r.ora || "orario N.D.");
+    return "• " + icon + " <b>" + htmlEscape(nameOverrides[stationNameKey(st.n)] || nameOverrides[stationNameKey(r.nome)] || displayStationName(st.n, nameOverrides)) + "</b>" + riverTag + ": <b>" + valStr + "</b> — " + htmlEscape(r.ora || "orario N.D.");
   });
 
   const extra = matched.length > 90 ? "\n\n<i>Mostrate le prime 90 stazioni su " + matched.length + ". Usa /aggiungi per filtrare.</i>" : "";
