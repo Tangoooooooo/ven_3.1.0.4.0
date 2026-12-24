@@ -1123,13 +1123,12 @@ async function regionalStatus(env, prefs, region) {
 
   matched.sort((a, b) => a.st.n.localeCompare(b.st.n, "it"));
 
-  const rows = matched.slice(0, 90).map(({ st, resolved }) => {
+  // Calcola un unico stato per corso d'acqua: tutte le sue stazioni
+  // mostrano il colore della soglia più alta raggiunta da una di esse.
+  const riverLevels = new Map();
+  for (const { st, resolved } of matched) {
     const r = resolved.rec;
     const valNum = Number(r.val);
-    const valStr = (r.val !== undefined && r.val !== null && Number.isFinite(valNum))
-      ? valNum.toFixed(2) + " m"
-      : htmlEscape(String(r.val ?? "N.D."));
-
     const menuName = cleanText(st.n).toLocaleLowerCase("it");
     const recName = cleanText(r.nome || "").toLocaleLowerCase("it");
     let userTh = null;
@@ -1137,26 +1136,46 @@ async function regionalStatus(env, prefs, region) {
       const kl = cleanText(k).toLocaleLowerCase("it");
       if (kl === menuName || kl === recName || recName.includes(kl)) { userTh = v; break; }
     }
-
     const s1 = userTh?.s1 ?? r.s1;
     const s2 = userTh?.s2 ?? r.s2;
     const s3 = userTh?.s3 ?? r.s3;
-    let icon = "🟢";
+    let level = 0;
     if (Number.isFinite(valNum)) {
-      if (Number.isFinite(Number(s3)) && valNum >= Number(s3)) icon = "🔴";
-      else if (Number.isFinite(Number(s2)) && valNum >= Number(s2)) icon = "🟠";
-      else if (Number.isFinite(Number(s1)) && valNum >= Number(s1)) icon = "🟡";
+      if (s3 !== null && s3 !== undefined && s3 !== "" && Number.isFinite(Number(s3)) && valNum >= Number(s3)) level = 2;
+      else if (s2 !== null && s2 !== undefined && s2 !== "" && Number.isFinite(Number(s2)) && valNum >= Number(s2)) level = 2;
+      else if (s1 !== null && s1 !== undefined && s1 !== "" && Number.isFinite(Number(s1)) && valNum >= Number(s1)) level = 1;
     }
+    const riverKey = cleanText(st.river || st.n).toLocaleLowerCase("it");
+    riverLevels.set(riverKey, Math.max(riverLevels.get(riverKey) || 0, level));
+  }
+
+  const rows = matched.slice(0, 90).map(({ st, resolved }) => {
+    const r = resolved.rec;
+    const valNum = Number(r.val);
+    const valStr = (r.val !== undefined && r.val !== null && Number.isFinite(valNum))
+      ? valNum.toFixed(2) + " m"
+      : htmlEscape(String(r.val ?? "N.D."));
+    const riverKey = cleanText(st.river || st.n).toLocaleLowerCase("it");
+    const riverLevel = riverLevels.get(riverKey) || 0;
+    const icon = riverLevel >= 2 ? "🔴" : riverLevel === 1 ? "🟡" : "🟢";
 
     const riverTag = st.river ? " (" + htmlEscape(st.river) + ")" : "";
-    return "• " + icon + " <b>" + htmlEscape(nameOverrides[stationNameKey(st.n)] || nameOverrides[stationNameKey(r.nome)] || displayStationName(st.n, nameOverrides)) + "</b>" + riverTag + ": <b>" + valStr + "</b> — " + htmlEscape(r.ora || "orario N.D.");
+    const timestamp = measurementTimestamp(r.ora);
+    const acquisition = Number.isFinite(timestamp)
+      ? new Intl.DateTimeFormat("it-IT", {
+          timeZone: "Europe/Rome", day: "2-digit", month: "2-digit",
+          year: "2-digit", hour: "2-digit", minute: "2-digit",
+          second: "2-digit", hourCycle: "h23"
+        }).format(new Date(timestamp)).replace(",", " ore")
+      : "Acquisizione non disponibile";
+    return "• " + icon + " <b>" + htmlEscape(nameOverrides[stationNameKey(st.n)] || nameOverrides[stationNameKey(r.nome)] || displayStationName(st.n, nameOverrides)) + "</b>" + riverTag + ": <b>" + valStr + "</b> — " + htmlEscape(acquisition.startsWith("Acquisizione") ? acquisition : "Acquisizione del " + acquisition);
   });
 
   const extra = matched.length > 90 ? "\n\n<i>Mostrate le prime 90 stazioni su " + matched.length + ". Usa /aggiungi per filtrare.</i>" : "";
   return (
     "<b>📊 Stato idrometri — " + regionLabel(region) + "</b>\n" +
     "<i>Ultime misure archiviate, non in tempo reale; il simbolo non indica sicurezza.</i>\n\n" +
-    (rows.join("\n") || "Nessuna misura corrisponde ai filtri attivi.") +
+    (rows.join("\n\n") || "Nessuna misura corrisponde ai filtri attivi.") +
     extra
   );
 }
