@@ -510,7 +510,7 @@ async function loadStationNameOverrides() {
 }
 function displayStationName(original, overrides) {
   const key = stationNameKey(original);
-  return (key && overrides?.[key]) || cleanText(original) || "Stazione";
+  return ((key && overrides?.[key]) || cleanText(original) || "Stazione").toLocaleLowerCase("it");
 }
 function adminIds(env) {
   const ids = new Set([INITIAL_ADMIN_ID]);
@@ -1149,7 +1149,7 @@ async function regionalStatus(env, prefs, region) {
     }
 
     const riverTag = st.river ? " (" + htmlEscape(st.river) + ")" : "";
-    return "• " + icon + " <b>" + htmlEscape(nameOverrides[stationNameKey(st.n)] || nameOverrides[stationNameKey(r.nome)] || displayStationName(st.n, nameOverrides)) + "</b>" + riverTag + ": <b>" + valStr + "</b> — " + htmlEscape(r.ora || "orario N.D.");
+    return "• " + icon + " <b>" + htmlEscape((nameOverrides[stationNameKey(st.n)] || nameOverrides[stationNameKey(r.nome)] || displayStationName(st.n, nameOverrides)).toLocaleLowerCase("it")) + "</b>" + riverTag + ": <b>" + valStr + "</b> — " + htmlEscape(r.ora || "orario N.D.");
   });
 
   const extra = matched.length > 90 ? "\n\n<i>Mostrate le prime 90 stazioni su " + matched.length + ". Usa /aggiungi per filtrare.</i>" : "";
