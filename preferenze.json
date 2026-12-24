@@ -26,8 +26,8 @@
     "Ponte di Corva sul fiume Meduna Ponte di Corva sul fiume Meduna",
     "Visinale di Sopra Visinale di Sopra"
   ],
-  "last_update_id": 944242849,
-  "pending_cmd": "",
+  "last_update_id": 944242879,
+  "pending_cmd": "soglia_valori",
   "soglie_manuali": {
     "Monticano a Vazzola Corpo idrico Veneto": {
       "s1": 1,
@@ -37,7 +37,7 @@
       "s0": 0.95
     }
   },
-  "pending_staz": "",
+  "pending_staz": "Livenza a La Salute di Livenza",
   "_cache_fvg_metadata": {
     "cached_at": 1798064138.995982,
     "stations": [
@@ -4515,5 +4515,5 @@
     ]
   },
   "_legacy_pending_cleanup_done": true,
-  "last_sensor_check_ts": 1798143418.07749
+  "last_sensor_check_ts": 1798145138.860121
 }
