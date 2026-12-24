@@ -532,7 +532,7 @@ async function listUsers(env) {
 async function sendTelegram(env, chatId, text, replyMarkup = null) {
   const source = String(text || " ");
   for (let i = 0; i < source.length; i += 3700) {
-    const response = await fetch("https://telegram.org" + env.TELEGRAM_TOKEN + "/sendMessage", {
+    const response = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_TOKEN + "/sendMessage", {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ chat_id: String(chatId), text: source.slice(i, i + 3700), parse_mode: "HTML", disable_web_page_preview: true, ...(i === 0 && replyMarkup ? { reply_markup: replyMarkup } : {}) }),
     });
@@ -542,7 +542,7 @@ async function sendTelegram(env, chatId, text, replyMarkup = null) {
 }
 async function answerCallback(env, callbackId, text = "") {
   if (!callbackId) return;
-  await fetch("https://telegram.org" + env.TELEGRAM_TOKEN + "/answerCallbackQuery", {
+  await fetch("https://api.telegram.org/bot" + env.TELEGRAM_TOKEN + "/answerCallbackQuery", {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ callback_query_id: callbackId, text: text || undefined }),
   });
