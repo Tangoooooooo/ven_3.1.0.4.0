@@ -352,12 +352,26 @@ def crossed_levels(old_level, new_level):
     return []
 
 
+def sentence_case(value):
+    text = clean_text(value).lower()
+    return text[:1].upper() + text[1:] if text else text
+
+
+def format_region_label(value):
+    normalized = clean_text(value).casefold()
+    if "friuli" in normalized or normalized == "fvg":
+        return "Protezione civile Regione Autonoma Friuli Venezia Giulia"
+    if "veneto" in normalized or normalized == "ven":
+        return "Protezione civile Regione del Veneto"
+    return sentence_case(value)
+
+
 def format_alert(item, thresholds, old_level, new_level, tendency):
     if old_level == 1 and new_level == 0 and thresholds.get("s0") is not None:
         date_text, time_text = split_data_ora(item.get("ora"))
         return (
             f"🟢 <b>RIENTRO ALLA SOGLIA S0</b>\n\n"
-            f"📍 <b>{html_escape((item.get('nome_personalizzato') or item.get('nome', 'Stazione')).lower())}</b>\n"
+            f"📍 <b>{html_escape(item.get('nome_personalizzato') or item.get('nome', 'Stazione'))}</b>\n"
             f"🌊 {html_escape(item.get('fiume', 'Corpo idrico'))}\n"
             f"📏 Livello rilevato: <b>{item['val']:.2f} m</b>\n"
             f"📉 Soglia S0: <b>{thresholds['s0']:.2f} m</b>\n"
@@ -375,11 +389,13 @@ def format_alert(item, thresholds, old_level, new_level, tendency):
         4: ("🔴", "CODICE ROSSO", "EMERGENZA IN CORSO"),
     }
     dot, criticity, phase = alert_levels.get(new_level, alert_levels[0])
+    criticity = sentence_case(criticity)
+    phase = sentence_case(phase)
     date_text, time_text = split_data_ora(item.get("ora"))
 
-    station = html_escape((item.get("nome_personalizzato") or item.get("nome", "Stazione")).lower())
-    region = html_escape(item.get("reg", "").lower())
-    waterbody = html_escape(item.get("fiume", "Corpo idrico").lower())
+    station = html_escape(item.get("nome_personalizzato") or item.get("nome", "Stazione"))
+    region = html_escape(format_region_label(item.get("reg", "")))
+    waterbody = html_escape(sentence_case(item.get("fiume", "Corpo idrico")))
     unit = html_escape(item.get("unit", "m"))
     value_text = f"{item['val']:.2f}{unit}"
     tendency_text = html_escape(tendency)
