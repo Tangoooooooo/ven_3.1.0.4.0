@@ -1,4 +1,5 @@
 import os
+import csv
 import json
 import re
 import math
@@ -41,6 +42,7 @@ FVG_BASE = "https://monitor.protezionecivile.fvg.it/api"
 ARPAV_AGGREGATE_URL = "https://www.arpa.veneto.it/api/risorse/data-meteo/xml/Ultime48ore.xml"
 # Indice JSON del portale dati ARPAV: ultimo valore disponibile per ogni stazione con sensore LIVIDRO.
 ARPAV_LIVIDRO_INDEX_URL = "https://dati.ambienteveneto.it/stazioni.php?json=&sens=LIVIDRO"
+SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSlOVOLzykc2XlmGtR54MGdHNzfiXN6njZJHxI0AGdsrnYbvbKCv--jrCyZ6Kn77g7cOfx_bGLYtPJd/pub?gid=0&single=true&output=csv"
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; MonitorIdrico/2.0)",
@@ -152,6 +154,24 @@ def clean_text(value):
 def html_escape(value):
     from html import escape
     return escape(str(value or ""))
+
+
+def load_station_name_overrides():
+    """Legge da Google Sheets la mappa nome originale -> nome personalizzato."""
+    try:
+        response = SESSION.get(SHEET_CSV_URL, timeout=15)
+        response.raise_for_status()
+        rows = csv.DictReader(response.text.lstrip("\\ufeff").splitlines())
+        overrides = {}
+        for row in rows:
+            original = clean_text(row.get("Originale", ""))
+            custom = clean_text(row.get("Personalizzato", ""))
+            if original and custom:
+                overrides[original.casefold()] = custom
+        return overrides
+    except (requests.RequestException, csv.Error, UnicodeError) as exc:
+        LOG.warning("Lettura nomi personalizzati Google Sheets non riuscita: %s", exc)
+        return {}
 
 
 # ============================================================
@@ -337,7 +357,7 @@ def format_alert(item, thresholds, old_level, new_level, tendency):
         date_text, time_text = split_data_ora(item.get("ora"))
         return (
             f"🟢 <b>RIENTRO ALLA SOGLIA S0</b>\n\n"
-            f"📍 <b>{html_escape(item.get('nome', 'Stazione'))}</b>\n"
+            f"📍 <b>{html_escape(item.get('nome_personalizzato') or item.get('nome', 'Stazione'))}</b>\n"
             f"🌊 {html_escape(item.get('fiume', 'Corpo idrico'))}\n"
             f"📏 Livello rilevato: <b>{item['val']:.2f} m</b>\n"
             f"📉 Soglia S0: <b>{thresholds['s0']:.2f} m</b>\n"
@@ -357,7 +377,7 @@ def format_alert(item, thresholds, old_level, new_level, tendency):
     dot, criticity, phase = alert_levels.get(new_level, alert_levels[0])
     date_text, time_text = split_data_ora(item.get("ora"))
 
-    station = html_escape(item.get("nome", "Stazione"))
+    station = html_escape(item.get("nome_personalizzato") or item.get("nome", "Stazione"))
     region = html_escape(item.get("reg", ""))
     waterbody = html_escape(item.get("fiume", "Corpo idrico"))
     unit = html_escape(item.get("unit", "m"))
@@ -1602,6 +1622,10 @@ def main():
     fvg, fvg_status = get_fvg_all(prefs)
     LOG.info("%s | %s", veneto_status, fvg_status)
     all_stations = veneto + fvg
+    name_overrides = load_station_name_overrides()
+    for item in all_stations:
+        original_name = clean_text(item.get("nome", ""))
+        item["nome_personalizzato"] = name_overrides.get(original_name.casefold(), "")
     LOG.info(
         "Acquisizione complessiva: %d sensori ARPAV + %d sensori FVG = %d",
         len(veneto), len(fvg), len(all_stations),
