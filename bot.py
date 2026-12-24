@@ -357,7 +357,7 @@ def format_alert(item, thresholds, old_level, new_level, tendency):
         date_text, time_text = split_data_ora(item.get("ora"))
         return (
             f"🟢 <b>RIENTRO ALLA SOGLIA S0</b>\n\n"
-            f"📍 <b>{html_escape(item.get('nome_personalizzato') or item.get('nome', 'Stazione'))}</b>\n"
+            f"📍 <b>{html_escape((item.get('nome_personalizzato') or item.get('nome', 'Stazione')).lower())}</b>\n"
             f"🌊 {html_escape(item.get('fiume', 'Corpo idrico'))}\n"
             f"📏 Livello rilevato: <b>{item['val']:.2f} m</b>\n"
             f"📉 Soglia S0: <b>{thresholds['s0']:.2f} m</b>\n"
@@ -377,9 +377,9 @@ def format_alert(item, thresholds, old_level, new_level, tendency):
     dot, criticity, phase = alert_levels.get(new_level, alert_levels[0])
     date_text, time_text = split_data_ora(item.get("ora"))
 
-    station = html_escape(item.get("nome_personalizzato") or item.get("nome", "Stazione"))
-    region = html_escape(item.get("reg", ""))
-    waterbody = html_escape(item.get("fiume", "Corpo idrico"))
+    station = html_escape((item.get("nome_personalizzato") or item.get("nome", "Stazione")).lower())
+    region = html_escape(item.get("reg", "").lower())
+    waterbody = html_escape(item.get("fiume", "Corpo idrico").lower())
     unit = html_escape(item.get("unit", "m"))
     value_text = f"{item['val']:.2f}{unit}"
     tendency_text = html_escape(tendency)
