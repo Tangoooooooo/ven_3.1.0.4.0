@@ -494,7 +494,7 @@ async function loadStationNameOverrides() {
     const response = await fetch(SHEET_CSV_URL, { headers: { Accept: "text/csv" } });
     if (!response.ok) throw new Error("HTTP " + response.status);
     const csv = await response.text();
-    const lines = csv.replace(/^\\uFEFF/, "").split(/\\r?\\n/).filter((line) => line.trim());
+    const lines = csv.replace(/^\uFEFF/, "").split(/\r?\n/).filter((line) => line.trim());
     const names = {};
     for (const line of lines.slice(1)) {
       const [original = "", custom = ""] = parseCsvRow(line);
