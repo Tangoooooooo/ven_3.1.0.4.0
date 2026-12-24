@@ -8,13 +8,468 @@ const INITIAL_ADMIN_ID = "947324755";
 const USER_PREF_KEYS = new Set(["filtri", "soglie_manuali", "pending_cmd", "pending_staz", "last_update_id"]);
 const DEFAULT_PREFS = { filtri: [], soglie_manuali: {}, pending_cmd: "", pending_staz: "", last_update_id: 0 };
 
+const REGION_META = {
+  VEN: { label: "REGIONE VENETO" },
+  FVG: { label: "REGIONE AUTONOMA FRIULI VENEZIA GIULIA" }
+};
+
+const CAT_ORDER = ["FIUMI", "LAGHI", "MARE", "NON OPERATIVE"];
+
+const MENU_TREE = {
+  VEN: {
+    FIUMI: [
+      { c: "ADIGE", s: [
+        { n: "Adige a Albaredo", ids: ["VEN_270", "VEN_300001640"] },
+        { n: "Adige a Badia Polesine", ids: ["VEN_281", "VEN_300001720"] },
+        { n: "Adige a Boara Pisani", ids: ["VEN_300001723"] },
+        { n: "Adige a Borghetto (TN)", ids: ["VEN_300001860"] },
+        { n: "Adige a Bronzolo (BZ)", ids: ["VEN_300004400"] },
+        { n: "Adige a Cavarzere", ids: ["VEN_293", "VEN_300001732"] },
+        { n: "Adige a Legnago", ids: ["VEN_301", "VEN_300001740"] },
+        { n: "Adige a Marco (TN)", ids: ["VEN_300001810"] },
+        { n: "Adige a Pescantina", ids: ["VEN_607", "VEN_300005680"] },
+        { n: "Adige a Trento (TN)", ids: ["VEN_300001809"] },
+        { n: "Adige a Verona", ids: ["VEN_332", "VEN_300001786"] },
+        { n: "Adige a Vo' Destro (TN)", ids: ["VEN_300001811"] }
+      ]},
+      { c: "AGNO", s: [
+        { n: "Agno a Ponte Brogliano", ids: ["VEN_300001768"] },
+        { n: "Agno a Recoaro Terme", ids: ["VEN_300001701"] }
+      ]},
+      { c: "ALPONE", s: [
+        { n: "Alpone a Monteforte", ids: ["VEN_273", "VEN_300001662"] },
+        { n: "Alpone a S.Bonifacio", ids: ["VEN_322", "VEN_300001775"] }
+      ]},
+      { c: "ANSIEI", s: [{ n: "Ansiei a Ponte Malon", ids: ["VEN_680", "VEN_300007020"] }] },
+      { c: "ARDO", s: [{ n: "Ardo a Fisterre (Belluno)", ids: ["VEN_648", "VEN_300006461"] }] },
+      { c: "ASTICO", s: [
+        { n: "Astico a Lugo di Vicenza", ids: ["VEN_300001744"] },
+        { n: "Astico a Pedescala", ids: ["VEN_300002042"] }
+      ]},
+      { c: "AVENALE", s: [{ n: "Avenale a Castelfranco Veneto", ids: ["VEN_653", "VEN_300006480"] }] },
+      { c: "BACCHIGLIONE", s: [
+        { n: "Bacchiglione a Bovolenta", ids: ["VEN_287", "VEN_300001726"] },
+        { n: "Bacchiglione a Longare", ids: ["VEN_303", "VEN_300001742"] },
+        { n: "Bacchiglione a Montegalda", ids: ["VEN_308", "VEN_300001761"] },
+        { n: "Bacchiglione a Padova Voltabarozzo", ids: ["VEN_334", "VEN_300001788"] },
+        { n: "Bacchiglione a Ponte Marchese", ids: ["VEN_276", "VEN_300001681"] },
+        { n: "Bacchiglione a Ponte San Nicolo'", ids: ["VEN_595", "VEN_300004280"] },
+        { n: "Bacchiglione a Vicenza", ids: ["VEN_333", "VEN_300001787"] }
+      ]},
+      { c: "BIOIS", s: [
+        { n: "Biois a Cencenighe", ids: ["VEN_300002040"] },
+        { n: "Biois a Vallada", ids: ["VEN_597", "VEN_300004380"] }
+      ]},
+      { c: "BISATTO", s: [{ n: "Bisatto a Vo' Vecchio", ids: ["VEN_408", "VEN_300002100"] }] },
+      { c: "BOITE", s: [
+        { n: "Boite a Cancia", ids: ["VEN_403", "VEN_300002041"] },
+        { n: "Boite a Podestagno", ids: ["VEN_214", "VEN_300000248"] },
+        { n: "Boite a Socol (Cortina)", ids: ["VEN_682", "VEN_300007022"] }
+      ]},
+      { c: "BRENDOLA", s: [{ n: "Brendola a Sarego", ids: ["VEN_637"] }] },
+      { c: "BRENTA", s: [
+        { n: "Brenta a Barzizza", ids: ["VEN_283", "VEN_300001722"] },
+        { n: "Brenta a Borgo Valsugana (TN)", ids: ["VEN_300001863"] },
+        { n: "Brenta a Enego", ids: ["VEN_374", "VEN_300001880"] },
+        { n: "Brenta a Levico Ponte Cervia (TN)", ids: ["VEN_300004200"] },
+        { n: "Brenta a Limena", ids: ["VEN_302", "VEN_300001741"] },
+        { n: "Brenta a Ospedaletto (TN)", ids: ["VEN_300004221"] },
+        { n: "Brenta a Ponte Filippini (TN)", ids: ["VEN_300001861"] },
+        { n: "Brenta a Ponte Zaccon (TN)", ids: ["VEN_300004223"] },
+        { n: "Brenta a Pontevigodarzere", ids: ["VEN_629", "VEN_300006140"] },
+        { n: "Brenta a Stra", ids: ["VEN_329", "VEN_300001783"] },
+        { n: "Brenta a Vigonovo", ids: ["VEN_646", "VEN_300006440"] }
+      ]},
+      { c: "CAGNOLA", s: [{ n: "Cagnola a Bovolenta", ids: ["VEN_678", "VEN_300006980"] }] },
+      { c: "CANAL BIANCO", s: [
+        { n: "Canal Bianco a Ca' Moro Dona'", ids: ["VEN_665", "VEN_300006900"] },
+        { n: "Canal Bianco a Fenil del Turco", ids: ["VEN_666", "VEN_300006920"] },
+        { n: "Canal Bianco a Zelo", ids: ["VEN_693", "VEN_300007240"] },
+        { n: "Canal Bianco ad Adria", ids: ["VEN_664", "VEN_300006880"] }
+      ]},
+      { c: "CANALE MORTO", s: [{ n: "D2P - Canale Morto", ids: ["VEN_300004443"] }] },
+      { c: "CAORAME", s: [{ n: "Caorame a Pont (Feltre)", ids: ["VEN_683", "VEN_300007023"] }] },
+      { c: "CHIAMPO", s: [
+        { n: "Chiampo a Chiampo", ids: ["VEN_679", "VEN_300007000"] },
+        { n: "Chiampo a S.Vito Veronese", ids: ["VEN_377", "VEN_300001921"] }
+      ]},
+      { c: "CISMON", s: [
+        { n: "Cismon a Fiera di Primiero (TN)", ids: ["VEN_300002221"] },
+        { n: "Cismon a San Martino di Castrozza (TN)", ids: ["VEN_300004260"] }
+      ]},
+      { c: "COLMEDA", s: [{ n: "Colmeda a Pedavena", ids: ["VEN_647", "VEN_300006460"] }] },
+      { c: "CORDEVOLE", s: [
+        { n: "Cordevole a Ponte Mas", ids: ["VEN_277", "VEN_300001700"] },
+        { n: "Cordevole a Sass Muss", ids: ["VEN_634", "VEN_300006280"] },
+        { n: "Cordevole a Saviner", ids: ["VEN_6", "VEN_300000161"] },
+        { n: "Cordevole ad Agordo", ids: ["VEN_649", "VEN_300006462"] },
+        { n: "Cordevole ad Alleghe", ids: ["VEN_684", "VEN_300007024"] }
+      ]},
+      { c: "CORDEVOLE DI VISDENDE", s: [{ n: "Cordevole di Visdende a Cima Canale", ids: ["VEN_300000190"] }] },
+      { c: "FIORENTINA", s: [{ n: "Fiorentina a Sottorovei", ids: ["VEN_242", "VEN_300000333"] }] },
+      { c: "FRASSINE", s: [
+        { n: "Frassine a Borgofrassine", ids: ["VEN_286", "VEN_300001725"] },
+        { n: "Frassine a Brancaglia", ids: ["VEN_288", "VEN_300001727"] }
+      ]},
+      { c: "FRATTA", s: [
+        { n: "Fratta a S.Salvaro", ids: ["VEN_325", "VEN_300001778"] },
+        { n: "Fratta a Valli Mocenighe", ids: ["VEN_330", "VEN_300001784"] }
+      ]},
+      { c: "GORZONE", s: [
+        { n: "Gorzone a Carmignano", ids: ["VEN_291", "VEN_300001730"] },
+        { n: "Gorzone a Stanghella", ids: ["VEN_300001782"] }
+      ]},
+      { c: "GUÀ", s: [
+        { n: "Cassa di espansione del fiume Gua' a Ponte Asse", ids: ["VEN_300001767"] },
+        { n: "Gua' a Cologna Veneta", ids: ["VEN_300001734"] },
+        { n: "Gua' a Lonigo", ids: ["VEN_304", "VEN_300001743"] },
+        { n: "Gua' a Ponte Arzignano", ids: ["VEN_313", "VEN_300001766"] },
+        { n: "Gua' a Ponte Asse", ids: ["VEN_555", "VEN_300003440"] },
+        { n: "Gua' a Ponte Gua'", ids: ["VEN_300001770"] }
+      ]},
+      { c: "ILLASI", s: [{ n: "Illasi a Badia Calavena (BIM Adige)", ids: ["VEN_606", "VEN_300005140"] }] },
+      { c: "ISARCO", s: [{ n: "Isarco a Bolzano Sud (BZ)", ids: ["VEN_300004420"] }] },
+      { c: "LEMENE", s: [{ n: "Lemene a Portogruaro", ids: ["VEN_320", "VEN_300001773"] }] },
+      { c: "LIVENZA", s: [
+        { n: "Livenza a Cessalto", ids: ["VEN_294", "VEN_300001733"] },
+        { n: "Livenza a La Salute di Livenza", ids: ["VEN_300", "VEN_300001739"] },
+        { n: "Livenza a Meduna di Livenza", ids: ["VEN_306", "VEN_300001745"] },
+        { n: "Livenza a Motta di Livenza", ids: ["VEN_401", "VEN_300002021"] },
+        { n: "Livenza a Portobuffole'", ids: ["VEN_400", "VEN_300002020"] },
+        { n: "Livenza a S.Cassiano (PN)", ids: ["VEN_300001822"] },
+        { n: "Livenza a Tremeacque (PN)", ids: ["VEN_300001922"] }
+      ]},
+      { c: "MAÈ", s: [{ n: "Maè a Maresòn (Val di Zoldo)", ids: ["VEN_685", "VEN_300007025"] }] },
+      { c: "MALCONTENTA", s: [{ n: "A7P - Malcontenta", ids: ["VEN_300004440"] }] },
+      { c: "MARZENEGO", s: [{ n: "C2P - Marzenego", ids: ["VEN_300004442"] }] },
+      { c: "MEDUNA", s: [
+        { n: "Meduna a Pordenone (PN)", ids: ["VEN_300001820"] },
+        { n: "Meduna a Prata di Pordenone (PN)", ids: ["VEN_300003260"] },
+        { n: "Meduna a Tremeacque (PN)", ids: ["VEN_300001923"] },
+        { n: "Meduna a Visinale di Sopra (PN)", ids: ["VEN_300001924"] }
+      ]},
+      { c: "MESCHIO", s: [
+        { n: "Idrometro Ponte della Muda (TV)", ids: ["FVG_121_24"], aliasOf: "FVG_121_24" },
+        { n: "Meschio a Borgo Campion", ids: ["VEN_462", "VEN_300002540"] },
+        { n: "Meschio a Cordignano", ids: ["VEN_296", "VEN_300001735"] },
+        { n: "Meschio a Ponte della Muda (PN)", ids: ["VEN_300001940"] },
+        { n: "Meschio a Vittorio Veneto", ids: ["VEN_300002541"] }
+      ]},
+      { c: "MIS", s: [{ n: "Mis a Gena (Sospirolo)", ids: ["VEN_686", "VEN_300007026"] }] },
+      { c: "MONTICANO", s: [
+        { n: "Monticano a Fontanelle", ids: ["VEN_300001737"] },
+        { n: "Monticano a Gorgo al Monticano", ids: ["VEN_300001738"] },
+        { n: "Monticano a Oderzo", ids: ["VEN_310", "VEN_300001763"] },
+        { n: "Monticano a Vazzola", ids: ["VEN_331", "VEN_300001785"] }
+      ]},
+      { c: "MUSON DEI SASSI", s: [
+        { n: "Muson dei Sassi a Cadoneghe", ids: ["VEN_645", "VEN_300006420"] },
+        { n: "Muson dei Sassi a Castelfranco Veneto", ids: ["VEN_300001731"] },
+        { n: "Muson dei Sassi ad Asolo", ids: ["VEN_300003340"] }
+      ]},
+      { c: "PADOLA", s: [{ n: "Padola a Santo Stefano", ids: ["VEN_62", "VEN_300000191"] }] },
+      { c: "PESCOLA", s: [{ n: "Poscola a Trissino", ids: ["VEN_636"] }] },
+      { c: "PIAVE", s: [
+        { n: "Piave a Belluno Ponte Vittoria", ids: ["VEN_271", "VEN_300001660"] },
+        { n: "Piave a Busche", ids: ["VEN_628", "VEN_300006120"] },
+        { n: "Piave a Davestra", ids: ["VEN_652", "VEN_300006465"] },
+        { n: "Piave a Eraclea", ids: ["VEN_297", "VEN_300001736"] },
+        { n: "Piave a Longarone", ids: ["VEN_651", "VEN_300006464"] },
+        { n: "Piave a Nervesa della Battaglia", ids: ["VEN_309", "VEN_300001762"] },
+        { n: "Piave a Ponte della Lasta", ids: ["VEN_406", "VEN_300002080"] },
+        { n: "Piave a Ponte di Piave", ids: ["VEN_316", "VEN_300001769"] },
+        { n: "Piave a S.Dona' di Piave", ids: ["VEN_323", "VEN_300001776"] },
+        { n: "Piave a Segusino", ids: ["VEN_327", "VEN_300001781"] }
+      ]},
+      { c: "PO", s: [
+        { n: "Po a Boretto (RE)", ids: ["VEN_300002180"] },
+        { n: "Po a Cavanella Po", ids: ["VEN_560", "VEN_300003620"] },
+        { n: "Po a Ficarolo", ids: ["VEN_399", "VEN_300002000"] },
+        { n: "Po a Piacenza (PC)", ids: ["VEN_300002185"] },
+        { n: "Po a Pila", ids: ["VEN_561", "VEN_300003621"] },
+        { n: "Po a Polesella", ids: ["VEN_562", "VEN_300003622"] },
+        { n: "Po a Pontelagoscuro", ids: ["VEN_300002187"] },
+        { n: "Po a Porto Barricata", ids: ["VEN_552", "VEN_300003300"] },
+        { n: "Po a Porto Levante", ids: ["VEN_319", "VEN_300001772"] }
+      ]},
+      { c: "POSINA", s: [
+        { n: "Posina a Bazzoni (Posina)", ids: ["VEN_194", "VEN_300000241"] },
+        { n: "Posina a Stancari", ids: ["VEN_407", "VEN_300002081"] }
+      ]},
+      { c: "RETRONE", s: [
+        { n: "Retrone a Creazzo", ids: ["VEN_635"] },
+        { n: "Retrone a Vicenza S.Agostino", ids: ["VEN_300001774"] }
+      ]},
+      { c: "SILE", s: [{ n: "Sile a Santa Cristina", ids: ["VEN_644", "VEN_300006400"] }] },
+      { c: "SONNA", s: [{ n: "Sonna a Feltre", ids: ["VEN_66", "VEN_300000193"] }] },
+      { c: "SQUARANTO", s: [{ n: "Squaranto a Pigozzo", ids: ["VEN_571", "VEN_300003960"] }] },
+      { c: "STIZZON", s: [{ n: "Stizzon a Seren del Grappa", ids: ["VEN_650", "VEN_300006463"] }] },
+      { c: "TAGLIAMENTO", s: [
+        { n: "Tagliamento a Braulins (UD)", ids: ["VEN_300003240"] },
+        { n: "Tagliamento a Latisana 1 (UD)", ids: ["VEN_300001843"] },
+        { n: "Tagliamento a Latisana 2 (UD)", ids: ["VEN_300001844"] },
+        { n: "Tagliamento a Madrisio (PN)", ids: ["VEN_300001827"] },
+        { n: "Tagliamento a Ponte della Delizia (PN)", ids: ["VEN_300001826"] },
+        { n: "Tagliamento a Venzone 1 (UD)", ids: ["VEN_300001841"] },
+        { n: "Tagliamento a Venzone 2 (UD)", ids: ["VEN_300001842"] }
+      ]},
+      { c: "TESINA", s: [{ n: "Tesina a Bolzano Vicentino", ids: ["VEN_285", "VEN_300001724"] }] },
+      { c: "TESINA PADOVANO", s: [{ n: "Tesina Padovano a Veggiano", ids: ["VEN_444", "VEN_300002320"] }] },
+      { c: "TURRIGA", s: [{ n: "Turriga a Visome (Belluno)", ids: ["VEN_687", "VEN_300007027"] }] },
+      { c: "VELA", s: [{ n: "G1P - Vela", ids: ["VEN_300004444"] }] },
+      { c: "ZERO", s: [{ n: "B2P - Zero", ids: ["VEN_300004441"] }] }
+    ],
+    LAGHI: [
+      { n: "Lago di Garda a Peschiera Navigarda", ids: ["VEN_312", "VEN_300001765"] }
+    ],
+    MARE: [],
+    "NON OPERATIVE": [
+      { n: "Bardolino - Calmasino (VR)", ids: ["VEN_118"] },
+      { n: "Belluno - aeroporto (BL)", ids: ["VEN_264"] },
+      { n: "Cavallino Treporti (VE)", ids: ["VEN_160"] },
+      { n: "Eraclea - Torre di Fine (VE)", ids: ["VEN_662"] },
+      { n: "Malo (VI)", ids: ["VEN_134"] },
+      { n: "Pila - Porto Peschereccio (Porto Tolle) (RO)", ids: ["VEN_663"] },
+      { n: "Porto Tolle - Pradon (RO)", ids: ["VEN_101"] },
+      { n: "Teolo (PD)", ids: ["VEN_170"] },
+      { n: "Treviso (TV)", ids: ["VEN_220"] },
+      { n: "Venezia - Istituto Cavanis (VE)", ids: ["VEN_252"] }
+    ]
+  },
+  FVG: {
+    FIUMI: [
+      { c: "ALBA", s: [{ n: "Idrometro Andreis (PN)", ids: ["FVG_182_24"] }] },
+      { c: "ALBERONE", s: [{ n: "Azzida", ids: ["FVG_9_24"] }] },
+      { c: "ARZINO", s: [
+        { n: "Idrometro Ponte Armistizio - Forgaria Nel Friuli (UD)", ids: ["FVG_118_24"] },
+        { n: "San Francesco idro", ids: ["FVG_156_24"] }
+      ]},
+      { c: "AUPA", s: [{ n: "Pradis T. Aupa", ids: ["FVG_134_24"] }] },
+      { c: "AUSA", s: [{ n: "Muscoli", ids: ["FVG_97_24"] }] },
+      { c: "BOMBASO", s: [{ n: "Pramollo", ids: ["FVG_135_24"] }] },
+      { c: "BUT", s: [
+        { n: "Idrometro Tolmezzo (UD)", ids: ["FVG_179_24"] },
+        { n: "Terme di Arta", ids: ["FVG_176_24", "FVG_176_25"] }
+      ]},
+      { c: "CALTEA", s: [{ n: "Caltea", ids: ["FVG_18_24"] }] },
+      { c: "CELLINA", s: [
+        { n: "Cellina Prescudin idro", ids: ["FVG_241_24"] },
+        { n: "Cellina Vajont", ids: ["FVG_27_24"] },
+        { n: "Lesis (ex Claut)", ids: ["FVG_75_24"] }
+      ]},
+      { c: "CHIARÒ", s: [{ n: "Torreano T. Chiarò", ids: ["FVG_181_24"] }] },
+      { c: "CHIARSO", s: [
+        { n: "Cedarchis", ids: ["FVG_25_24", "FVG_25_25"] },
+        { n: "Ponte Lovea", ids: ["FVG_123_24"] }
+      ]},
+      { c: "CIMOLIANA", s: [{ n: "Idrometro Cimolais (PN)", ids: ["FVG_34_24"] }] },
+      { c: "COLVERA", s: [
+        { n: "Maniago", ids: ["FVG_85_24"] },
+        { n: "Tesis T. Colvera", ids: ["FVG_177_24"] }
+      ]},
+      { c: "CORMOR", s: [
+        { n: "Basaldella", ids: ["FVG_12_24"] },
+        { n: "Sant'Andrat del Cormor", ids: ["FVG_154_24"] },
+        { n: "Tavagnacco", ids: ["FVG_175_24"] },
+        { n: "Zavattina T. Cormor", ids: ["FVG_205_24"] }
+      ]},
+      { c: "CORNAPPO", s: [
+        { n: "Molmentet", ids: ["FVG_91_24"] },
+        { n: "Ponte Sambo", ids: ["FVG_124_24"] }
+      ]},
+      { c: "CORNIA", s: [{ n: "Villotta di Chions", ids: ["FVG_201_24"] }] },
+      { c: "CORNO DI ROSAZZO", s: [{ n: "Corno di Rosazzo", ids: ["FVG_49_24"] }] },
+      { c: "CORNO – FIUME", s: [{ n: "Chiarisacco F. Corno", ids: ["FVG_573_24"] }] },
+      { c: "CORNO – TORRENTE", s: [
+        { n: "Codroipo", ids: ["FVG_39_24"] },
+        { n: "Coseano", ids: ["FVG_50_24"] },
+        { n: "Scolmatore Corno Tag.", ids: ["FVG_513_24"] }
+      ]},
+      { c: "COSA", s: [
+        { n: "Travesio", ids: ["FVG_186_24"] },
+        { n: "Vacile", ids: ["FVG_196_24"] }
+      ]},
+      { c: "DEGANO", s: [
+        { n: "Comeglians (new)", ids: ["FVG_612_24"] },
+        { n: "Ovaro Muina", ids: ["FVG_596_24"] },
+        { n: "Villa Santina T. Degano", ids: ["FVG_199_24"] }
+      ]},
+      { c: "FELLA", s: [
+        { n: "Dogna", ids: ["FVG_53_24"] },
+        { n: "Idrometro Chiusaforte (UD)", ids: ["FVG_32_24"] },
+        { n: "Malborghetto F. Fella", ids: ["FVG_81_24"] },
+        { n: "Moggio Udinese", ids: ["FVG_90_24"] },
+        { n: "Pontebba Idro Fella", ids: ["FVG_126_24"] }
+      ]},
+      { c: "FIUME", s: [
+        { n: "Pescincanna", ids: ["FVG_114_24"] },
+        { n: "Squarzare", ids: ["FVG_171_24"] }
+      ]},
+      { c: "GORGAZZO", s: [{ n: "Gorgazzo Idro", ids: ["FVG_587_24"] }] },
+      { c: "GRIVÒ", s: [{ n: "Faedis T. Grivò", ids: ["FVG_55_24"] }] },
+      { c: "ISONZO", s: [
+        { n: "Gorizia idro", ids: ["FVG_66_24"] },
+        { n: "Gradisca", ids: ["FVG_67_24"] },
+        { n: "Pieris", ids: ["FVG_115_24"] },
+        { n: "Turriaco", ids: ["FVG_192_24"] }
+      ]},
+      { c: "JUDRIO", s: [
+        { n: "Medea F.Judrio", ids: ["FVG_630_24"] },
+        { n: "Prepotto", ids: ["FVG_141_24"] },
+        { n: "Visinale F.Judrio", ids: ["FVG_631_24"] }
+      ]},
+      { c: "LEMENE", s: [{ n: "Stalis", ids: ["FVG_172_24"] }] },
+      { c: "LIVENZA", s: [
+        { n: "Fiaschetti", ids: ["FVG_58_24"] },
+        { n: "Sacile", ids: ["FVG_543_24"] },
+        { n: "San Cassiano", ids: ["FVG_155_24"] },
+        { n: "Tremeacque Livenza", ids: ["FVG_187_24"] }
+      ]},
+      { c: "MARTIGNACCO", s: [{ n: "Lestizza", ids: ["FVG_76_24"] }] },
+      { c: "MEDUNA", s: [
+        { n: "Arba", ids: ["FVG_5_24"] },
+        { n: "Meduno", ids: ["FVG_89_24"] },
+        { n: "Ponte di Corva sul fiume Meduna", ids: ["FVG_579_24"] },
+        { n: "Pordenone Meduna", ids: ["FVG_130_24"] },
+        { n: "Prata di Pordenone F. Meduna", ids: ["FVG_137_24"] },
+        { n: "Tremeacque Meduna", ids: ["FVG_188_24"] },
+        { n: "Visinale di Sopra", ids: ["FVG_204_24"] }
+      ]},
+      { c: "MESCHIO", s: [{ n: "Idrometro Ponte della Muda (TV)", ids: ["FVG_121_24"] }] },
+      { c: "MOLINA", s: [
+        { n: "Attimis", ids: ["FVG_7_24"] },
+        { n: "Cerneglons", ids: ["FVG_29_24"] },
+        { n: "Selvis", ids: ["FVG_168_24"] }
+      ]},
+      { c: "MOLINI", s: [{ n: "Arzenutto", ids: ["FVG_6_24"] }] },
+      { c: "NATISONE", s: [
+        { n: "Cividale idro", ids: ["FVG_35_24"] },
+        { n: "Manzano", ids: ["FVG_86_24"] },
+        { n: "Pulfero", ids: ["FVG_144_24"] }
+      ]},
+      { c: "NONCELLO", s: [{ n: "Pordenone Noncello", ids: ["FVG_132_24"] }] },
+      { c: "PENTINA", s: [{ n: "Pentina", ids: ["FVG_112_24"] }] },
+      { c: "PESARINA", s: [{ n: "Prato Carnico", ids: ["FVG_139_24"] }] },
+      { c: "PONTEBBANA", s: [{ n: "Pontebba T. Pontebbana", ids: ["FVG_128_24"] }] },
+      { c: "REGHENA", s: [{ n: "Mure", ids: ["FVG_96_24"] }] },
+      { c: "RESIA", s: [
+        { n: "Resia idro", ids: ["FVG_628_24"] },
+        { n: "Resiutta", ids: ["FVG_147_24"] }
+      ]},
+      { c: "REVONCHIO", s: [{ n: "Muzzana Rio Revonchio", ids: ["FVG_99_24"] }] },
+      { c: "RIO DEL LAGO", s: [{ n: "Idrometro Cave del Predil (UD)", ids: ["FVG_24_24"] }] },
+      { c: "ROSANDRA", s: [{ n: "Francovez Rosandra", ids: ["FVG_602_24"] }] },
+      { c: "SENTIRONE", s: [{ n: "Prata di Sopra", ids: ["FVG_138_24"] }] },
+      { c: "SETTIMANA", s: [{ n: "Settimana Briglia", ids: ["FVG_169_24"] }] },
+      { c: "SILE", s: [
+        { n: "Panigai", ids: ["FVG_106_24"] },
+        { n: "Zuiano", ids: ["FVG_209_24"] }
+      ]},
+      { c: "SLIZZA", s: [
+        { n: "Tarvisio", ids: ["FVG_174_24"] },
+        { n: "Tarvisio Cave", ids: ["FVG_572_24"] },
+        { n: "Tarvisio Coccau", ids: ["FVG_571_24"] }
+      ]},
+      { c: "STELLA", s: [
+        { n: "Ariis Idro", ids: ["FVG_597_24"] },
+        { n: "Palazzolo dello Stella", ids: ["FVG_104_24"] },
+        { n: "Pocenia", ids: ["FVG_117_24"] }
+      ]},
+      { c: "TAGLIAMENTO", s: [
+        { n: "Bevazzana", ids: ["FVG_583_24"] },
+        { n: "Dignano", ids: ["FVG_51_24"] },
+        { n: "Idrometro Forni di Sopra (UD)", ids: ["FVG_529_24"] },
+        { n: "Idrometro Venzone (UD)", ids: ["FVG_526_24", "FVG_526_25"] },
+        { n: "Idrometro Villuzza (UD)", ids: ["FVG_202_24"] },
+        { n: "Invillino F. Tagliamento", ids: ["FVG_540_24"] },
+        { n: "Latisana 1 idro", ids: ["FVG_240_24"] },
+        { n: "Latisana 2 ss14 idro", ids: ["FVG_239_24"] },
+        { n: "Madrisio", ids: ["FVG_79_24", "FVG_79_25", "FVG_79_26"] },
+        { n: "Ponte Avons", ids: ["FVG_119_24"] },
+        { n: "Ponte Delizia", ids: ["FVG_120_24"] }
+      ]},
+      { c: "TORRE", s: [
+        { n: "Cerneglons T.Torre", ids: ["FVG_30_24"] },
+        { n: "Musi (nivometrica)", ids: ["FVG_98_24"] },
+        { n: "Ponte di Nimis", ids: ["FVG_122_24"] },
+        { n: "Tarcento Idro", ids: ["FVG_550_24"] },
+        { n: "Villesse", ids: ["FVG_200_24"] },
+        { n: "Viscone", ids: ["FVG_203_24"] },
+        { n: "Zompitta idro", ids: ["FVG_207_24"] }
+      ]},
+      { c: "UQUA", s: [{ n: "Ugovizza Uque", ids: ["FVG_195_24"] }] },
+      { c: "VERSA", s: [
+        { n: "La Baita Idro", ids: ["FVG_71_24"] },
+        { n: "Mariano del Friuli (IDRO)", ids: ["FVG_88_24"] },
+        { n: "Oblino", ids: ["FVG_100_24"] },
+        { n: "Ponte di Versa", ids: ["FVG_125_24"] }
+      ]},
+      { c: "VIPACCO", s: [{ n: "Savogna d'Isonzo", ids: ["FVG_165_24"] }] }
+    ],
+    LAGHI: [
+      { n: "Barcis invaso", ids: ["FVG_11_24"] },
+      { n: "Cà Selva invaso", ids: ["FVG_16_24"] },
+      { n: "Cà Zul invaso", ids: ["FVG_17_24"] },
+      { n: "Ravedis invaso", ids: ["FVG_524_24"] },
+      { n: "Tramonti invaso", ids: ["FVG_185_24"] }
+    ],
+    MARE: [
+      { n: "Bevazzana", ids: ["FVG_583_86"] },
+      { n: "Foce Isonzo", ids: ["FVG_589_24"] },
+      { n: "Grado Marea", ids: ["FVG_68_24", "FVG_68_86"] },
+      { n: "ISPRA Muggia marea", ids: ["FVG_644_24", "FVG_644_86"] },
+      { n: "Idrometro SGRI Porto Buso - Grado (GO)", ids: ["FVG_633_24"] },
+      { n: "Lignano marea", ids: ["FVG_77_24", "FVG_77_86"] },
+      { n: "Marano Lagunare", ids: ["FVG_87_24", "FVG_87_86"] },
+      { n: "Monfalcone", ids: ["FVG_92_24", "FVG_92_86"] },
+      { n: "Porto Nogaro Marea", ids: ["FVG_626_24", "FVG_626_86"] },
+      { n: "Trieste Marea", ids: ["FVG_502_24", "FVG_502_86"] }
+    ],
+    "NON OPERATIVE": [
+      { n: "Ampezzo", ids: ["FVG_598_23"] },
+      { n: "Bocca di Primero - DWRG3", ids: ["FVG_577_50", "FVG_577_51"] },
+      { n: "Campone", ids: ["FVG_19_23"] },
+      { n: "Casera Pradut", ids: ["FVG_21_23"] },
+      { n: "Casera Zoufplan bassa", ids: ["FVG_22_23"] },
+      { n: "Collina", ids: ["FVG_42_23"] },
+      { n: "Colugna", ids: ["FVG_45_24"] },
+      { n: "Enemonzo", ids: ["FVG_549_23"] },
+      { n: "Erto e Casso", ids: ["FVG_54_23"] },
+      { n: "Forcella Savalons", ids: ["FVG_60_23"] },
+      { n: "Forni Avoltri", ids: ["FVG_61_23"] },
+      { n: "Fusine Alpe del lago", ids: ["FVG_63_23"] },
+      { n: "Isola Sant'Andrea - DWRG2", ids: ["FVG_576_50", "FVG_576_51"] },
+      { n: "Largo di Grado - DWRG1", ids: ["FVG_575_50", "FVG_575_51"] },
+      { n: "Livinal Lunc", ids: ["FVG_541_23"] },
+      { n: "Malga Acomizza", ids: ["FVG_82_23"] },
+      { n: "Malga Plotta", ids: ["FVG_84_23"] },
+      { n: "Paluzza", ids: ["FVG_105_23"] },
+      { n: "Passo della Mauria", ids: ["FVG_604_23"] },
+      { n: "Passo Pramollo", ids: ["FVG_108_23"] },
+      { n: "Passo Predil", ids: ["FVG_109_23"] },
+      { n: "Paularo", ids: ["FVG_110_23"] },
+      { n: "Pontebba T. P.", ids: ["FVG_127_23"] },
+      { n: "Pramosio", ids: ["FVG_136_23"] },
+      { n: "Prescudin", ids: ["FVG_142_23"] },
+      { n: "Ravascletto", ids: ["FVG_145_23"] },
+      { n: "Rifugio Maniago", ids: ["FVG_149_23"] },
+      { n: "Rifugio Pordenone", ids: ["FVG_151_23"] },
+      { n: "Sella Chianzutan", ids: ["FVG_166_23"] },
+      { n: "Sella di Sompdogna", ids: ["FVG_167_23"] },
+      { n: "Tramonti di Sotto", ids: ["FVG_184_23"] },
+      { n: "Val dei Sass NIVO", ids: ["FVG_611_23"] },
+      { n: "Val Saisera", ids: ["FVG_609_23"] }
+    ]
+  }
+};
+
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 }
 function asObject(value) { return value && typeof value === "object" && !Array.isArray(value) ? value : {}; }
 function cleanText(value) { return String(value ?? "").replace(/\s+/g, " ").trim(); }
 function htmlEscape(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "'" })[ch]);
 }
 function adminIds(env) {
   const ids = new Set([INITIAL_ADMIN_ID]);
@@ -56,7 +511,10 @@ async function isAuthorized(env, id) {
   if (adminIds(env).has(String(id))) return true;
   return (await readRaw(env, authKey(id))) === "1";
 }
-async function authorize(env, id) { await writeRaw(env, authKey(id), "1"); }
+async function authorize(env, id) {
+  await writeRaw(env, authKey(id), "1");
+  await env.DB.prepare("DELETE FROM bot_data WHERE key = ?1").bind("access_request:" + id).run();
+}
 async function revoke(env, id) {
   if (adminIds(env).has(String(id))) return false;
   await writeRaw(env, authKey(id), "0");
@@ -74,7 +532,7 @@ async function listUsers(env) {
 async function sendTelegram(env, chatId, text, replyMarkup = null) {
   const source = String(text || " ");
   for (let i = 0; i < source.length; i += 3700) {
-    const response = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_TOKEN + "/sendMessage", {
+    const response = await fetch("https://telegram.org" + env.TELEGRAM_TOKEN + "/sendMessage", {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ chat_id: String(chatId), text: source.slice(i, i + 3700), parse_mode: "HTML", disable_web_page_preview: true, ...(i === 0 && replyMarkup ? { reply_markup: replyMarkup } : {}) }),
     });
@@ -84,56 +542,618 @@ async function sendTelegram(env, chatId, text, replyMarkup = null) {
 }
 async function answerCallback(env, callbackId, text = "") {
   if (!callbackId) return;
-  await fetch("https://api.telegram.org/bot" + env.TELEGRAM_TOKEN + "/answerCallbackQuery", {
+  await fetch("https://telegram.org" + env.TELEGRAM_TOKEN + "/answerCallbackQuery", {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ callback_query_id: callbackId, text: text || undefined }),
   });
 }
+
+/* NOTIFICA RICHIESTE DI ACCESSO */
+async function notifyAccessRequest(env, user) {
+  const id = String(user?.id ?? "");
+  if (!validTelegramId(id)) return;
+
+  const key = "access_request:" + id;
+  const previous = await readJson(env, key, null);
+  if (previous?.status === "pending" && previous?.notified === true) return;
+
+  const firstName = cleanText(user?.first_name || "");
+  const lastName = cleanText(user?.last_name || "");
+  const username = cleanText(user?.username || "");
+  const fullName = [firstName, lastName].filter(Boolean).join(" ") || "Nome non disponibile";
+
+  const message =
+    "🔔 <b>Nuova richiesta di accesso</b>\n\n" +
+    "👤 Nome: " + htmlEscape(fullName) + "\n" +
+    "🔹 Username: " + (username ? "@" + htmlEscape(username) : "non disponibile") + "\n" +
+    "🆔 ID Telegram: <code>" + id + "</code>\n\n" +
+    "Per autorizzarlo, invia al bot:\n<code>/autorizza " + id + "</code>";
+
+  let notified = false;
+  for (const adminId of adminIds(env)) {
+    try {
+      await sendTelegram(env, adminId, message);
+      notified = true;
+    } catch (error) {
+      console.error("Impossibile notificare l'amministratore " + adminId + ":", error?.message || error);
+    }
+  }
+
+  await writeJson(env, key, {
+    status: "pending",
+    notified,
+    requested_at: previous?.requested_at || new Date().toISOString(),
+    telegram_id: id,
+    username: username || null,
+    name: fullName
+  });
+}
+
+/* GESTIONE SOGLIE */
 function parseThresholds(text) {
   const parts = cleanText(text).split(" ");
-  if (parts.length !== 3) return null;
+  if (![3, 4, 5].includes(parts.length)) return null;
+
   const values = parts.map((part) => {
-    if (part === "-" || part.toLowerCase() === "default") return part.toLowerCase();
+    const token = part.toLowerCase();
+    if (part === "-" || token === "default") return token;
     if (!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(part)) return null;
     const n = Number(part.replace(",", "."));
     return Number.isFinite(n) ? n : null;
   });
+
   if (values.some((v) => v === null)) return null;
-  const numeric = values.filter((v) => typeof v === "number");
-  for (let i = 1; i < numeric.length; i++) if (numeric[i - 1] >= numeric[i]) return null;
+
+  const alertValues = values
+    .slice(0, values.length === 5 ? 4 : values.length)
+    .filter((v) => typeof v === "number");
+
+  for (let i = 1; i < alertValues.length; i++) {
+    if (alertValues[i - 1] >= alertValues[i]) return null;
+  }
+
+  if (
+    values.length === 5 &&
+    typeof values[0] === "number" &&
+    typeof values[4] === "number" &&
+    values[4] >= values[0]
+  ) return null;
+
   return values;
 }
+
 function setOverrides(custom, station, values) {
-  const current = custom[station] && typeof custom[station] === "object" ? { ...custom[station] } : (custom[station] !== undefined ? { s1: custom[station] } : {});
-  ["s1", "s2", "s3"].forEach((key, i) => {
+  const current = custom[station] && typeof custom[station] === "object"
+    ? { ...custom[station] }
+    : (custom[station] !== undefined ? { s1: custom[station] } : {});
+
+  const keys = values.length === 5
+    ? ["s1", "s2", "s3", "s4", "s0"]
+    : values.length === 4
+      ? ["s1", "s2", "s3", "s4"]
+      : ["s1", "s2", "s3"];
+
+  keys.forEach((key, i) => {
     if (values[i] === "default") delete current[key];
     else if (values[i] !== "-") current[key] = values[i];
   });
+
   if (Object.keys(current).length) custom[station] = current;
   else delete custom[station];
 }
+
 function thresholdText(value) {
   const n = Number(value);
-  return value === undefined || value === null || value === "" || !Number.isFinite(n) ? "N.D." : n.toFixed(2) + " m";
+  return value === undefined || value === null || value === "" || !Number.isFinite(n)
+    ? "N.D."
+    : n.toFixed(2) + " m";
 }
+
 function helpText() {
-  return "<b>Comandi disponibili</b>\n/aggiungi nome — aggiunge un filtro\n/rimuovi nome — rimuove un filtro\n/soglia Nome stazione 1.20 1.80 2.30 — personalizza le soglie\n/lista — mostra filtri e soglie\n/tutte — monitora tutte le stazioni\n/stato — riepilogo dell'archivio condiviso\n/annulla — annulla l'operazione in corso\n\nIl bot è indipendente e non sostituisce le allerte ufficiali.";
+  return "<b>Comandi disponibili</b>\n" +
+    "/aggiungi — naviga per regione, categoria e corso d'acqua\n" +
+    "/rimuovi — rimuove un filtro attivo\n" +
+    "/soglia — imposta S1, S2, S3, S4 e S0 (rientro) per stazione\n" +
+    "/lista — mostra filtri e soglie per regione\n" +
+    "/tutte — monitora tutte le stazioni\n" +
+    "/stato — riepilogo livelli idrometrici per regione\n" +
+    "/annulla — annulla l'operazione in corso\n\n" +
+    "Il bot è indipendente e non sostituisce le allerte ufficiali.";
 }
 
-function regionLabel(r) { return r === "VEN" ? "PROTEZIONE CIVILE\nREGIONE DEL VENETO" : "PROTEZIONE CIVILE\nREGIONE AUTONOMA FRIULI VENEZIA GIULIA"; }
-function regionMatch(k,r,region) { if (!region) return true; if (k.startsWith(region+"_")) return true; const x=cleanText((r?.nome||"")+" "+(r?.corpo_idrico||"")); return region==="VEN" && k.startsWith("FVG_") && (/\(\s*PN\s*\)|\bPordenone\b|\bMeduna\b|\bTagliamento\b/i.test(x)); }
-function stationCatalog(state,region) { const m=new Map(); for(const [k,r] of Object.entries(asObject(state))) { if(!r||typeof r!=="object"||!regionMatch(k,r,region)) continue; const n=cleanText(r.nome||""),b=cleanText(r.corpo_idrico||""); if(!n) continue; const id=n.toLocaleLowerCase("it")+"|"+b.toLocaleLowerCase("it"); if(!m.has(id)) m.set(id,{stateKey:k,station:cleanText(n+" "+b),label:b&&b.toLocaleLowerCase("it")!==n.toLocaleLowerCase("it")?n+" — "+b:n}); } return [...m.values()].sort((a,b)=>a.label.localeCompare(b.label,"it")); }
-async function regionalMenu(env,mode) { const state=await readJson(env,"state",{}); if(!stationCatalog(state,"VEN").length&&!stationCatalog(state,"FVG").length) return {text:"Archivio stazioni non ancora disponibile.",reply_markup:null}; const titles={status:"📊 Seleziona la regione per lo stato",list:"📋 Seleziona la regione per filtri e soglie",add:"➕ Seleziona la regione per aggiungere stazioni",remove:"➖ Seleziona la regione per rimuovere filtri",threshold:"📏 Seleziona la regione per personalizzare le soglie"}; return {text:"<b>"+titles[mode]+"</b>",reply_markup:{inline_keyboard:[[{text:"PROTEZIONE CIVILE\nREGIONE DEL VENETO",callback_data:"cmd:"+mode+":VEN"}],[{text:"PROTEZIONE CIVILE\nREGIONE AUTONOMA FRIULI VENEZIA GIULIA",callback_data:"cmd:"+mode+":FVG"}],[{text:"✖️ Annulla",callback_data:"menucancel"}]]}}; }
-async function stationMenu(env,prefs,mode,region,page) { const state=await readJson(env,"state",{}),all=stationCatalog(state,region),size=8,pages=Math.max(1,Math.ceil(all.length/size)),p=Math.min(Math.max(0,page),pages-1),items=all.slice(p*size,(p+1)*size); if(!all.length)return{text:"Nessuna stazione disponibile per "+regionLabel(region)+".",reply_markup:{inline_keyboard:[[{text:"⬅️ Regioni",callback_data:"menuback:"+mode}]]}}; const rows=items.map(x=>[{text:x.label.slice(0,58),callback_data:(mode==="threshold"?"thsel:":"addsel:")+x.stateKey}]); const nav=[]; if(p)nav.push({text:"◀️ Indietro",callback_data:"stationpage:"+mode+":"+region+":"+(p-1)}); if(p<pages-1)nav.push({text:"Avanti ▶️",callback_data:"stationpage:"+mode+":"+region+":"+(p+1)}); if(nav.length)rows.push(nav); rows.push([{text:"⬅️ Regioni",callback_data:"menuback:"+mode},{text:"✖️ Annulla",callback_data:"menucancel"}]); return {text:"<b>"+(mode==="threshold"?"📏 Soglie personalizzate — ":"➕ Aggiungi stazione — ")+regionLabel(region)+"</b>\nSeleziona la stazione ("+(p+1)+"/"+pages+").",reply_markup:{inline_keyboard:rows}}; }
-async function menuCallback(env,data,prefs) { if(data==="menucancel"){prefs.pending_cmd="";prefs.pending_staz="";return{text:"Operazione annullata.",reply_markup:null};} const c=/^cmd:(status|list|add|remove|threshold):(VEN|FVG)$/.exec(data); if(c){const [,mode,region]=c;if(mode==="status")return{text:await regionalStatus(env,prefs,region),reply_markup:null};if(mode==="list")return{text:await regionalList(env,prefs,region),reply_markup:null};if(mode==="remove")return await removeMenu(env,prefs,region,0);return await stationMenu(env,prefs,mode,region,0);} const b=/^menuback:(status|list|add|remove|threshold)$/.exec(data);if(b)return regionalMenu(env,b[1]);const p=/^stationpage:(add|threshold):(VEN|FVG):(\d+)$/.exec(data);if(p)return stationMenu(env,prefs,p[1],p[2],Number(p[3]));const a=/^addsel:([A-Za-z0-9_-]{1,48})$/.exec(data);if(a){const r=asObject(await readJson(env,"state",{}))[a[1]];if(!r)return{text:"Stazione non più presente.",reply_markup:null};const name=cleanText((r.nome||"")+" "+(r.corpo_idrico||""));prefs.filtri=Array.isArray(prefs.filtri)?prefs.filtri:[];if(!prefs.filtri.some(x=>cleanText(x).toLocaleLowerCase("it")===name.toLocaleLowerCase("it")))prefs.filtri.push(name);return{text:"✅ Aggiunta al monitoraggio: <b>"+htmlEscape(name)+"</b>.",reply_markup:null};}const rp=/^removepage:(VEN|FVG):(\d+)$/.exec(data);if(rp)return removeMenu(env,prefs,rp[1],Number(rp[2]));const rm=/^rmfilter:(\d+)$/.exec(data);if(rm){const i=Number(rm[1]);if(!Number.isInteger(i)||i<0||i>=(prefs.filtri||[]).length)return{text:"Filtro non più disponibile.",reply_markup:null};const gone=prefs.filtri.splice(i,1)[0];return{text:"🗑️ Filtro rimosso: <b>"+htmlEscape(gone)+"</b>.",reply_markup:null};}const t=/^thsel:([A-Za-z0-9_-]{1,48})$/.exec(data);if(t){const r=asObject(await readJson(env,"state",{}))[t[1]];if(!r)return{text:"Stazione non più presente.",reply_markup:null};prefs.pending_cmd="soglia_valori";prefs.pending_staz=cleanText((r.nome||"")+" "+(r.corpo_idrico||""));return{text:"📏 <b>"+htmlEscape(prefs.pending_staz)+"</b>\nInserisci guardia, arancione e rossa (es. <code>1.20 1.80 2.30</code>). Usa - per lasciare invariata una soglia e default per ripristinarla.",reply_markup:null};}return{text:"Selezione non riconosciuta. Usa /help.",reply_markup:null}; }
+/* NAVIGAZIONE AD ALBERO E RISOLUZIONE RECORD IDROMETRI */
+function regionLabel(r) {
+  return REGION_META[r]?.label || r;
+}
 
+function getAllStationsForRegion(region) {
+  const tree = MENU_TREE[region];
+  if (!tree) return [];
+  const out = [];
+  for (const cat of CAT_ORDER) {
+    if (cat === "FIUMI") {
+      for (const river of tree.FIUMI || []) {
+        for (const st of river.s || []) out.push({ ...st, cat, river: river.c });
+      }
+    } else {
+      for (const st of tree[cat] || []) out.push({ ...st, cat, river: null });
+    }
+  }
+  return out;
+}
 
-async function removeMenu(env,prefs,region,page){const state=await readJson(env,"state",{}),records=Object.entries(asObject(state)).filter(([k,r])=>regionMatch(k,r,region)).map(([,r])=>r),entries=(prefs.filtri||[]).map((v,i)=>({v:String(v),i})).filter(x=>records.some(r=>cleanText([r.nome||"",r.corpo_idrico||"",r.sensore||""].join(" ")).toLocaleLowerCase("it").includes(cleanText(x.v).toLocaleLowerCase("it")))),size=8,pages=Math.max(1,Math.ceil(entries.length/size)),p=Math.min(Math.max(0,page),pages-1),items=entries.slice(p*size,(p+1)*size);if(!entries.length)return{text:"Nessun filtro attivo per "+regionLabel(region)+".",reply_markup:{inline_keyboard:[[{text:"⬅️ Regioni",callback_data:"menuback:remove"}]]}};const rows=items.map(x=>[{text:x.v.slice(0,58),callback_data:"rmfilter:"+x.i}]),nav=[];if(p)nav.push({text:"◀️ Indietro",callback_data:"removepage:"+region+":"+(p-1)});if(p<pages-1)nav.push({text:"Avanti ▶️",callback_data:"removepage:"+region+":"+(p+1)});if(nav.length)rows.push(nav);rows.push([{text:"⬅️ Regioni",callback_data:"menuback:remove"},{text:"✖️ Annulla",callback_data:"menucancel"}]);return{text:"<b>➖ Filtri attivi — "+regionLabel(region)+"</b>\nScegli il filtro da rimuovere ("+(p+1)+"/"+pages+").",reply_markup:{inline_keyboard:rows}};}
+function measurementTimestamp(raw) {
+  const value = cleanText(raw || "");
+  if (!value) return null;
+  const iso = Date.parse(value);
+  if (Number.isFinite(iso)) return iso;
+  const m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/.exec(value);
+  if (!m) return null;
+  const day = Number(m[1]), month = Number(m[2]) - 1;
+  let year = Number(m[3]);
+  if (year < 100) year += year >= 70 ? 1900 : 2000;
+  const hour = Number(m[4] || 0), minute = Number(m[5] || 0), second = Number(m[6] || 0);
+  const wall = Date.UTC(year, month, day, hour, minute, second);
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Rome", timeZoneName: "shortOffset" }).formatToParts(new Date(wall));
+  const zone = parts.find((x) => x.type === "timeZoneName")?.value || "GMT+1";
+  const off = /^GMT([+-])(\d{1,2})(?::(\d{2}))?$/.exec(zone);
+  const offset = off ? (off[1] === "-" ? -1 : 1) * (Number(off[2]) * 60 + Number(off[3] || 0)) : 60;
+  return wall - offset * 60000;
+}
 
-function measurementTimestamp(raw){const value=cleanText(raw||"");if(!value)return null;const iso=Date.parse(value);if(Number.isFinite(iso))return iso;const m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/.exec(value);if(!m)return null;const day=Number(m[1]),month=Number(m[2])-1;let year=Number(m[3]);if(year<100)year+=year>=70?1900:2000;const hour=Number(m[4]||0),minute=Number(m[5]||0),second=Number(m[6]||0),wall=Date.UTC(year,month,day,hour,minute,second);const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Rome",timeZoneName:"shortOffset"}).formatToParts(new Date(wall));const zone=parts.find(x=>x.type==="timeZoneName")?.value||"GMT+1",off=/^GMT([+-])(\d{1,2})(?::(\d{2}))?$/.exec(zone);const offset=off?(off[1]==="-"?-1:1)*(Number(off[2])*60+Number(off[3]||0)):60;return wall-offset*60000;}
-async function regionalStatus(env,prefs,region){const state=await readJson(env,"state",{}),latest=new Map();for(const [k,r] of Object.entries(asObject(state))){if(!r||typeof r!=="object"||!regionMatch(k,r,region))continue;const label=cleanText((r.nome||"")+"|"+(r.corpo_idrico||"")).toLocaleLowerCase("it"),hay=cleanText([r.nome||"",r.corpo_idrico||"",r.sensore||""].join(" ")).toLocaleLowerCase("it");if((prefs.filtri||[]).length&&!prefs.filtri.some(x=>hay.includes(cleanText(x).toLocaleLowerCase("it"))))continue;const t=measurementTimestamp(r.ora),old=latest.get(label);if(!old||(Number.isFinite(t)&&(!Number.isFinite(old.t)||t>old.t)))latest.set(label,{r,t});}const rows=[...latest.values()].sort((a,b)=>cleanText(a.r.nome).localeCompare(cleanText(b.r.nome),"it")).slice(0,100).map(({r})=>"• 🟢 <b>"+htmlEscape(r.nome||"Stazione")+"</b>: <b>"+htmlEscape(r.val??"N.D.")+" m</b> — "+htmlEscape(r.ora||"orario non disponibile"));return"<b>📊 Stato monitoraggio — "+regionLabel(region)+"</b>\n<i>Ultime misure archiviate, non in tempo reale; il simbolo non indica sicurezza.</i>\n\n"+(rows.join("\n")||"Nessuna misura corrisponde ai filtri.");}
-async function regionalList(env,prefs,region){const state=await readJson(env,"state",{}),stations=stationCatalog(state,region),filters=prefs.filtri||[],custom=asObject(prefs.soglie_manuali),lines=["<b>📋 Elenco — "+regionLabel(region)+"</b>","Stazioni disponibili: <b>"+stations.length+"</b>","Filtri attivi: "+(filters.length?filters.map(htmlEscape).join(", "):"nessuno (tutte le stazioni)")];const keys=stations.map(x=>x.station.toLocaleLowerCase("it")),overrides=Object.entries(custom).filter(([k])=>keys.some(x=>x===cleanText(k).toLocaleLowerCase("it")||x.includes(cleanText(k).toLocaleLowerCase("it"))));lines.push(overrides.length?"<b>Soglie personalizzate:</b>\n"+overrides.map(([k,v])=>"• "+htmlEscape(k)+": guardia "+thresholdText(v?.s1??v)+", arancione "+thresholdText(v?.s2)+", rossa "+thresholdText(v?.s3)).join("\n"):"Soglie personalizzate: nessuna.");return lines.join("\n\n");}
+function resolveBestRecord(state, stationItem) {
+  const stateObj = asObject(state);
+  const ids = stationItem.aliasOf ? [stationItem.aliasOf] : (stationItem.ids || []);
+  let best = null;
+  let bestTs = -Infinity;
 
+  for (const id of ids) {
+    const rec = stateObj[id];
+    if (!rec || typeof rec !== "object") continue;
+    const ts = measurementTimestamp(rec.ora);
+    const score = Number.isFinite(ts) ? ts : -Infinity;
+    if (!best || score > bestTs) {
+      best = { id, rec };
+      bestTs = score;
+    }
+  }
+  return best;
+}
+
+function formatHydrometerOutput(stationItem, resolved, customThresholds = {}) {
+  const lines = ["📍 <b>" + htmlEscape(stationItem.n) + "</b>"];
+  if (stationItem.river) lines.push("🌊 Corso d'acqua: <b>" + htmlEscape(stationItem.river) + "</b>");
+  else lines.push("📂 Categoria: <b>" + htmlEscape(stationItem.cat) + "</b>");
+
+  if (!resolved || !resolved.rec) {
+    lines.push("📏 Livello idrometrico: <i>dato non presente nell'archivio corrente</i>");
+    return lines.join("\n");
+  }
+
+  const r = resolved.rec;
+  const valNum = Number(r.val);
+  const valStr = (r.val !== undefined && r.val !== null && Number.isFinite(valNum))
+    ? valNum.toFixed(2) + " m"
+    : htmlEscape(String(r.val ?? "N.D."));
+
+  lines.push("📏 Livello rilevato: <b>" + valStr + "</b>");
+  if (r.sensore) lines.push("📡 Sensore: " + htmlEscape(r.sensore));
+  lines.push("🕒 Aggiornamento: " + htmlEscape(r.ora || "orario non disponibile"));
+
+  const lookupName = cleanText((r.nome || "") + " " + (r.corpo_idrico || "")).toLocaleLowerCase("it");
+  const menuName = cleanText(stationItem.n).toLocaleLowerCase("it");
+  let userTh = null;
+  for (const [k, v] of Object.entries(asObject(customThresholds))) {
+    const kl = cleanText(k).toLocaleLowerCase("it");
+    if (kl === menuName || kl === lookupName || lookupName.includes(kl) || menuName.includes(kl)) {
+      userTh = v;
+      break;
+    }
+  }
+
+  const s1 = userTh?.s1 ?? r.s1;
+  const s2 = userTh?.s2 ?? r.s2;
+  const s3 = userTh?.s3 ?? r.s3;
+  const s4 = userTh?.s4 ?? r.s4;
+  const s0 = userTh?.s0 ?? r.s0;
+
+  if ([s1, s2, s3, s4, s0].some((x) => x !== null && x !== undefined && x !== "")) {
+    lines.push(
+      "⚠️ Soglie: S1 " + thresholdText(s1) +
+      " | S2 " + thresholdText(s2) +
+      " | S3 " + thresholdText(s3) +
+      " | S4 " + thresholdText(s4) +
+      " | S0 " + thresholdText(s0)
+    );
+  }
+  return lines.join("\n");
+}
+function getStationByPath(region, catIdx, subIdx, stIdx) {
+  const tree = MENU_TREE[region];
+  const cat = CAT_ORDER[catIdx];
+  if (!tree || !cat) return null;
+  if (cat === "FIUMI") {
+    const river = (tree.FIUMI || [])[subIdx];
+    if (!river) return null;
+    const st = (river.s || [])[stIdx];
+    return st ? { ...st, cat, river: river.c } : null;
+  } else {
+    const st = (tree[cat] || [])[stIdx];
+    return st ? { ...st, cat, river: null } : null;
+  }
+}
+
+async function regionalMenu(env, mode) {
+  const titles = {
+    status: "📊 Seleziona la regione per lo stato idrometri",
+    list: "📋 Seleziona la regione per filtri e soglie",
+    add: "➕ Seleziona la regione per aggiungere stazioni",
+    remove: "➖ Seleziona la regione per rimuovere filtri",
+    threshold: "📏 Seleziona la regione per personalizzare le soglie"
+  };
+  return {
+    text: "<b>" + titles[mode] + "</b>",
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: "REGIONE VENETO", callback_data: "reg:" + mode + ":VEN" }],
+        [{ text: "REGIONE AUTONOMA FRIULI VENEZIA GIULIA", callback_data: "reg:" + mode + ":FVG" }],
+        [{ text: "✖️ Annulla", callback_data: "menucancel" }]
+      ]
+    }
+  };
+}
+
+function categoryMenu(mode, region) {
+  const tree = MENU_TREE[region];
+  const rows = [];
+  CAT_ORDER.forEach((cat, idx) => {
+    const list = tree[cat] || [];
+    if (!list.length) return;
+    const count = cat === "FIUMI"
+      ? list.reduce((acc, r) => acc + (r.s?.length || 0), 0)
+      : list.length;
+    rows.push([{ text: cat + " (" + count + ")", callback_data: "cat:" + mode + ":" + region + ":" + idx + ":0" }]);
+  });
+  rows.push([
+    { text: "⬅️ Regioni", callback_data: "menuback:" + mode },
+    { text: "✖️ Annulla", callback_data: "menucancel" }
+  ]);
+  const header = mode === "threshold" ? "📏 Soglie personalizzate" : "➕ Aggiungi stazione";
+  return {
+    text: "<b>" + header + " — " + regionLabel(region) + "</b>\nSeleziona la categoria:",
+    reply_markup: { inline_keyboard: rows }
+  };
+}
+
+function riverMenu(mode, region, catIdx, page) {
+  const rivers = MENU_TREE[region]?.FIUMI || [];
+  const size = 10;
+  const pages = Math.max(1, Math.ceil(rivers.length / size));
+  const p = Math.min(Math.max(0, page), pages - 1);
+  const slice = rivers.slice(p * size, (p + 1) * size);
+
+  const rows = [];
+  for (let i = 0; i < slice.length; i += 2) {
+    const row = [];
+    const r1 = slice[i];
+    const idx1 = p * size + i;
+    row.push({ text: r1.c + " (" + r1.s.length + ")", callback_data: "riv:" + mode + ":" + region + ":" + catIdx + ":" + idx1 + ":0" });
+    if (slice[i + 1]) {
+      const r2 = slice[i + 1];
+      const idx2 = p * size + i + 1;
+      row.push({ text: r2.c + " (" + r2.s.length + ")", callback_data: "riv:" + mode + ":" + region + ":" + catIdx + ":" + idx2 + ":0" });
+    }
+    rows.push(row);
+  }
+
+  const nav = [];
+  if (p > 0) nav.push({ text: "◀️ Indietro", callback_data: "cat:" + mode + ":" + region + ":" + catIdx + ":" + (p - 1) });
+  if (p < pages - 1) nav.push({ text: "Avanti ▶️", callback_data: "cat:" + mode + ":" + region + ":" + catIdx + ":" + (p + 1) });
+  if (nav.length) rows.push(nav);
+
+  rows.push([
+    { text: "⬅️ Categorie", callback_data: "reg:" + mode + ":" + region },
+    { text: "✖️ Annulla", callback_data: "menucancel" }
+  ]);
+
+  const header = mode === "threshold" ? "📏 Soglie personalizzate" : "➕ Aggiungi stazione";
+  return {
+    text: "<b>" + header + " — " + regionLabel(region) + "</b>\nCategoria: <b>FIUMI</b>\nSeleziona il corso d'acqua (" + (p + 1) + "/" + pages + "):",
+    reply_markup: { inline_keyboard: rows }
+  };
+}
+
+function stationListMenu(mode, region, catIdx, subIdx, page) {
+  const cat = CAT_ORDER[catIdx];
+  const isRiver = cat === "FIUMI";
+  const riverObj = isRiver ? (MENU_TREE[region]?.FIUMI || [])[subIdx] : null;
+  const stations = isRiver ? (riverObj?.s || []) : (MENU_TREE[region]?.[cat] || []);
+
+  const size = 8;
+  const pages = Math.max(1, Math.ceil(stations.length / size));
+  const p = Math.min(Math.max(0, page), pages - 1);
+  const slice = stations.slice(p * size, (p + 1) * size);
+
+  const rows = slice.map((st, i) => {
+    const stIdx = p * size + i;
+    const action = mode === "threshold" ? "thsel" : "addsel";
+    return [{
+      text: st.n.slice(0, 60),
+      callback_data: action + ":" + region + ":" + catIdx + ":" + subIdx + ":" + stIdx
+    }];
+  });
+
+  const nav = [];
+  if (p > 0) {
+    nav.push({
+      text: "◀️ Indietro",
+      callback_data: isRiver
+        ? "riv:" + mode + ":" + region + ":" + catIdx + ":" + subIdx + ":" + (p - 1)
+        : "cat:" + mode + ":" + region + ":" + catIdx + ":" + (p - 1)
+    });
+  }
+  if (p < pages - 1) {
+    nav.push({
+      text: "Avanti ▶️",
+      callback_data: isRiver
+        ? "riv:" + mode + ":" + region + ":" + catIdx + ":" + subIdx + ":" + (p + 1)
+        : "cat:" + mode + ":" + region + ":" + catIdx + ":" + (p + 1)
+    });
+  }
+  if (nav.length) rows.push(nav);
+
+  const backBtn = isRiver
+    ? { text: "⬅️ Corsi d'acqua", callback_data: "cat:" + mode + ":" + region + ":" + catIdx + ":" + Math.floor(subIdx / 10) }
+    : { text: "⬅️ Categorie", callback_data: "reg:" + mode + ":" + region };
+
+  rows.push([backBtn, { text: "✖️ Annulla", callback_data: "menucancel" }]);
+
+  const header = mode === "threshold" ? "📏 Soglie personalizzate" : "➕ Aggiungi stazione";
+  const subTitle = isRiver ? "Corso d'acqua: <b>" + htmlEscape(riverObj?.c || "") + "</b>" : "Categoria: <b>" + htmlEscape(cat) + "</b>";
+
+  return {
+    text: "<b>" + header + " — " + regionLabel(region) + "</b>\n" + subTitle + "\nSeleziona la stazione (" + (p + 1) + "/" + pages + "):",
+    reply_markup: { inline_keyboard: rows }
+  };
+}
+async function menuCallback(env, data, prefs) {
+  if (data === "menucancel") {
+    prefs.pending_cmd = "";
+    prefs.pending_staz = "";
+    return { text: "Operazione annullata.", reply_markup: null };
+  }
+
+  const backMatch = /^menuback:(status|list|add|remove|threshold)$/.exec(data);
+  if (backMatch) return regionalMenu(env, backMatch[1]);
+
+  const regMatch = /^reg:(status|list|add|remove|threshold):(VEN|FVG)$/.exec(data);
+  if (regMatch) {
+    const [, mode, region] = regMatch;
+    if (mode === "status") return { text: await regionalStatus(env, prefs, region), reply_markup: null };
+    if (mode === "list") return { text: await regionalList(env, prefs, region), reply_markup: null };
+    if (mode === "remove") return await removeMenu(env, prefs, region, 0);
+    return categoryMenu(mode, region);
+  }
+
+  const catMatch = /^cat:(add|threshold):(VEN|FVG):(\d+):(\d+)$/.exec(data);
+  if (catMatch) {
+    const [, mode, region, catStr, pageStr] = catMatch;
+    const catIdx = Number(catStr);
+    const page = Number(pageStr);
+    if (CAT_ORDER[catIdx] === "FIUMI") return riverMenu(mode, region, catIdx, page);
+    return stationListMenu(mode, region, catIdx, 0, page);
+  }
+
+  const rivMatch = /^riv:(add|threshold):(VEN|FVG):(\d+):(\d+):(\d+)$/.exec(data);
+  if (rivMatch) {
+    const [, mode, region, catStr, subStr, pageStr] = rivMatch;
+    return stationListMenu(mode, region, Number(catStr), Number(subStr), Number(pageStr));
+  }
+
+  const addMatch = /^addsel:(VEN|FVG):(\d+):(\d+):(\d+)$/.exec(data);
+  if (addMatch) {
+    const [, region, catStr, subStr, stStr] = addMatch;
+    const stItem = getStationByPath(region, Number(catStr), Number(subStr), Number(stStr));
+    if (!stItem) return { text: "Stazione non trovata nel catalogo.", reply_markup: null };
+
+    const state = await readJson(env, "state", {});
+    const resolved = resolveBestRecord(state, stItem);
+    const filterName = resolved?.rec?.nome ? cleanText(resolved.rec.nome) : cleanText(stItem.n);
+
+    prefs.filtri = Array.isArray(prefs.filtri) ? prefs.filtri : [];
+    if (!prefs.filtri.some((x) => cleanText(x).toLocaleLowerCase("it") === filterName.toLocaleLowerCase("it"))) {
+      prefs.filtri.push(filterName);
+    }
+
+    const hydroDetails = formatHydrometerOutput(stItem, resolved, prefs.soglie_manuali);
+    return {
+      text: "✅ <b>Stazione aggiunta al monitoraggio</b>\n\n" + hydroDetails,
+      reply_markup: null
+    };
+  }
+
+  const thMatch = /^thsel:(VEN|FVG):(\d+):(\d+):(\d+)$/.exec(data);
+  if (thMatch) {
+    const [, region, catStr, subStr, stStr] = thMatch;
+    const stItem = getStationByPath(region, Number(catStr), Number(subStr), Number(stStr));
+    if (!stItem) return { text: "Stazione non trovata nel catalogo.", reply_markup: null };
+
+    const state = await readJson(env, "state", {});
+    const resolved = resolveBestRecord(state, stItem);
+    const targetName = resolved?.rec?.nome ? cleanText(resolved.rec.nome) : cleanText(stItem.n);
+
+    prefs.pending_cmd = "soglia_valori";
+    prefs.pending_staz = targetName;
+
+    const hydroDetails = formatHydrometerOutput(stItem, resolved, prefs.soglie_manuali);
+    return {
+      text:
+        "📏 <b>Impostazione soglie idrometriche</b>\n\n" +
+        hydroDetails +
+        "\n\nInserisci le 5 soglie nell'ordine <code>S1 S2 S3 S4 S0</code> (es. <code>1.20 1.80 2.30 2.80 0.90</code>).\n" +
+        "S0 è la soglia di rientro e deve essere inferiore a S1. Usa <code>-</code> per lasciare invariata una soglia e <code>default</code> per ripristinarla.",
+      reply_markup: null
+    };
+  }
+
+  const rp = /^removepage:(VEN|FVG):(\d+)$/.exec(data);
+  if (rp) return removeMenu(env, prefs, rp[1], Number(rp[2]));
+
+  const rm = /^rmfilter:(\d+)$/.exec(data);
+  if (rm) {
+    const i = Number(rm[1]);
+    if (!Number.isInteger(i) || i < 0 || i >= (prefs.filtri || []).length) {
+      return { text: "Filtro non più disponibile.", reply_markup: null };
+    }
+    const gone = prefs.filtri.splice(i, 1)[0];
+    return { text: "🗑️ Filtro rimosso: <b>" + htmlEscape(gone) + "</b>.", reply_markup: null };
+  }
+
+  return { text: "Selezione non riconosciuta. Usa /help.", reply_markup: null };
+}
+async function removeMenu(env, prefs, region, page) {
+  const state = await readJson(env, "state", {});
+  const regionStations = getAllStationsForRegion(region);
+
+  const entries = (prefs.filtri || []).map((v, i) => ({ v: String(v), i })).filter((x) => {
+    const needle = cleanText(x.v).toLocaleLowerCase("it");
+    return regionStations.some((st) => {
+      if (cleanText(st.n).toLocaleLowerCase("it").includes(needle)) return true;
+      const res = resolveBestRecord(state, st);
+      if (!res?.rec) return false;
+      const hay = cleanText([res.rec.nome || "", res.rec.corpo_idrico || "", res.rec.sensore || ""].join(" ")).toLocaleLowerCase("it");
+      return hay.includes(needle);
+    });
+  });
+
+  const size = 8;
+  const pages = Math.max(1, Math.ceil(entries.length / size));
+  const p = Math.min(Math.max(0, page), pages - 1);
+  const items = entries.slice(p * size, (p + 1) * size);
+
+  if (!entries.length) {
+    return {
+      text: "Nessun filtro attivo per " + regionLabel(region) + ".",
+      reply_markup: { inline_keyboard: [[{ text: "⬅️ Regioni", callback_data: "menuback:remove" }]] }
+    };
+  }
+
+  const rows = items.map((x) => [{ text: x.v.slice(0, 58), callback_data: "rmfilter:" + x.i }]);
+  const nav = [];
+  if (p > 0) nav.push({ text: "◀️ Indietro", callback_data: "removepage:" + region + ":" + (p - 1) });
+  if (p < pages - 1) nav.push({ text: "Avanti ▶️", callback_data: "removepage:" + region + ":" + (p + 1) });
+  if (nav.length) rows.push(nav);
+  rows.push([
+    { text: "⬅️ Regioni", callback_data: "menuback:remove" },
+    { text: "✖️ Annulla", callback_data: "menucancel" }
+  ]);
+
+  return {
+    text: "<b>➖ Filtri attivi — " + regionLabel(region) + "</b>\nScegli il filtro da rimuovere (" + (p + 1) + "/" + pages + "):",
+    reply_markup: { inline_keyboard: rows }
+  };
+}
+
+async function regionalStatus(env, prefs, region) {
+  const state = await readJson(env, "state", {});
+  const stations = getAllStationsForRegion(region);
+  const filters = (prefs.filtri || []).map((f) => cleanText(f).toLocaleLowerCase("it")).filter(Boolean);
+  const custom = asObject(prefs.soglie_manuali);
+
+  const seenIds = new Set();
+  const matched = [];
+
+  for (const st of stations) {
+    const resolved = resolveBestRecord(state, st);
+    if (!resolved || !resolved.rec) continue;
+    if (seenIds.has(resolved.id)) continue;
+
+    const r = resolved.rec;
+    const hay = cleanText([st.n, st.river || "", r.nome || "", r.corpo_idrico || ""].join(" ")).toLocaleLowerCase("it");
+    if (filters.length && !filters.some((f) => hay.includes(f))) continue;
+
+    seenIds.add(resolved.id);
+    matched.push({ st, resolved });
+  }
+
+  matched.sort((a, b) => a.st.n.localeCompare(b.st.n, "it"));
+
+  const rows = matched.slice(0, 90).map(({ st, resolved }) => {
+    const r = resolved.rec;
+    const valNum = Number(r.val);
+    const valStr = (r.val !== undefined && r.val !== null && Number.isFinite(valNum))
+      ? valNum.toFixed(2) + " m"
+      : htmlEscape(String(r.val ?? "N.D."));
+
+    const menuName = cleanText(st.n).toLocaleLowerCase("it");
+    const recName = cleanText(r.nome || "").toLocaleLowerCase("it");
+    let userTh = null;
+    for (const [k, v] of Object.entries(custom)) {
+      const kl = cleanText(k).toLocaleLowerCase("it");
+      if (kl === menuName || kl === recName || recName.includes(kl)) { userTh = v; break; }
+    }
+
+    const s1 = userTh?.s1 ?? r.s1;
+    const s2 = userTh?.s2 ?? r.s2;
+    const s3 = userTh?.s3 ?? r.s3;
+    let icon = "🟢";
+    if (Number.isFinite(valNum)) {
+      if (Number.isFinite(Number(s3)) && valNum >= Number(s3)) icon = "🔴";
+      else if (Number.isFinite(Number(s2)) && valNum >= Number(s2)) icon = "🟠";
+      else if (Number.isFinite(Number(s1)) && valNum >= Number(s1)) icon = "🟡";
+    }
+
+    const riverTag = st.river ? " (" + htmlEscape(st.river) + ")" : "";
+    return "• " + icon + " <b>" + htmlEscape(st.n) + "</b>" + riverTag + ": <b>" + valStr + "</b> — " + htmlEscape(r.ora || "orario N.D.");
+  });
+
+  const extra = matched.length > 90 ? "\n\n<i>Mostrate le prime 90 stazioni su " + matched.length + ". Usa /aggiungi per filtrare.</i>" : "";
+  return (
+    "<b>📊 Stato idrometri — " + regionLabel(region) + "</b>\n" +
+    "<i>Ultime misure archiviate, non in tempo reale; il simbolo non indica sicurezza.</i>\n\n" +
+    (rows.join("\n") || "Nessuna misura corrisponde ai filtri attivi.") +
+    extra
+  );
+}
+
+async function regionalList(env, prefs, region) {
+  const state = await readJson(env, "state", {});
+  const stations = getAllStationsForRegion(region);
+  const filters = prefs.filtri || [];
+  const custom = asObject(prefs.soglie_manuali);
+
+  const lines = [
+    "<b>📋 Elenco — " + regionLabel(region) + "</b>",
+    "Stazioni in catalogo: <b>" + stations.length + "</b>",
+    "Filtri attivi: " + (filters.length ? filters.map(htmlEscape).join(", ") : "nessuno (tutte le stazioni)")
+  ];
+
+  const overrides = Object.entries(custom).filter(([k]) => {
+    const kl = cleanText(k).toLocaleLowerCase("it");
+    return stations.some((st) => {
+      if (cleanText(st.n).toLocaleLowerCase("it").includes(kl) || kl.includes(cleanText(st.n).toLocaleLowerCase("it"))) return true;
+      const res = resolveBestRecord(state, st);
+      return res?.rec?.nome && cleanText(res.rec.nome).toLocaleLowerCase("it").includes(kl);
+    });
+  });
+
+  lines.push(
+    overrides.length
+      ? "<b>Soglie personalizzate:</b>\n" +
+        overrides
+          .map(([k, v]) =>
+            "• <b>" + htmlEscape(k) + "</b>: S1 " + thresholdText(v?.s1 ?? v) +
+            ", S2 " + thresholdText(v?.s2) +
+            ", S3 " + thresholdText(v?.s3) +
+            ", S4 " + thresholdText(v?.s4) +
+            ", S0 (rientro) " + thresholdText(v?.s0)
+          )
+          .join("\n")
+      : "Soglie personalizzate: nessuna."
+  );
+  return lines.join("\n\n");
+}
+/* ELABORAZIONE COMANDI TESTUALI */
 async function processText(env, text, prefs) {
   const replies = [];
   const filters = Array.isArray(prefs.filtri) ? prefs.filtri : (prefs.filtri = []);
@@ -141,68 +1161,127 @@ async function processText(env, text, prefs) {
   prefs.soglie_manuali = custom;
   let pending = prefs.pending_cmd || "";
   let pendingStation = prefs.pending_staz || "";
+
   if (text === "/annulla") {
-    prefs.pending_cmd = ""; prefs.pending_staz = "";
+    prefs.pending_cmd = "";
+    prefs.pending_staz = "";
     return ["Operazione annullata."];
   }
   if (!text.startsWith("/") && pending === "aggiungi") {
-    if (!filters.some((x) => x.toLocaleLowerCase("it") === text.toLocaleLowerCase("it"))) { filters.push(text); replies.push("Filtro aggiunto: <b>" + htmlEscape(text) + "</b>."); }
-    else replies.push("Filtro già presente.");
+    if (!filters.some((x) => x.toLocaleLowerCase("it") === text.toLocaleLowerCase("it"))) {
+      filters.push(text);
+      replies.push("Filtro aggiunto: <b>" + htmlEscape(text) + "</b>.");
+    } else replies.push("Filtro già presente.");
     pending = "";
     prefs.pending_cmd = pending;
     return replies;
   }
   if (!text.startsWith("/") && pending === "rimuovi") {
     const next = filters.filter((x) => x.toLocaleLowerCase("it") !== text.toLocaleLowerCase("it"));
-    if (next.length < filters.length) { prefs.filtri = next; replies.push("Filtro rimosso: <b>" + htmlEscape(text) + "</b>."); }
-    else replies.push("Filtro non trovato.");
+    if (next.length < filters.length) {
+      prefs.filtri = next;
+      replies.push("Filtro rimosso: <b>" + htmlEscape(text) + "</b>.");
+    } else replies.push("Filtro non trovato.");
     pending = "";
     prefs.pending_cmd = pending;
     return replies;
   }
   if (!text.startsWith("/") && pending === "soglia_valori") {
     const values = parseThresholds(text);
-    if (!values) replies.push("Formato non valido. Inserisci tre soglie crescenti, ad es. 1.20 1.80 2.30.");
-    else { setOverrides(custom, pendingStation, values); pending = ""; pendingStation = ""; replies.push("Soglie aggiornate."); }
-    prefs.pending_cmd = pending; prefs.pending_staz = pendingStation;
+    if (!values) {
+      replies.push("Formato non valido. Inserisci <code>S1 S2 S3 S4 S0</code>, ad es. <code>1.20 1.80 2.30 2.80 0.90</code>. S1-S4 devono essere crescenti e S0 deve essere inferiore a S1.");
+    } else {
+      const targetName = pendingStation || "stazione";
+      setOverrides(custom, targetName, values);
+      const updated = custom[targetName];
+      pending = "";
+      pendingStation = "";
+      replies.push(
+        "✅ Soglie aggiornate per <b>" + htmlEscape(targetName) + "</b>:\n" +
+        (updated
+          ? "S1 " + thresholdText(updated.s1) + " | S2 " + thresholdText(updated.s2) + " | S3 " + thresholdText(updated.s3) + " | S4 " + thresholdText(updated.s4) + " | S0 " + thresholdText(updated.s0)
+          : "Ripristinate ai valori di default.")
+      );
+    }
+    prefs.pending_cmd = pending;
+    prefs.pending_staz = pendingStation;
     return replies;
   }
   if (!text.startsWith("/")) return replies;
+
   const parts = text.split(/\s+/);
   const command = parts.shift().toLowerCase().split("@")[0];
   const argument = parts.join(" ").trim();
+
   if (command === "/start" || command === "/help") {
-    prefs.pending_cmd = ""; prefs.pending_staz = ""; replies.push(helpText());
+    prefs.pending_cmd = "";
+    prefs.pending_staz = "";
+    replies.push(helpText());
   } else if (command === "/aggiungi") {
-    if (!argument) { pending = ""; replies.push(await regionalMenu(env, "add")); }
-    else if (filters.some((x) => x.toLocaleLowerCase("it") === argument.toLocaleLowerCase("it"))) replies.push("Filtro già presente.");
-    else { filters.push(argument); replies.push("Aggiunto: <b>" + htmlEscape(argument) + "</b>."); }
+    if (!argument) {
+      pending = "";
+      replies.push(await regionalMenu(env, "add"));
+    } else if (filters.some((x) => x.toLocaleLowerCase("it") === argument.toLocaleLowerCase("it"))) {
+      replies.push("Filtro già presente.");
+    } else {
+      filters.push(argument);
+      replies.push("Aggiunto: <b>" + htmlEscape(argument) + "</b>.");
+    }
   } else if (command === "/rimuovi") {
     const next = filters.filter((x) => x.toLocaleLowerCase("it") !== argument.toLocaleLowerCase("it"));
-    if (!argument) { pending = ""; replies.push(await regionalMenu(env, "remove")); }
-    else if (next.length === filters.length) replies.push("Filtro non trovato.");
-    else { prefs.filtri = next; replies.push("Rimosso: <b>" + htmlEscape(argument) + "</b>."); }
+    if (!argument) {
+      pending = "";
+      replies.push(await regionalMenu(env, "remove"));
+    } else if (next.length === filters.length) {
+      replies.push("Filtro non trovato.");
+    } else {
+      prefs.filtri = next;
+      replies.push("Rimosso: <b>" + htmlEscape(argument) + "</b>.");
+    }
   } else if (command === "/tutte") {
-    prefs.filtri = []; replies.push("Filtri azzerati: monitoraggio di tutte le stazioni.");
+    prefs.filtri = [];
+    replies.push("Filtri azzerati: monitoraggio di tutte le stazioni.");
   } else if (command === "/soglia") {
     const tokens = argument.split(/\s+/).filter(Boolean);
+    let parsed = null;
+
     if (tokens.length >= 4) {
-      const station = tokens.slice(0, -3).join(" ");
-      const values = parseThresholds(tokens.slice(-3).join(" "));
-      if (!values) replies.push("Uso: /soglia Nome stazione 1.20 1.80 2.30");
-      else { setOverrides(custom, station, values); replies.push("Soglie aggiornate per <b>" + htmlEscape(station) + "</b>."); }
+      const counts = new Array(5, 4, 3);
+      for (const count of counts) {
+        if (tokens.length <= count) continue;
+        const candidate = parseThresholds(tokens.slice(-count).join(" "));
+        const stationCandidate = tokens.slice(0, -count).join(" ").trim();
+        if (candidate && stationCandidate) {
+          parsed = { station: stationCandidate, values: candidate };
+          break;
+        }
+      }
+    }
+
+    if (parsed) {
+      setOverrides(custom, parsed.station, parsed.values);
+      replies.push("Soglie aggiornate per <b>" + htmlEscape(parsed.station) + "</b>.");
     } else if (argument) {
-      pending = "soglia_valori"; pendingStation = argument;
-      replies.push("Per <b>" + htmlEscape(argument) + "</b> inserisci guardia, arancione e rossa, ad es. 1.20 1.80 2.30.");
-    } else { pending = ""; replies.push(await regionalMenu(env, "threshold")); }
+      pending = "soglia_valori";
+      pendingStation = argument;
+      replies.push("Per <b>" + htmlEscape(argument) + "</b> inserisci <code>S1 S2 S3 S4 S0</code>, ad es. <code>1.20 1.80 2.30 2.80 0.90</code>. S0 è il rientro e deve essere inferiore a S1.");
+    } else {
+      pending = "";
+      replies.push(await regionalMenu(env, "threshold"));
+    }
   } else if (command === "/lista") {
     replies.push(await regionalMenu(env, "list"));
   } else if (command === "/stato") {
     replies.push(await regionalMenu(env, "status"));
-  } else replies.push("Comando non riconosciuto. Usa /help.");
-  prefs.pending_cmd = pending; prefs.pending_staz = pendingStation;
+  } else {
+    replies.push("Comando non riconosciuto. Usa /help.");
+  }
+
+  prefs.pending_cmd = pending;
+  prefs.pending_staz = pendingStation;
   return replies;
 }
+
 async function processAdminCommand(env, text) {
   const parts = text.split(/\s+/), command = parts[0], target = parts[1] || "";
   if (command === "/utenti") {
@@ -210,7 +1289,8 @@ async function processAdminCommand(env, text) {
     return "Utenti autorizzati (" + users.length + "):\n" + users.map((x) => "• <code>" + x + "</code>" + (adminIds(env).has(x) ? " (admin)" : "")).join("\n");
   }
   if (command === "/autorizza" && validTelegramId(target)) {
-    await authorize(env, target); return "Utente <code>" + target + "</code> autorizzato.";
+    await authorize(env, target);
+    return "Utente <code>" + target + "</code> autorizzato.";
   }
   if (command === "/revoca" && validTelegramId(target)) {
     if (!await revoke(env, target)) return "L'amministratore iniziale non può essere revocato.";
@@ -224,20 +1304,32 @@ async function handleTelegram(request, env) {
   const update = await request.json(), message = update.message, callback = update.callback_query;
   const from = message?.from || callback?.from, chat = message?.chat || callback?.message?.chat;
   const id = String(from?.id ?? "");
+
   if (!validTelegramId(id) || chat?.type !== "private" || String(chat.id) !== id) {
     if (callback?.id) await answerCallback(env, callback.id, "Sono ammesse solo chat private.");
     return jsonResponse({ ok: true, ignored: true });
   }
+
   if (!await isAuthorized(env, id)) {
-    if (callback?.id) await answerCallback(env, callback.id, "Utente non autorizzato");
-    else if (message?.text?.startsWith("/start")) await sendTelegram(env, chat.id, "Accesso non autorizzato. Contatta l'amministratore per richiedere l'abilitazione.");
+    if (callback?.id) {
+      await answerCallback(env, callback.id, "Utente non autorizzato");
+    } else if (message?.text?.startsWith("/start")) {
+      try {
+        await notifyAccessRequest(env, from);
+      } catch (error) {
+        console.error("Errore nella gestione della richiesta di accesso:", error?.stack || error);
+      }
+      await sendTelegram(env, chat.id, "Accesso non autorizzato. Contatta l'amministratore per richiedere l'abilitazione.");
+    }
     return jsonResponse({ ok: true, unauthorized: true });
   }
+
   const prefs = await getPrefs(env, id), updateId = Number(update.update_id || 0);
   if (updateId && updateId <= Number(prefs.last_update_id || 0)) {
     if (callback?.id) await answerCallback(env, callback.id);
     return jsonResponse({ ok: true, duplicate: true });
   }
+
   if (callback) {
     const reply = await menuCallback(env, cleanText(callback.data || ""), prefs);
     if (updateId) prefs.last_update_id = updateId;
@@ -246,15 +1338,21 @@ async function handleTelegram(request, env) {
     await sendTelegram(env, chat.id, reply.text, reply.reply_markup);
     return jsonResponse({ ok: true });
   }
+
   const text = cleanText(message?.text);
   if (!text) return jsonResponse({ ok: true, ignored: true });
   const replies = adminIds(env).has(id) && /^\/(autorizza|revoca|utenti)(?:\s|$)/i.test(text)
     ? [await processAdminCommand(env, text)] : await processText(env, text, prefs);
+
   if (updateId) prefs.last_update_id = updateId;
   await savePrefs(env, id, prefs);
-  for (const reply of replies) { if (typeof reply === "string") await sendTelegram(env, chat.id, reply); else if (reply && typeof reply === "object") await sendTelegram(env, chat.id, reply.text, reply.reply_markup || null); }
+  for (const reply of replies) {
+    if (typeof reply === "string") await sendTelegram(env, chat.id, reply);
+    else if (reply && typeof reply === "object") await sendTelegram(env, chat.id, reply.text, reply.reply_markup || null);
+  }
   return jsonResponse({ ok: true });
 }
+
 async function requireSyncAuth(request, env) {
   return Boolean(env.SYNC_SECRET) && (request.headers.get("authorization") || "") === "Bearer " + env.SYNC_SECRET;
 }
@@ -262,7 +1360,8 @@ async function registerWebhook(request, env) {
   if (!await requireSyncAuth(request, env)) return jsonResponse({ ok: false, error: "Non autorizzato" }, 401);
   if (!env.TELEGRAM_TOKEN || !env.WEBHOOK_SECRET) return jsonResponse({ ok: false, error: "Segreti Telegram mancanti" }, 500);
   const webhookUrl = new URL(request.url).origin + "/telegram";
-  const response = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_TOKEN + "/setWebhook", {
+  const endpoint = "https://" + "api.telegram.org/bot" + env.TELEGRAM_TOKEN + "/setWebhook";
+  const response = await fetch(endpoint, {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ url: webhookUrl, secret_token: env.WEBHOOK_SECRET, allowed_updates: ["message", "callback_query"], drop_pending_updates: false }),
   });
@@ -270,9 +1369,11 @@ async function registerWebhook(request, env) {
   if (!response.ok || !result.ok) return jsonResponse({ ok: false, telegram: result }, 502);
   return jsonResponse({ ok: true, webhook_url: webhookUrl });
 }
+
 async function internal(request, env, url) {
   if (!await requireSyncAuth(request, env)) return jsonResponse({ ok: false, error: "Non autorizzato" }, 401);
   const path = url.pathname;
+
   if (request.method === "GET" && path === "/internal/users") {
     const ids = await listUsers(env), users = [];
     for (const id of ids) users.push({ telegram_id: id, prefs: await getPrefs(env, id) });
@@ -292,22 +1393,20 @@ async function internal(request, env, url) {
     return jsonResponse({ ok: true });
   }
   if (request.method === "GET" && path === "/internal/prefs") {
-    const id = [...adminIds(env)][0], raw = await readRaw(env, prefsKey(id));
+    const id = Array.from(adminIds(env)).at(0), raw = await readRaw(env, prefsKey(id));
     const runtime = await readJson(env, "runtime_prefs", {});
     return jsonResponse({ ok: true, initialized: raw !== null, prefs: { ...asObject(runtime), ...await getPrefs(env, id) } });
   }
   if (request.method === "POST" && path === "/internal/bootstrap") {
-    const body = asObject(await request.json()), id = [...adminIds(env)][0];
+    const body = asObject(await request.json()), id = Array.from(adminIds(env)).at(0);
     if (await readRaw(env, prefsKey(id)) !== null) return jsonResponse({ ok: true, initialized: true, already_initialized: true });
     const incoming = asObject(body.prefs), legacy = asObject(await readJson(env, "user_prefs", {}));
     const prefs = { ...DEFAULT_PREFS }, runtime = {};
-    // Priorità al record storico del Worker; il payload locale completa solo i campi assenti.
     for (const [key, value] of Object.entries(incoming)) if (USER_PREF_KEYS.has(key)) prefs[key] = value;
     for (const [key, value] of Object.entries(legacy)) if (USER_PREF_KEYS.has(key)) prefs[key] = value;
     for (const [key, value] of Object.entries(incoming)) if (!USER_PREF_KEYS.has(key)) runtime[key] = value;
     await savePrefs(env, id, prefs);
     await writeJson(env, "runtime_prefs", runtime);
-    // La vecchia chiave user_prefs resta intatta per rollback e audit.
     return jsonResponse({ ok: true, initialized: true, bootstrapped: true, admin_id: id });
   }
   if (request.method === "POST" && path === "/internal/runtime") {
@@ -324,6 +1423,7 @@ async function internal(request, env, url) {
   }
   return jsonResponse({ ok: false, error: "Endpoint interno non trovato" }, 404);
 }
+
 export default {
   async fetch(request, env) {
     try {
