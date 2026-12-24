@@ -14,6 +14,8 @@ const REGION_META = {
 };
 
 const CAT_ORDER = ["FIUMI", "LAGHI", "MARE", "NON OPERATIVE"];
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSlOVOLzykc2XlmGtR54MGdHNzfiXN6njZJHxI0AGdsrnYbvbKCv--jrCyZ6Kn77g7cOfx_bGLYtPJd/pub?gid=0&single=true&output=csv";
+let stationNameOverridesCache = { expiresAt: 0, names: {} };
 
 const MENU_TREE = {
   VEN: {
@@ -471,6 +473,45 @@ function cleanText(value) { return String(value ?? "").replace(/\s+/g, " ").trim
 function htmlEscape(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "'" })[ch]);
 }
+function stationNameKey(value) { return cleanText(value).toLocaleLowerCase("it"); }
+function parseCsvRow(line) {
+  const cells = []; let cell = "", quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (quoted && line[i + 1] === '"') { cell += '"'; i++; }
+      else quoted = !quoted;
+    } else if (ch === "," && !quoted) { cells.push(cell); cell = ""; }
+    else cell += ch;
+  }
+  cells.push(cell);
+  return cells;
+}
+async function loadStationNameOverrides() {
+  const now = Date.now();
+  if (stationNameOverridesCache.expiresAt > now) return stationNameOverridesCache.names;
+  try {
+    const response = await fetch(SHEET_CSV_URL, { headers: { Accept: "text/csv" } });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const csv = await response.text();
+    const lines = csv.replace(/^\\uFEFF/, "").split(/\\r?\\n/).filter((line) => line.trim());
+    const names = {};
+    for (const line of lines.slice(1)) {
+      const [original = "", custom = ""] = parseCsvRow(line);
+      const key = stationNameKey(original), value = cleanText(custom);
+      if (key && value) names[key] = value;
+    }
+    stationNameOverridesCache = { expiresAt: now + 5 * 60 * 1000, names };
+    return names;
+  } catch (error) {
+    console.error("Lettura nomi personalizzati Google Sheets non riuscita:", error);
+    return stationNameOverridesCache.names || {};
+  }
+}
+function displayStationName(original, overrides) {
+  const key = stationNameKey(original);
+  return (key && overrides?.[key]) || cleanText(original) || "Stazione";
+}
 function adminIds(env) {
   const ids = new Set([INITIAL_ADMIN_ID]);
   for (const id of String(env.ADMIN_TELEGRAM_IDS || "").split(",")) if (/^\d+$/.test(id.trim())) ids.add(id.trim());
@@ -720,8 +761,9 @@ function resolveBestRecord(state, stationItem) {
   return best;
 }
 
-function formatHydrometerOutput(stationItem, resolved, customThresholds = {}) {
-  const lines = ["📍 <b>" + htmlEscape(stationItem.n) + "</b>"];
+function formatHydrometerOutput(stationItem, resolved, customThresholds = {}, nameOverrides = {}) {
+  const displayName = displayStationName(stationItem.n, nameOverrides);
+  const lines = ["📍 <b>" + htmlEscape(displayName) + "</b>"];
   if (stationItem.river) lines.push("🌊 Corso d'acqua: <b>" + htmlEscape(stationItem.river) + "</b>");
   else lines.push("📂 Categoria: <b>" + htmlEscape(stationItem.cat) + "</b>");
 
@@ -965,7 +1007,8 @@ async function menuCallback(env, data, prefs) {
       prefs.filtri.push(filterName);
     }
 
-    const hydroDetails = formatHydrometerOutput(stItem, resolved, prefs.soglie_manuali);
+    const nameOverrides = await loadStationNameOverrides();
+    const hydroDetails = formatHydrometerOutput(stItem, resolved, prefs.soglie_manuali, nameOverrides);
     return {
       text: "✅ <b>Stazione aggiunta al monitoraggio</b>\n\n" + hydroDetails,
       reply_markup: null
@@ -985,7 +1028,8 @@ async function menuCallback(env, data, prefs) {
     prefs.pending_cmd = "soglia_valori";
     prefs.pending_staz = targetName;
 
-    const hydroDetails = formatHydrometerOutput(stItem, resolved, prefs.soglie_manuali);
+    const nameOverrides = await loadStationNameOverrides();
+    const hydroDetails = formatHydrometerOutput(stItem, resolved, prefs.soglie_manuali, nameOverrides);
     return {
       text:
         "📏 <b>Impostazione soglie idrometriche</b>\n\n" +
@@ -1055,6 +1099,7 @@ async function removeMenu(env, prefs, region, page) {
 }
 
 async function regionalStatus(env, prefs, region) {
+  const nameOverrides = await loadStationNameOverrides();
   const state = await readJson(env, "state", {});
   const stations = getAllStationsForRegion(region);
   const filters = (prefs.filtri || []).map((f) => cleanText(f).toLocaleLowerCase("it")).filter(Boolean);
@@ -1104,7 +1149,7 @@ async function regionalStatus(env, prefs, region) {
     }
 
     const riverTag = st.river ? " (" + htmlEscape(st.river) + ")" : "";
-    return "• " + icon + " <b>" + htmlEscape(st.n) + "</b>" + riverTag + ": <b>" + valStr + "</b> — " + htmlEscape(r.ora || "orario N.D.");
+    return "• " + icon + " <b>" + htmlEscape(displayStationName(st.n, nameOverrides)) + "</b>" + riverTag + ": <b>" + valStr + "</b> — " + htmlEscape(r.ora || "orario N.D.");
   });
 
   const extra = matched.length > 90 ? "\n\n<i>Mostrate le prime 90 stazioni su " + matched.length + ". Usa /aggiungi per filtrare.</i>" : "";
