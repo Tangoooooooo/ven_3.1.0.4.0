@@ -1275,7 +1275,7 @@ async function processText(env, text, prefs) {
       pending = "";
       pendingStation = "";
       replies.push(
-        "✅ Soglie aggiornate per <b>" + htmlEscape(targetName) + "</b>:\n" +
+        "✅ Soglie aggiornate per <b>" + htmlEscape(displayStationName(targetName, nameOverrides)) + "</b>:\n" +
         (updated
           ? "S1 " + thresholdText(updated.s1) + " | S2 " + thresholdText(updated.s2) + " | S3 " + thresholdText(updated.s3) + " | S4 " + thresholdText(updated.s4) + " | S0 " + thresholdText(updated.s0)
           : "Ripristinate ai valori di default.")
