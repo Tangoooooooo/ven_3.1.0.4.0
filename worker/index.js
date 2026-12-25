@@ -512,6 +512,14 @@ function displayStationName(original, overrides) {
   const key = stationNameKey(original);
   return (key && overrides?.[key]) || cleanText(original) || "Stazione";
 }
+function resolveStationName(value, overrides) {
+  const wanted = stationNameKey(value);
+  if (!wanted) return cleanText(value);
+  for (const [original, custom] of Object.entries(overrides || {})) {
+    if (stationNameKey(custom) === wanted) return original;
+  }
+  return cleanText(value);
+}
 function adminIds(env) {
   const ids = new Set([INITIAL_ADMIN_ID]);
   for (const id of String(env.ADMIN_TELEGRAM_IDS || "").split(",")) if (/^\d+$/.test(id.trim())) ids.add(id.trim());
@@ -905,7 +913,8 @@ function riverMenu(mode, region, catIdx, page) {
   };
 }
 
-function stationListMenu(mode, region, catIdx, subIdx, page) {
+async function stationListMenu(mode, region, catIdx, subIdx, page) {
+  const nameOverrides = await loadStationNameOverrides();
   const cat = CAT_ORDER[catIdx];
   const isRiver = cat === "FIUMI";
   const riverObj = isRiver ? (MENU_TREE[region]?.FIUMI || [])[subIdx] : null;
@@ -920,7 +929,7 @@ function stationListMenu(mode, region, catIdx, subIdx, page) {
     const stIdx = p * size + i;
     const action = mode === "threshold" ? "thsel" : "addsel";
     return [{
-      text: st.n.slice(0, 60),
+      text: displayStationName(st.n, nameOverrides).slice(0, 60),
       callback_data: action + ":" + region + ":" + catIdx + ":" + subIdx + ":" + stIdx
     }];
   });
@@ -1000,7 +1009,7 @@ async function menuCallback(env, data, prefs) {
 
     const state = await readJson(env, "state", {});
     const resolved = resolveBestRecord(state, stItem);
-    const filterName = resolved?.rec?.nome ? cleanText(resolved.rec.nome) : cleanText(stItem.n);
+    const filterName = cleanText(stItem.n);
 
     prefs.filtri = Array.isArray(prefs.filtri) ? prefs.filtri : [];
     if (!prefs.filtri.some((x) => cleanText(x).toLocaleLowerCase("it") === filterName.toLocaleLowerCase("it"))) {
@@ -1082,7 +1091,8 @@ async function removeMenu(env, prefs, region, page) {
     };
   }
 
-  const rows = items.map((x) => [{ text: x.v.slice(0, 58), callback_data: "rmfilter:" + x.i }]);
+  const nameOverrides = await loadStationNameOverrides();
+  const rows = items.map((x) => [{ text: displayStationName(x.v, nameOverrides).slice(0, 58), callback_data: "rmfilter:" + x.i }]);
   const nav = [];
   if (p > 0) nav.push({ text: "◀️ Indietro", callback_data: "removepage:" + region + ":" + (p - 1) });
   if (p < pages - 1) nav.push({ text: "Avanti ▶️", callback_data: "removepage:" + region + ":" + (p + 1) });
@@ -1181,6 +1191,7 @@ async function regionalStatus(env, prefs, region) {
 }
 
 async function regionalList(env, prefs, region) {
+  const nameOverrides = await loadStationNameOverrides();
   const state = await readJson(env, "state", {});
   const stations = getAllStationsForRegion(region);
   const filters = prefs.filtri || [];
@@ -1189,7 +1200,7 @@ async function regionalList(env, prefs, region) {
   const lines = [
     "<b>📋 Elenco — " + regionLabel(region) + "</b>",
     "Stazioni in catalogo: <b>" + stations.length + "</b>",
-    "Filtri attivi: " + (filters.length ? filters.map(htmlEscape).join(", ") : "nessuno (tutte le stazioni)")
+    "Filtri attivi: " + (filters.length ? filters.map((x) => htmlEscape(displayStationName(x, nameOverrides))).join(", ") : "nessuno (tutte le stazioni)")
   ];
 
   const overrides = Object.entries(custom).filter(([k]) => {
@@ -1206,7 +1217,7 @@ async function regionalList(env, prefs, region) {
       ? "<b>Soglie personalizzate:</b>\n" +
         overrides
           .map(([k, v]) =>
-            "• <b>" + htmlEscape(k) + "</b>: S1 " + thresholdText(v?.s1 ?? v) +
+            "• <b>" + htmlEscape(displayStationName(k, nameOverrides)) + "</b>: S1  + thresholdText(v?.s1 ?? v) +
             ", S2 " + thresholdText(v?.s2) +
             ", S3 " + thresholdText(v?.s3) +
             ", S4 " + thresholdText(v?.s4) +
@@ -1220,6 +1231,7 @@ async function regionalList(env, prefs, region) {
 /* ELABORAZIONE COMANDI TESTUALI */
 async function processText(env, text, prefs) {
   const replies = [];
+  const nameOverrides = await loadStationNameOverrides();
   const filters = Array.isArray(prefs.filtri) ? prefs.filtri : (prefs.filtri = []);
   const custom = asObject(prefs.soglie_manuali);
   prefs.soglie_manuali = custom;
@@ -1232,19 +1244,21 @@ async function processText(env, text, prefs) {
     return ["Operazione annullata."];
   }
   if (!text.startsWith("/") && pending === "aggiungi") {
-    if (!filters.some((x) => x.toLocaleLowerCase("it") === text.toLocaleLowerCase("it"))) {
-      filters.push(text);
-      replies.push("Filtro aggiunto: <b>" + htmlEscape(text) + "</b>.");
+    const canonical = resolveStationName(text, nameOverrides);
+    if (!filters.some((x) => stationNameKey(x) === stationNameKey(canonical))) {
+      filters.push(canonical);
+      replies.push("Filtro aggiunto: <b>" + htmlEscape(displayStationName(canonical, nameOverrides)) + "</b>.");
     } else replies.push("Filtro già presente.");
     pending = "";
     prefs.pending_cmd = pending;
     return replies;
   }
   if (!text.startsWith("/") && pending === "rimuovi") {
-    const next = filters.filter((x) => x.toLocaleLowerCase("it") !== text.toLocaleLowerCase("it"));
+    const canonical = resolveStationName(text, nameOverrides);
+    const next = filters.filter((x) => stationNameKey(x) !== stationNameKey(canonical));
     if (next.length < filters.length) {
       prefs.filtri = next;
-      replies.push("Filtro rimosso: <b>" + htmlEscape(text) + "</b>.");
+      replies.push("Filtro rimosso: <b>" + htmlEscape(displayStationName(canonical, nameOverrides)) + "</b>.");
     } else replies.push("Filtro non trovato.");
     pending = "";
     prefs.pending_cmd = pending;
@@ -1255,7 +1269,7 @@ async function processText(env, text, prefs) {
     if (!values) {
       replies.push("Formato non valido. Inserisci <code>S1 S2 S3 S4 S0</code>, ad es. <code>1.20 1.80 2.30 2.80 0.90</code>. S1-S4 devono essere crescenti e S0 deve essere inferiore a S1.");
     } else {
-      const targetName = pendingStation || "stazione";
+      const targetName = resolveStationName(pendingStation || "stazione", nameOverrides);
       setOverrides(custom, targetName, values);
       const updated = custom[targetName];
       pending = "";
@@ -1285,14 +1299,18 @@ async function processText(env, text, prefs) {
     if (!argument) {
       pending = "";
       replies.push(await regionalMenu(env, "add"));
-    } else if (filters.some((x) => x.toLocaleLowerCase("it") === argument.toLocaleLowerCase("it"))) {
-      replies.push("Filtro già presente.");
     } else {
-      filters.push(argument);
-      replies.push("Aggiunto: <b>" + htmlEscape(argument) + "</b>.");
+      const canonical = resolveStationName(argument, nameOverrides);
+      if (filters.some((x) => stationNameKey(x) === stationNameKey(canonical))) {
+        replies.push("Filtro già presente.");
+      } else {
+        filters.push(canonical);
+        replies.push("Aggiunto: <b>" + htmlEscape(displayStationName(canonical, nameOverrides)) + "</b>.");
+      }
     }
   } else if (command === "/rimuovi") {
-    const next = filters.filter((x) => x.toLocaleLowerCase("it") !== argument.toLocaleLowerCase("it"));
+    const canonical = resolveStationName(argument, nameOverrides);
+    const next = filters.filter((x) => stationNameKey(x) !== stationNameKey(canonical));
     if (!argument) {
       pending = "";
       replies.push(await regionalMenu(env, "remove"));
@@ -1300,7 +1318,7 @@ async function processText(env, text, prefs) {
       replies.push("Filtro non trovato.");
     } else {
       prefs.filtri = next;
-      replies.push("Rimosso: <b>" + htmlEscape(argument) + "</b>.");
+      replies.push("Rimosso: <b>" + htmlEscape(displayStationName(canonical, nameOverrides)) + "</b>.");
     }
   } else if (command === "/tutte") {
     prefs.filtri = [];
@@ -1316,7 +1334,7 @@ async function processText(env, text, prefs) {
         const candidate = parseThresholds(tokens.slice(-count).join(" "));
         const stationCandidate = tokens.slice(0, -count).join(" ").trim();
         if (candidate && stationCandidate) {
-          parsed = { station: stationCandidate, values: candidate };
+          parsed = { station: resolveStationName(stationCandidate, nameOverrides), values: candidate };
           break;
         }
       }
@@ -1324,11 +1342,11 @@ async function processText(env, text, prefs) {
 
     if (parsed) {
       setOverrides(custom, parsed.station, parsed.values);
-      replies.push("Soglie aggiornate per <b>" + htmlEscape(parsed.station) + "</b>.");
+      replies.push("Soglie aggiornate per <b>" + htmlEscape(displayStationName(parsed.station, nameOverrides)) + "</b>.");
     } else if (argument) {
       pending = "soglia_valori";
-      pendingStation = argument;
-      replies.push("Per <b>" + htmlEscape(argument) + "</b> inserisci <code>S1 S2 S3 S4 S0</code>, ad es. <code>1.20 1.80 2.30 2.80 0.90</code>. S0 è il rientro e deve essere inferiore a S1.");
+      pendingStation = resolveStationName(argument, nameOverrides);
+      replies.push("Per <b>" + htmlEscape(displayStationName(pendingStation, nameOverrides)) + "</b> inserisci <code>S1 S2 S3 S4 S0</code>, ad es. <code>1.20 1.80 2.30 2.80 0.90</code>. S0 è il rientro e deve essere inferiore a S1.");
     } else {
       pending = "";
       replies.push(await regionalMenu(env, "threshold"));
