@@ -643,7 +643,7 @@ def process_telegram_commands(prefs):
             lines = []
             if filters:
                 lines.append("<b>Filtri attivi:</b>\n" + "\n".join(
-                    f"• {html_escape(value)}" for value in filters
+                    f"• {html_escape(display_station_name(value, name_overrides))}" for value in filters
                 ))
             else:
                 lines.append("<b>Filtri:</b> nessuno (tutte le stazioni).")
