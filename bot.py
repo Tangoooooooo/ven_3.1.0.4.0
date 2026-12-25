@@ -173,6 +173,22 @@ def load_station_name_overrides():
         LOG.warning("Lettura nomi personalizzati Google Sheets non riuscita: %s", exc)
         return {}
 
+def resolve_station_name(value, name_overrides):
+    """Converte un nome personalizzato o originale nel nome originale canonico."""
+    wanted = clean_text(value).casefold()
+    if not wanted:
+        return clean_text(value)
+    for original_key, custom_name in name_overrides.items():
+        if clean_text(custom_name).casefold() == wanted:
+            return original_key
+    return wanted
+
+
+def display_station_name(value, name_overrides):
+    """Restituisce il nome personalizzato, mantenendo esattamente il case del foglio."""
+    original = clean_text(value)
+    return name_overrides.get(original.casefold(), original)
+
 
 # ============================================================
 # TELEGRAM
@@ -459,6 +475,7 @@ def process_telegram_commands(prefs):
 
     filters = prefs.setdefault("filtri", [])
     custom = prefs.setdefault("soglie_manuali", {})
+    name_overrides = load_station_name_overrides()
     pending = prefs.get("pending_cmd", "")
     pending_station = prefs.get("pending_staz", "")
 
@@ -484,29 +501,31 @@ def process_telegram_commands(prefs):
 
         if not text.startswith("/") and pending:
             if pending == "aggiungi":
-                if text.casefold() not in [x.casefold() for x in filters]:
-                    filters.append(text)
+                canonical = resolve_station_name(text, name_overrides)
+                if canonical.casefold() not in [x.casefold() for x in filters]:
+                    filters.append(canonical)
                     send_telegram(
-                        f"✅ Aggiunto <b>{html_escape(text)}</b> al monitoraggio."
+                        f"✅ Aggiunto <b>{html_escape(display_station_name(canonical, name_overrides))}</b> al monitoraggio."
                     )
                 else:
                     send_telegram("ℹ️ La stazione è già presente nei filtri.")
                 pending = ""
 
             elif pending == "rimuovi":
-                new_filters = [x for x in filters if x.casefold() != text.casefold()]
+                canonical = resolve_station_name(text, name_overrides)
+                new_filters = [x for x in filters if x.casefold() != canonical.casefold()]
                 if len(new_filters) < len(filters):
                     filters = new_filters
-                    send_telegram(f"🗑️ Rimosso <b>{html_escape(text)}</b>.")
+                    send_telegram(f"🗑️ Rimosso <b>{html_escape(display_station_name(canonical, name_overrides))}</b>.")
                 else:
                     send_telegram("⚠️ Stazione non presente nei filtri.")
                 pending = ""
 
             elif pending == "soglia_nome":
-                pending_station = text
+                pending_station = resolve_station_name(text, name_overrides)
                 pending = "soglia_valori"
                 send_telegram(
-                    f"📏 Per <b>{html_escape(text)}</b> scrivi le soglie "
+                    f"📏 Per <b>{html_escape(display_station_name(pending_station, name_overrides))}</b> scrivi le soglie "
                     "nell'ordine <b>S1 S2 S3 S4 S0</b> (in metri), "
                     "esempio <code>1.20 1.80 2.30 2.80 0.90</code>. S0 deve essere inferiore a S1.\n"
                     "Usa <code>-</code> per lasciare invariata una soglia "
@@ -523,7 +542,7 @@ def process_telegram_commands(prefs):
                 else:
                     set_station_overrides(custom, pending_station, values)
                     send_telegram(
-                        f"✅ Soglie aggiornate per <b>{html_escape(pending_station)}</b>."
+                        f"✅ Soglie aggiornate per <b>{html_escape(display_station_name(pending_station, name_overrides))}</b>."
                     )
                     pending = ""
                     pending_station = ""
@@ -558,9 +577,10 @@ def process_telegram_commands(prefs):
         elif command == "/aggiungi":
             pending_station = ""
             if argument:
-                if argument.casefold() not in [x.casefold() for x in filters]:
-                    filters.append(argument)
-                    send_telegram(f"✅ Aggiunto <b>{html_escape(argument)}</b>.")
+                canonical = resolve_station_name(argument, name_overrides)
+                if canonical.casefold() not in [x.casefold() for x in filters]:
+                    filters.append(canonical)
+                    send_telegram(f"✅ Aggiunto <b>{html_escape(display_station_name(canonical, name_overrides))}</b>.")
                 else:
                     send_telegram("ℹ️ Stazione già presente.")
                 pending = ""
@@ -571,10 +591,11 @@ def process_telegram_commands(prefs):
         elif command == "/rimuovi":
             pending_station = ""
             if argument:
-                new_filters = [x for x in filters if x.casefold() != argument.casefold()]
+                canonical = resolve_station_name(argument, name_overrides)
+                new_filters = [x for x in filters if x.casefold() != canonical.casefold()]
                 if len(new_filters) < len(filters):
                     filters = new_filters
-                    send_telegram(f"🗑️ Rimosso <b>{html_escape(argument)}</b>.")
+                    send_telegram(f"🗑️ Rimosso <b>{html_escape(display_station_name(canonical, name_overrides))}</b>.")
                 else:
                     send_telegram("⚠️ Filtro non trovato.")
                 pending = ""
@@ -592,7 +613,7 @@ def process_telegram_commands(prefs):
                     if values is None:
                         count = 4
                         values = parse_threshold_input(" ".join(tokens[-4:]))
-                    station = " ".join(tokens[:-count])
+                    station = resolve_station_name(" ".join(tokens[:-count]), name_overrides)
                     if values is None:
                         send_telegram(
                             "⚠️ Usa: <code>/soglia Nome stazione S1 S2 S3 S4 [S0]</code>"
@@ -601,12 +622,12 @@ def process_telegram_commands(prefs):
                         set_station_overrides(custom, station, values)
                         pending = ""
                         pending_station = ""
-                        send_telegram(f"✅ Soglie aggiornate per <b>{html_escape(station)}</b>.")
+                        send_telegram(f"✅ Soglie aggiornate per <b>{html_escape(display_station_name(station, name_overrides))}</b>.")
                 else:
-                    pending_station = argument
+                    pending_station = resolve_station_name(argument, name_overrides)
                     pending = "soglia_valori"
                     send_telegram(
-                        f"📏 Per <b>{html_escape(argument)}</b> scrivi "
+                        f"📏 Per <b>{html_escape(display_station_name(pending_station, name_overrides))}</b> scrivi "
                         "<b>S1 S2 S3 S4 S0</b> in metri, es. "
                         "<code>1.20 1.80 2.30 2.80 0.90</code>. S0 deve essere inferiore a S1. Usa '-' per non modificare "
                         "una soglia e 'default' per rimuovere il valore personalizzato."
@@ -629,7 +650,7 @@ def process_telegram_commands(prefs):
             if custom:
                 lines.append(
                     "<b>Soglie personalizzate:</b>\n" + "\n".join(
-                        f"• {html_escape(key)}: " +
+                        f"• {html_escape(display_station_name(key, name_overrides))}: " +
                         (
                             ", ".join(
                                 ("Possibile esondazione in corso" if name == "s4" and to_float(value) is not None else f"{name} {threshold_text(to_float(value))}")
