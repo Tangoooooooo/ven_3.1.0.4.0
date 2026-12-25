@@ -24,9 +24,11 @@
     "Tremeacque Meduna Tremeacque Meduna",
     "Tremeacque Livenza Tremeacque Livenza",
     "Ponte di Corva sul fiume Meduna Ponte di Corva sul fiume Meduna",
-    "Visinale di Sopra Visinale di Sopra"
+    "Visinale di Sopra Visinale di Sopra",
+    "Scolmatore Corno Tag.",
+    "Cerneglons T.Torre"
   ],
-  "last_update_id": 944243118,
+  "last_update_id": 944243188,
   "pending_cmd": "",
   "soglie_manuali": {
     "Monticano a Vazzola Corpo idrico Veneto": {
@@ -4515,5 +4517,5 @@
     ]
   },
   "_legacy_pending_cleanup_done": true,
-  "last_sensor_check_ts": 1798209707.573603
+  "last_sensor_check_ts": 1798210836.643983
 }
