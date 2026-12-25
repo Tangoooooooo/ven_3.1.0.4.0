@@ -181,7 +181,7 @@ def resolve_station_name(value, name_overrides):
     for original_key, custom_name in name_overrides.items():
         if clean_text(custom_name).casefold() == wanted:
             return original_key
-    return wanted
+    return clean_text(value)
 
 
 def display_station_name(value, name_overrides):
