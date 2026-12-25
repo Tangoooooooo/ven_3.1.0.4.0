@@ -513,6 +513,24 @@ function displayStationName(original, overrides) {
   const alias = Object.values(overrides || {}).find((name) => stationNameKey(name) === key);
   return alias || (key && overrides?.[key]) || cleanText(original) || "Stazione";
 }
+function displayFilterStationName(value, stations, state, overrides) {
+  const canonical = resolveStationName(value, overrides);
+  const needle = stationNameKey(canonical);
+  const station = (stations || []).find((st) => {
+    if (stationNameKey(st.n) === needle) return true;
+    const rec = resolveBestRecord(state, st)?.rec;
+    const names = [rec?.nome, rec?.corpo_idrico, rec?.sensore].map(stationNameKey).filter(Boolean);
+    return names.some((name) => name === needle || name.includes(needle) || needle.includes(name));
+  });
+  if (station) {
+    const rec = resolveBestRecord(state, station)?.rec;
+    return displayStationName(rec?.nome, overrides) !== cleanText(rec?.nome)
+      ? displayStationName(rec.nome, overrides)
+      : displayStationName(station.n, overrides);
+  }
+  return displayStationName(value, overrides);
+}
+
 function resolveStationName(value, overrides) {
   const wanted = stationNameKey(value);
   if (!wanted) return cleanText(value);
@@ -1094,7 +1112,7 @@ async function removeMenu(env, prefs, region, page) {
     };
   }
 
-  const rows = items.map((x) => [{ text: displayStationName(x.v, nameOverrides).slice(0, 58), callback_data: "rmfilter:" + x.i }]);
+  const rows = items.map((x) => [{ text: displayFilterStationName(x.v, regionStations, state, nameOverrides).slice(0, 58), callback_data: "rmfilter:" + x.i }]);
   const nav = [];
   if (p > 0) nav.push({ text: "◀️ Indietro", callback_data: "removepage:" + region + ":" + (p - 1) });
   if (p < pages - 1) nav.push({ text: "Avanti ▶️", callback_data: "removepage:" + region + ":" + (p + 1) });
@@ -1202,7 +1220,7 @@ async function regionalList(env, prefs, region) {
   const lines = [
     "<b>📋 Elenco — " + regionLabel(region) + "</b>",
     "Stazioni in catalogo: <b>" + stations.length + "</b>",
-    "Filtri attivi: " + (filters.length ? filters.map((x) => htmlEscape(displayStationName(x, nameOverrides))).join(", ") : "nessuno (tutte le stazioni)")
+    "Filtri attivi: " + (filters.length ? filters.map((x) => htmlEscape(displayFilterStationName(x, stations, state, nameOverrides))).join(", ") : "nessuno (tutte le stazioni)")
   ];
 
   const overrides = Object.entries(custom).filter(([k]) => {
