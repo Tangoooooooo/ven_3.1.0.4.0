@@ -28,7 +28,7 @@
     "Scolmatore Corno Tag.",
     "Cerneglons T.Torre"
   ],
-  "last_update_id": 944243188,
+  "last_update_id": 944243216,
   "pending_cmd": "",
   "soglie_manuali": {
     "Monticano a Vazzola Corpo idrico Veneto": {
@@ -4517,5 +4517,5 @@
     ]
   },
   "_legacy_pending_cleanup_done": true,
-  "last_sensor_check_ts": 1798210836.643983
+  "last_sensor_check_ts": 1798211738.440844
 }
