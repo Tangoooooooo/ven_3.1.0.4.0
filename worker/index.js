@@ -510,7 +510,8 @@ async function loadStationNameOverrides() {
 }
 function displayStationName(original, overrides) {
   const key = stationNameKey(original);
-  return (key && overrides?.[key]) || cleanText(original) || "Stazione";
+  const alias = Object.values(overrides || {}).find((name) => stationNameKey(name) === key);
+  return alias || (key && overrides?.[key]) || cleanText(original) || "Stazione";
 }
 function resolveStationName(value, overrides) {
   const wanted = stationNameKey(value);
@@ -1059,17 +1060,19 @@ async function menuCallback(env, data, prefs) {
       return { text: "Filtro non più disponibile.", reply_markup: null };
     }
     const gone = prefs.filtri.splice(i, 1)[0];
-    return { text: "🗑️ Filtro rimosso: <b>" + htmlEscape(gone) + "</b>.", reply_markup: null };
+    const nameOverrides = await loadStationNameOverrides();
+    return { text: "🗑️ Filtro rimosso: <b>" + htmlEscape(displayStationName(gone, nameOverrides)) + "</b>.", reply_markup: null };
   }
 
   return { text: "Selezione non riconosciuta. Usa /help.", reply_markup: null };
 }
 async function removeMenu(env, prefs, region, page) {
   const state = await readJson(env, "state", {});
+  const nameOverrides = await loadStationNameOverrides();
   const regionStations = getAllStationsForRegion(region);
 
   const entries = (prefs.filtri || []).map((v, i) => ({ v: String(v), i })).filter((x) => {
-    const needle = cleanText(x.v).toLocaleLowerCase("it");
+    const needle = stationNameKey(resolveStationName(x.v, nameOverrides));
     return regionStations.some((st) => {
       if (cleanText(st.n).toLocaleLowerCase("it").includes(needle)) return true;
       const res = resolveBestRecord(state, st);
@@ -1091,7 +1094,6 @@ async function removeMenu(env, prefs, region, page) {
     };
   }
 
-  const nameOverrides = await loadStationNameOverrides();
   const rows = items.map((x) => [{ text: displayStationName(x.v, nameOverrides).slice(0, 58), callback_data: "rmfilter:" + x.i }]);
   const nav = [];
   if (p > 0) nav.push({ text: "◀️ Indietro", callback_data: "removepage:" + region + ":" + (p - 1) });
