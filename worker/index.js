@@ -795,7 +795,7 @@ function formatHydrometerOutput(stationItem, resolved, customThresholds = {}, na
   const menuName = cleanText(stationItem.n).toLocaleLowerCase("it");
   let userTh = null;
   for (const [k, v] of Object.entries(asObject(customThresholds))) {
-    const kl = cleanText(k).toLocaleLowerCase("it");
+    const kl = stationNameKey(resolveStationName(k, nameOverrides));
     if (kl === menuName || kl === lookupName || lookupName.includes(kl) || menuName.includes(kl)) {
       userTh = v;
       break;
@@ -1114,7 +1114,7 @@ async function regionalStatus(env, prefs, region) {
   const nameOverrides = await loadStationNameOverrides();
   const state = await readJson(env, "state", {});
   const stations = getAllStationsForRegion(region);
-  const filters = (prefs.filtri || []).map((f) => cleanText(f).toLocaleLowerCase("it")).filter(Boolean);
+  const filters = (prefs.filtri || []).map((f) => stationNameKey(resolveStationName(f, nameOverrides))).filter(Boolean);
   const custom = asObject(prefs.soglie_manuali);
 
   const seenIds = new Set();
@@ -1235,7 +1235,11 @@ async function processText(env, text, prefs) {
   const replies = [];
   const nameOverrides = await loadStationNameOverrides();
   const filters = Array.isArray(prefs.filtri) ? prefs.filtri : (prefs.filtri = []);
-  const custom = asObject(prefs.soglie_manuali);
+  filters.splice(0, filters.length, ...filters.map((value) => resolveStationName(value, nameOverrides)));
+  const custom = {};
+  for (const [key, value] of Object.entries(asObject(prefs.soglie_manuali))) {
+    custom[resolveStationName(key, nameOverrides)] = value;
+  }
   prefs.soglie_manuali = custom;
   let pending = prefs.pending_cmd || "";
   let pendingStation = prefs.pending_staz || "";
