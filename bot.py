@@ -476,6 +476,12 @@ def process_telegram_commands(prefs):
     filters = prefs.setdefault("filtri", [])
     custom = prefs.setdefault("soglie_manuali", {})
     name_overrides = load_station_name_overrides()
+    filters[:] = [resolve_station_name(value, name_overrides) for value in filters]
+    normalized_custom = {}
+    for key, value in custom.items():
+        normalized_custom[resolve_station_name(key, name_overrides)] = value
+    custom.clear()
+    custom.update(normalized_custom)
     pending = prefs.get("pending_cmd", "")
     pending_station = prefs.get("pending_staz", "")
 
