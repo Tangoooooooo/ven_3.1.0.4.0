@@ -1032,7 +1032,7 @@ async function menuCallback(env, data, prefs) {
 
     const state = await readJson(env, "state", {});
     const resolved = resolveBestRecord(state, stItem);
-    const targetName = resolved?.rec?.nome ? cleanText(resolved.rec.nome) : cleanText(stItem.n);
+    const targetName = cleanText(stItem.n);
 
     prefs.pending_cmd = "soglia_valori";
     prefs.pending_staz = targetName;
