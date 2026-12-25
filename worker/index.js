@@ -1217,7 +1217,7 @@ async function regionalList(env, prefs, region) {
       ? "<b>Soglie personalizzate:</b>\n" +
         overrides
           .map(([k, v]) =>
-            "• <b>" + htmlEscape(displayStationName(k, nameOverrides)) + "</b>: S1  + thresholdText(v?.s1 ?? v) +
+            "• <b>" + htmlEscape(displayStationName(k, nameOverrides)) + "</b>: S1 " + thresholdText(v?.s1 ?? v) +
             ", S2 " + thresholdText(v?.s2) +
             ", S3 " + thresholdText(v?.s3) +
             ", S4 " + thresholdText(v?.s4) +
