@@ -1733,8 +1733,9 @@ def main():
 
         if selected and ask_status:
             level_dot, level_name = badge_criticita(new_level)
+            display_name = item.get("nome_personalizzato") or item.get("nome", "Stazione")
             status_rows.append(
-                f"• {level_dot} <b>{html_escape(item['nome'])}</b>: "
+                f"• {level_dot} <b>{html_escape(display_name)}</b>: "
                 f"<b>{value:.3f} m</b> — {level_name}"
             )
 
