@@ -1499,11 +1499,10 @@ async function processAdminCommand(env, text, userId) {
       phase.emoji + " <i>Allertamento Criticità:</i> <b>" + phase.code + "</b>\n\n" +
       "🚨 <i>Fase operativa:</i> <b>" + phase.phase + "</b>\n\n" +
       "🌊 <i>Fiume:</i> <b>Corso d'acqua di prova</b>\n\n" +
-      "⚠️ <i>Soglia di riferimento:</i> <b>" + phase.threshold + " m</b>\n\n" +
-      "❗ <i>Livello rilevato:</i> <b>" + phase.levelText + "</b>\n\n" +
-      "📉 <i>Tendenza rilevata:</i> <b>" + phase.trend + "</b>\n\n" +
+      (phase.phase === "Emergenza in corso" ? "⚠️ <i>Possibile esondazione in corso</i>\\n\\n" : "⚠️ <i>Soglia di riferimento:</i> <b>" + phase.threshold + " m</b>\\n\\n") +
+      "❗ <i>Livello rilevato:</i> <b>" + phase.levelText + "</b>\\n\\n" +
+      "📉 <i>Tendenza rilevata:</i> <b>" + phase.trend + "</b>\\n\\n" +
       "♒ <i>Portata:</i> <b>" + phase.flow + "</b>" +
-      (phase.phase === "Emergenza in corso" ? "\n\n⚠️ <b>Possibile esondazione — scenario simulato.</b>" : "") +
       "\n\n<i>Tutti i dati sono fittizi e servono esclusivamente a verificare la ricezione e la formattazione del messaggio.</i>";
     if (!command.endsWith("tutti")) {
       await sendTelegram(env, userId, testMessage);
