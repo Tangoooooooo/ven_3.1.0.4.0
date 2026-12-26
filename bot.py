@@ -418,7 +418,7 @@ def format_alert(item, thresholds, old_level, new_level, tendency):
     tendency_text = html_escape(tendency)
     flow_value = to_float(item.get("portata"))
     flow_line = (
-        f"\n♒ <i>Portata:</i> <b>{flow_value:.1f} m³/s</b>"
+        f"\n\n♒ <i>Portata:</i> <b>{flow_value:.1f} m³/s</b>"
         if flow_value is not None else ""
     )
 
@@ -437,7 +437,7 @@ def format_alert(item, thresholds, old_level, new_level, tendency):
     )
 
     return (
-        f"📍 <i>Idrometro:</i>\n"
+        f"📍 <i>Stazione:</i>\n"
         f"<b>{station}</b>\n\n"
         f"🕗 <i>Rilevamento del</i> <b>{html_escape(date_text)} {html_escape(time_text)}</b>\n\n"
         f"🏛️ <i>Regione:</i> <b>{region}</b>\n\n"

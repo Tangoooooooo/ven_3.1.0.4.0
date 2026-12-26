@@ -1449,7 +1449,7 @@ async function processAdminCommand(env, text) {
     }).format(new Date()).replace(",", " ore");
     const testMessage =
       "🧪 <b>MESSAGGIO DI TEST — NON È UN'ALLERTA REALE</b>\n\n" +
-      "📍 <i>Idrometro:</i>\n<b>Stazione di prova</b>\n\n" +
+      "📍 <i>Stazione:</i>\n<b>Idrometro di prova</b>\n\n" +
       "🕗 <i>Rilevamento del</i> <b>" + htmlEscape(stamp) + "</b>\n\n" +
       "🏛️ <i>Regione:</i> <b>Veneto / FVG (esempio)</b>\n\n" +
       "🟡 <i>Allertamento Criticità:</i> <b>Codice giallo</b>\n\n" +
@@ -1457,7 +1457,7 @@ async function processAdminCommand(env, text) {
       "🌊 <i>Fiume:</i> <b>Corso d'acqua di prova</b>\n\n" +
       "⚠️ <i>Prima soglia di guardia:</i> <b>1.20</b>\n\n" +
       "❗ <i>Livello rilevato:</i> <b>1.25 m</b>\n\n" +
-      "📉 <i>Tendenza rilevata:</i> - <b>+ 0.015 m</b>\n" +
+      "📉 <i>Tendenza rilevata:</i> - <b>+ 0.015 m</b>\n\n" +
       "♒ <i>Portata:</i> <b>23.0 m³/s</b>\n\n" +
       "<i>Tutti i dati sono fittizi e servono esclusivamente a verificare la ricezione e la formattazione del messaggio.</i>";
     let sent = 0, failed = 0;
