@@ -1,6 +1,6 @@
 {
   "filtri": [],
-  "last_update_id": 944243257,
+  "last_update_id": 944243292,
   "pending_cmd": "soglia_valori",
   "soglie_manuali": {
     "Monticano a Vazzola Corpo idrico Veneto": {
@@ -9,9 +9,58 @@
       "s3": 2.8,
       "s4": 3.8,
       "s0": 0.95
+    },
+    "Adige a Verona": {
+      "s1": -0.36,
+      "s2": 1.1,
+      "s3": 2.1,
+      "s4": 3.2,
+      "s0": -0.37
+    },
+    "Alpone a Monteforte": {
+      "s1": 2,
+      "s2": 2.5,
+      "s3": 3.5,
+      "s4": 4,
+      "s0": 1.99
+    },
+    "Chiampo a S.Vito Veronese": {
+      "s1": 2.5,
+      "s2": 3.5,
+      "s3": 4,
+      "s4": 4.5,
+      "s0": 2.49
+    },
+    "Alpone a S.Bonifacio": {
+      "s1": 3.5,
+      "s2": 4,
+      "s3": 4.5,
+      "s4": 5,
+      "s0": 3.49
+    },
+    "Adige a Boara Pisani": {
+      "s1": 0,
+      "s2": 1.5,
+      "s3": 3,
+      "s4": 4.5,
+      "s0": -0.01
+    },
+    "Agno a Recoaro Terme": {
+      "s1": 0.3,
+      "s2": 0.6,
+      "s3": 1,
+      "s4": 1.5,
+      "s0": 0.29
+    },
+    "Agno a Ponte Brogliano": {
+      "s1": 0.4,
+      "s2": 1,
+      "s3": 1.7,
+      "s4": 2.4,
+      "s0": 0.39
     }
   },
-  "pending_staz": "Adige a Verona",
+  "pending_staz": "Bacchiglione a Vicenza",
   "_cache_fvg_metadata": {
     "cached_at": 1798236940.690074,
     "stations": [
