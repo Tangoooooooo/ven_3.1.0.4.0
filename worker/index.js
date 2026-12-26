@@ -1427,7 +1427,7 @@ async function processText(env, text, prefs) {
   return replies;
 }
 
-async function processAdminCommand(env, text) {
+async function processAdminCommand(env, text, userId) {
   const parts = text.split(/\s+/), command = parts[0], target = parts[1] || "";
   if (command === "/utenti") {
     const users = await listUsers(env);
@@ -1473,7 +1473,57 @@ async function processAdminCommand(env, text) {
     return "Test allerta completato: " + sent + " messaggi inviati su " + users.length +
       " utenti autorizzati; " + failed + " invii non riusciti. Nessuno stato o soglia è stato modificato.";
   }
-  return "Comandi admin: /autorizza ID, /revoca ID, /utenti, /testallerta.";
+  const testPhases = {
+    "/testordinaria": { phase: "Ordinaria", code: "Codice verde", emoji: "🟢", levelText: "0.80 m", trend: "+ 0.02 m", flow: "8.0 m³/s", threshold: "1.20" },
+    "/testordinariatutti": { phase: "Ordinaria", code: "Codice verde", emoji: "🟢", levelText: "0.80 m", trend: "+ 0.02 m", flow: "8.0 m³/s", threshold: "1.20" },
+    "/testattenzione": { phase: "Attenzione", code: "Codice giallo", emoji: "🟡", levelText: "1.25 m", trend: "+ 0.15 m", flow: "23.0 m³/s", threshold: "1.20" },
+    "/testattenzionetutti": { phase: "Attenzione", code: "Codice giallo", emoji: "🟡", levelText: "1.25 m", trend: "+ 0.15 m", flow: "23.0 m³/s", threshold: "1.20" },
+    "/testpreallarme": { phase: "Preallarme", code: "Codice arancione", emoji: "🟠", levelText: "1.95 m", trend: "+ 0.25 m", flow: "38.0 m³/s", threshold: "1.80" },
+    "/testpreallarmetutti": { phase: "Preallarme", code: "Codice arancione", emoji: "🟠", levelText: "1.95 m", trend: "+ 0.25 m", flow: "38.0 m³/s", threshold: "1.80" },
+    "/testallarme": { phase: "Allarme", code: "Codice rosso", emoji: "🔴", levelText: "2.45 m", trend: "+ 0.30 m", flow: "52.0 m³/s", threshold: "2.30" },
+    "/testallarmetutti": { phase: "Allarme", code: "Codice rosso", emoji: "🔴", levelText: "2.45 m", trend: "+ 0.30 m", flow: "52.0 m³/s", threshold: "2.30" },
+    "/testemergenza": { phase: "Emergenza in corso", code: "Codice rosso", emoji: "🔴", levelText: "2.95 m", trend: "+ 0.35 m", flow: "68.0 m³/s", threshold: "2.80" },
+    "/testemergenzatutti": { phase: "Emergenza in corso", code: "Codice rosso", emoji: "🔴", levelText: "2.95 m", trend: "+ 0.35 m", flow: "68.0 m³/s", threshold: "2.80" }
+  };
+  if (testPhases[command]) {
+    const phase = testPhases[command];
+    const stamp = new Intl.DateTimeFormat("it-IT", {
+      timeZone: "Europe/Rome", day: "2-digit", month: "2-digit",
+      year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    }).format(new Date()).replace(",", " ore");
+    const testMessage =
+      "🧪 <b>MESSAGGIO DI TEST — NON È UN'ALLERTA REALE</b>\n\n" +
+      "📍 <i>Stazione:</i>\n<b>Idrometro di prova</b>\n\n" +
+      "🕗 <i>Rilevamento del</i> <b>" + htmlEscape(stamp) + "</b>\n\n" +
+      "🏛️ <i>Regione:</i> <b>Veneto / FVG (esempio)</b>\n\n" +
+      phase.emoji + " <i>Allertamento Criticità:</i> <b>" + phase.code + "</b>\n\n" +
+      "🚨 <i>Fase operativa:</i> <b>" + phase.phase + "</b>\n\n" +
+      "🌊 <i>Fiume:</i> <b>Corso d'acqua di prova</b>\n\n" +
+      "⚠️ <i>Soglia di riferimento:</i> <b>" + phase.threshold + " m</b>\n\n" +
+      "❗ <i>Livello rilevato:</i> <b>" + phase.levelText + "</b>\n\n" +
+      "📉 <i>Tendenza rilevata:</i> <b>" + phase.trend + "</b>\n\n" +
+      "♒ <i>Portata:</i> <b>" + phase.flow + "</b>" +
+      (phase.phase === "Emergenza in corso" ? "\n\n⚠️ <b>Possibile esondazione — scenario simulato.</b>" : "") +
+      "\n\n<i>Tutti i dati sono fittizi e servono esclusivamente a verificare la ricezione e la formattazione del messaggio.</i>";
+    if (!command.endsWith("tutti")) {
+      await sendTelegram(env, userId, testMessage);
+      return "Test " + phase.phase.toLowerCase() + " inviato soltanto a te. Nessuno stato o soglia è stato modificato.";
+    }
+    const users = await listUsers(env);
+    let sent = 0, failed = 0;
+    for (const recipientId of users) {
+      try {
+        await sendTelegram(env, recipientId, testMessage);
+        sent++;
+      } catch (error) {
+        failed++;
+        console.error("Invio test " + phase.phase + " non riuscito per " + recipientId + ":", error?.message || error);
+      }
+    }
+    return "Test " + phase.phase.toLowerCase() + " completato: " + sent + " messaggi inviati su " + users.length +
+      " utenti autorizzati; " + failed + " invii non riusciti. Nessuno stato o soglia è stato modificato.";
+  }
+  return "Comandi admin: /autorizza ID, /revoca ID, /utenti, /testallerta e i dieci comandi /test... delle cinque fasi.";
 }
 async function handleTelegram(request, env) {
   const supplied = request.headers.get("x-telegram-bot-api-secret-token") || "";
@@ -1518,8 +1568,8 @@ async function handleTelegram(request, env) {
 
   const text = cleanText(message?.text);
   if (!text) return jsonResponse({ ok: true, ignored: true });
-  const replies = adminIds(env).has(id) && /^\/(autorizza|revoca|utenti|testallerta)(?:\s|$)/i.test(text)
-    ? [await processAdminCommand(env, text)] : await processText(env, text, prefs);
+  const replies = adminIds(env).has(id) && /^\/(autorizza|revoca|utenti|testallerta|testordinaria|testordinariatutti|testattenzione|testattenzionetutti|testpreallarme|testpreallarmetutti|testallarme|testallarmetutti|testemergenza|testemergenzatutti)(?:\s|$)/i.test(text)
+    ? [await processAdminCommand(env, text, id)] : await processText(env, text, prefs);
 
   if (updateId) prefs.last_update_id = updateId;
   await savePrefs(env, id, prefs);
