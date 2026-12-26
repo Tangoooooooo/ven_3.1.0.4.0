@@ -1,6 +1,6 @@
 {
   "filtri": [],
-  "last_update_id": 944243402,
+  "last_update_id": 944243419,
   "pending_cmd": "",
   "soglie_manuali": {
     "Monticano a Vazzola Corpo idrico Veneto": {
@@ -4627,5 +4627,5 @@
     ]
   },
   "_legacy_pending_cleanup_done": true,
-  "last_sensor_check_ts": 1798291841.190973
+  "last_sensor_check_ts": 1798293634.984748
 }
