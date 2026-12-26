@@ -1,6 +1,6 @@
 {
   "filtri": [],
-  "last_update_id": 944243323,
+  "last_update_id": 944243361,
   "pending_cmd": "soglia_valori",
   "soglie_manuali": {
     "Monticano a Vazzola Corpo idrico Veneto": {
@@ -49,14 +49,14 @@
       "s1": 0.3,
       "s2": 0.6,
       "s3": 1,
-      "s4": 1.5,
-      "s0": 0.29
+      "s4": 1.4,
+      "s0": -0.39
     },
     "Agno a Ponte Brogliano": {
       "s1": 0.4,
       "s2": 1,
       "s3": 1.7,
-      "s4": 2.4,
+      "s4": 2.65,
       "s0": 0.39
     },
     "Bacchiglione a Vicenza": {
@@ -65,9 +65,21 @@
       "s3": 5.4,
       "s4": 6,
       "s0": 2.99
+    },
+    "Tesina a Bolzano Vicentino": {
+      "s1": 3.7,
+      "s2": 4.8,
+      "s3": 5.6
+    },
+    "Bacchiglione a Montegalda": {
+      "s1": 3,
+      "s2": 5.5,
+      "s3": 6.5,
+      "s4": 6.8,
+      "s0": 2.99
     }
   },
-  "pending_staz": "Adige a Boara Pisani",
+  "pending_staz": "Brenta a Barzizza",
   "_cache_fvg_metadata": {
     "cached_at": 1798236940.690074,
     "stations": [
@@ -4545,5 +4557,5 @@
     ]
   },
   "_legacy_pending_cleanup_done": true,
-  "last_sensor_check_ts": 1798289139.820959
+  "last_sensor_check_ts": 1798290939.276919
 }
