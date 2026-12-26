@@ -108,34 +108,57 @@ test("menu regionali guida aggiunta stazione tramite callback", async () => {
     telegramCalls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : {} });
     return new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
   };
-  env.rows.set("state", JSON.stringify({
-    VEN_1: { nome: "Adige", corpo_idrico: "Adige", sensore: "Livello", val: 1.2, ora: "22/12/26 20:00" },
-    FVG_1: { nome: "Tagliamento", corpo_idrico: "Tagliamento", sensore: "Livello", val: 1.1, ora: "22/12/26 20:00" },
-  }));
+
   await tgUpdate(env, privateMessage("947324755", "/aggiungi", 30));
-  const rootMenu = telegramCalls.find(x => x.body.reply_markup);
+  const rootMenu = telegramCalls.filter(x => x.body.reply_markup).at(-1);
   assert.ok(rootMenu);
-  assert.equal(rootMenu.body.reply_markup.inline_keyboard[0][0].callback_data, "cmd:add:VEN");
+  assert.equal(rootMenu.body.reply_markup.inline_keyboard[0][0].callback_data, "reg:add:VEN");
+
   await tgUpdate(env, {
     update_id: 31,
     callback_query: {
       id: "cb-region",
       from: { id: 947324755 },
-      data: "cmd:add:VEN",
+      data: "reg:add:VEN",
+      message: { chat: { id: 947324755, type: "private" } },
+    },
+  });
+  const categoryMenu = telegramCalls.filter(x => x.body.reply_markup).at(-1);
+  assert.equal(categoryMenu.body.reply_markup.inline_keyboard[0][0].callback_data, "cat:add:VEN:0:0");
+
+  await tgUpdate(env, {
+    update_id: 32,
+    callback_query: {
+      id: "cb-category",
+      from: { id: 947324755 },
+      data: "cat:add:VEN:0:0",
+      message: { chat: { id: 947324755, type: "private" } },
+    },
+  });
+  const riverMenu = telegramCalls.filter(x => x.body.reply_markup).at(-1);
+  assert.equal(riverMenu.body.reply_markup.inline_keyboard[0][0].callback_data, "riv:add:VEN:0:0:0");
+
+  await tgUpdate(env, {
+    update_id: 33,
+    callback_query: {
+      id: "cb-river",
+      from: { id: 947324755 },
+      data: "riv:add:VEN:0:0:0",
       message: { chat: { id: 947324755, type: "private" } },
     },
   });
   const stationMenu = telegramCalls.filter(x => x.body.reply_markup).at(-1);
-  assert.equal(stationMenu.body.reply_markup.inline_keyboard[0][0].callback_data, "addsel:VEN_1");
+  assert.equal(stationMenu.body.reply_markup.inline_keyboard[0][0].callback_data, "addsel:VEN:0:0:0");
+
   await tgUpdate(env, {
-    update_id: 32,
+    update_id: 34,
     callback_query: {
       id: "cb-station",
       from: { id: 947324755 },
-      data: "addsel:VEN_1",
+      data: "addsel:VEN:0:0:0",
       message: { chat: { id: 947324755, type: "private" } },
     },
   });
   const prefs = JSON.parse(env.rows.get("user_prefs:947324755"));
-  assert.deepEqual(prefs.filtri, ["Adige Adige"]);
+  assert.deepEqual(prefs.filtri, ["Adige a Albaredo"]);
 });
