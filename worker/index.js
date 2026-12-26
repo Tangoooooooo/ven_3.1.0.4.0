@@ -1449,7 +1449,7 @@ async function processAdminCommand(env, text) {
     }).format(new Date()).replace(",", " ore");
     const testMessage =
       "🧪 <b>MESSAGGIO DI TEST — NON È UN'ALLERTA REALE</b>\n\n" +
-      "📍 <i>Idrometro:</i>\n<b>Stazione di prova</b>\n\n" +
+      "📍 <i>Stazione:</i>\n<b>Idrometro di prova</b>\n\n" +
       "🕗 <i>Rilevamento del</i> <b>" + htmlEscape(stamp) + "</b>\n\n" +
       "🏛️ <i>Regione:</i> <b>Veneto / FVG (esempio)</b>\n\n" +
       "🟡 <i>Allertamento Criticità:</i> <b>Codice giallo</b>\n\n" +
