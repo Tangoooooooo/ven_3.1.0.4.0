@@ -1847,7 +1847,7 @@ def main():
             tendency = "N.D."
         else:
             difference = value - previous
-            tendency = f"{'+' if difference >= 0 else '-'} {abs(difference):.3f} m"
+            tendency = f"{'+' if difference >= 0 else '-'} {abs(difference) * 10:.2f} m"
 
         # Gli avvisi riguardano esclusivamente i filtri personali.
         # Per una stazione appena aggiunta al monitoraggio si inizializza
