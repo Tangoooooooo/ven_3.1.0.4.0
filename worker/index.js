@@ -1441,7 +1441,39 @@ async function processAdminCommand(env, text) {
     if (!await revoke(env, target)) return "L'amministratore iniziale non può essere revocato.";
     return "Accesso revocato per <code>" + target + "</code>.";
   }
-  return "Comandi admin: /autorizza ID, /revoca ID, /utenti.";
+  if (command === "/testallerta") {
+    const users = await listUsers(env);
+    const stamp = new Intl.DateTimeFormat("it-IT", {
+      timeZone: "Europe/Rome", day: "2-digit", month: "2-digit",
+      year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    }).format(new Date()).replace(",", " ore");
+    const testMessage =
+      "🧪 <b>MESSAGGIO DI TEST — NON È UN'ALLERTA REALE</b>\\n\\n" +
+      "📍 <i>Idrometro:</i>\\n<b>Stazione di prova</b>\\n\\n" +
+      "🕗 <i>Rilevamento del</i> <b>" + htmlEscape(stamp) + "</b>\\n\\n" +
+      "🏛️ <i>Regione:</i> <b>Veneto / FVG (esempio)</b>\\n\\n" +
+      "🟡 <i>Allertamento Criticità:</i> <b>Codice giallo</b>\\n\\n" +
+      "🚨 <i>Fase operativa:</i> <b>Attenzione</b>\\n\\n" +
+      "🌊 <i>Fiume:</i> <b>Corso d'acqua di prova</b>\\n\\n" +
+      "⚠️ <i>Prima soglia di guardia:</i> <b>1.20</b>\\n\\n" +
+      "❗ <i>Livello rilevato:</i> <b>1.25 m</b>\\n\\n" +
+      "📉 <i>Tendenza rilevata:</i> - <b>+ 0.015 m</b>\\n" +
+      "♒ <i>Portata:</i> <b>23.0 m³/s</b>\\n\\n" +
+      "<i>Tutti i dati sono fittizi e servono esclusivamente a verificare la ricezione e la formattazione del messaggio.</i>";
+    let sent = 0, failed = 0;
+    for (const userId of users) {
+      try {
+        await sendTelegram(env, userId, testMessage);
+        sent++;
+      } catch (error) {
+        failed++;
+        console.error("Invio test allerta non riuscito per " + userId + ":", error?.message || error);
+      }
+    }
+    return "Test allerta completato: " + sent + " messaggi inviati su " + users.length +
+      " utenti autorizzati; " + failed + " invii non riusciti. Nessuno stato o soglia è stato modificato.";
+  }
+  return "Comandi admin: /autorizza ID, /revoca ID, /utenti, /testallerta.";
 }
 async function handleTelegram(request, env) {
   const supplied = request.headers.get("x-telegram-bot-api-secret-token") || "";
@@ -1486,7 +1518,7 @@ async function handleTelegram(request, env) {
 
   const text = cleanText(message?.text);
   if (!text) return jsonResponse({ ok: true, ignored: true });
-  const replies = adminIds(env).has(id) && /^\/(autorizza|revoca|utenti)(?:\s|$)/i.test(text)
+  const replies = adminIds(env).has(id) && /^\/(autorizza|revoca|utenti|testallerta)(?:\s|$)/i.test(text)
     ? [await processAdminCommand(env, text)] : await processText(env, text, prefs);
 
   if (updateId) prefs.last_update_id = updateId;
