@@ -597,12 +597,51 @@ async function listUsers(env) {
   }
   return [...ids].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
 }
+function splitTelegramMessage(text, maxLength = 3700) {
+  const paragraphs = String(text || " ").split(/\n{2,}/);
+  const chunks = [];
+  let current = "";
+
+  for (const paragraph of paragraphs) {
+    // I messaggi di stato sono composti da paragrafi autonomi (tag HTML chiusi).
+    // Se un singolo paragrafo fosse troppo lungo, prova prima a dividerlo per riga.
+    const parts = [];
+    if (paragraph.length <= maxLength) {
+      parts.push(paragraph);
+    } else {
+      for (const line of paragraph.split("\n")) {
+        if (line.length <= maxLength) {
+          parts.push(line);
+        } else {
+          // Caso anomalo: evita comunque richieste oltre il limite Telegram.
+          for (let i = 0; i < line.length; i += maxLength) {
+            parts.push(line.slice(i, i + maxLength));
+          }
+        }
+      }
+    }
+
+    for (const part of parts) {
+      const candidate = current ? current + "\n\n" + part : part;
+      if (candidate.length > maxLength && current) {
+        chunks.push(current);
+        current = part;
+      } else {
+        current = candidate;
+      }
+    }
+  }
+
+  if (current) chunks.push(current);
+  return chunks.length ? chunks : [" "];
+}
+
 async function sendTelegram(env, chatId, text, replyMarkup = null) {
-  const source = String(text || " ");
-  for (let i = 0; i < source.length; i += 3700) {
+  const chunks = splitTelegramMessage(text);
+  for (let i = 0; i < chunks.length; i++) {
     const response = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_TOKEN + "/sendMessage", {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ chat_id: String(chatId), text: source.slice(i, i + 3700), parse_mode: "HTML", disable_web_page_preview: true, ...(i === 0 && replyMarkup ? { reply_markup: replyMarkup } : {}) }),
+      body: JSON.stringify({ chat_id: String(chatId), text: chunks[i], parse_mode: "HTML", disable_web_page_preview: true, ...(i === 0 && replyMarkup ? { reply_markup: replyMarkup } : {}) }),
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.ok) throw new Error("Telegram sendMessage failed: " + (result.description || response.status));
