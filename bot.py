@@ -42,7 +42,7 @@ FVG_BASE = "https://monitor.protezionecivile.fvg.it/api"
 ARPAV_AGGREGATE_URL = "https://www.arpa.veneto.it/api/risorse/data-meteo/xml/Ultime48ore.xml"
 # Indice JSON del portale dati ARPAV: ultimo valore disponibile per ogni stazione con sensore LIVIDRO.
 ARPAV_LIVIDRO_INDEX_URL = "https://dati.ambienteveneto.it/stazioni.php?json=&sens=LIVIDRO"
-ARPAV_PORTATA_INDEX_URL = "https://dati.ambienteveneto.it/stazioni.php?json=&sens=PORTATA"
+ARPAV_PORTATA_INDEX_URL = "https://dati.ambienteveneto.it/stazioni.php?json=&sens=PORT"
 SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSlOVOLzykc2XlmGtR54MGdHNzfiXN6njZJHxI0AGdsrnYbvbKCv--jrCyZ6Kn77g7cOfx_bGLYtPJd/pub?gid=0&single=true&output=csv"
 
 HEADERS = {
