@@ -15,7 +15,7 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Interroga API pubblica Protezione Civile FVG
+      - name: Confronta endpoint usati dal bot e sensori della stazione
         run: |
           python - <<'PY'
           import json
@@ -33,57 +33,37 @@ jobs:
                   raise RuntimeError(f"{path}: result={data.get('result')!r}")
               return data
 
-          def collection(data, key):
+          def rows(data, key):
               value = data.get(key, []) if isinstance(data, dict) else []
               if not isinstance(value, list):
-                  raise RuntimeError(f"Risposta inattesa: {key} non è una lista")
+                  raise RuntimeError(f"{key} non è una lista")
               return value
 
-          print("1) Ricerca stazione Noncello / codice A304")
-          data = get("/stations/search", {"name": "Noncello"})
-          stations = collection(data, "stations")
-          if not stations:
-              stations = [
-                  x for x in collection(get("/stations"), "stations")
-                  if "noncello" in str(x.get("name", "")).casefold()
-                  or str(x.get("code", "")).casefold() == "a304"
-              ]
-          stations = [
-              x for x in stations
-              if "noncello" in str(x.get("name", "")).casefold()
-              or str(x.get("code", "")).casefold() == "a304"
-          ]
-          if not stations:
-              raise SystemExit("NON CERTIFICATO: stazione A304/Noncello non trovata nell'API.")
-          for st in stations:
-              print("STATION", json.dumps(st, ensure_ascii=False, sort_keys=True))
-              sid = st.get("id")
-              if sid is None:
-                  continue
-              print(f"2) Sensori associati alla stazione API id={sid}")
-              sd = get(f"/stations/{sid}/sensors")
-              sensors = collection(sd, "sensors")
-              for sensor in sensors:
-                  print("SENSOR", json.dumps(sensor, ensure_ascii=False, sort_keys=True))
-              flow = [
-                  x for x in sensors
-                  if any(term in " ".join(str(x.get(k, "")) for k in ("name", "quantity", "code", "description", "unit")).casefold()
-                         for term in ("portata", "discharge", "flow", "deflusso"))
-                  or str(x.get("unit", "")).casefold().replace(" ", "") in
-                     {"m3/s", "m³/s", "mc/s", "m^3/s", "l/s", "lt/s"}
-              ]
-              print("FLOW_SENSORS", json.dumps(flow, ensure_ascii=False, sort_keys=True))
-              latest = get(f"/stations/{sid}/measures/latest")
-              measures = collection(latest, "measures")
-              by_sensor = {str(x.get("id")): x for x in sensors}
-              for m in measures:
-                  sensor = by_sensor.get(str(m.get("sensor_id")), {})
-                  if sensor in flow or str(m.get("sensor_id")) in {str(x.get("id")) for x in flow}:
-                      print("FLOW_MEASURE", json.dumps(m, ensure_ascii=False, sort_keys=True))
-              for sensor in flow:
-                  sensor_id = sensor.get("id")
-                  if sensor_id is not None:
-                      result = get(f"/stations/{sid}/sensors/{sensor_id}/measures/latest")
-                      print(f"FLOW_SENSOR_LATEST sensor_id={sensor_id}", json.dumps(result, ensure_ascii=False, sort_keys=True))
-          print("VERIFICA API FVG COMPLETATA")
+          found = rows(get("/stations/search", {"name": "Noncello"}), "stations")
+          station = next((x for x in found if "noncello" in str(x.get("name", "")).casefold()), None)
+          if station is None:
+              raise SystemExit("NON CERTIFICATO: Noncello non trovato")
+          sid = station["id"]
+          print("STATION", json.dumps(station, ensure_ascii=False, sort_keys=True))
+
+          # Endpoint stazione-specifico: conferma sensore e misura reale.
+          station_sensors = rows(get(f"/stations/{sid}/sensors"), "sensors")
+          flow_station = [x for x in station_sensors if "portata" in str(x.get("name", "")).casefold()]
+          print("STATION_FLOW_SENSORS", json.dumps(flow_station, ensure_ascii=False, sort_keys=True))
+          station_latest = rows(get(f"/stations/{sid}/measures/latest"), "measures")
+          flow_ids = {str(x.get("id")) for x in flow_station}
+          station_flow_measures = [x for x in station_latest if str(x.get("sensor_id")) in flow_ids]
+          print("STATION_FLOW_MEASURES", json.dumps(station_flow_measures, ensure_ascii=False, sort_keys=True))
+
+          # Gli stessi due endpoint globali usati dal codice get_fvg_all().
+          global_sensors = rows(get("/sensors"), "sensors")
+          global_sensor = next((x for x in global_sensors if str(x.get("id")) in flow_ids), None)
+          global_latest = rows(get("/measures/latest"), "measures")
+          global_measure = next((x for x in global_latest if str(x.get("station_id")) == str(sid) and str(x.get("sensor_id")) in flow_ids), None)
+          print("BOT_GLOBAL_SENSOR", json.dumps(global_sensor, ensure_ascii=False, sort_keys=True))
+          print("BOT_GLOBAL_MEASURE", json.dumps(global_measure, ensure_ascii=False, sort_keys=True))
+
+          if not flow_station or not station_flow_measures or global_sensor is None or global_measure is None:
+              raise SystemExit("NON CERTIFICATO: il percorso globale usato dal bot non restituisce la portata.")
+          print("ESITO: sensore e misura presenti sia nell'API stazione sia negli endpoint globali usati dal bot.")
           PY
