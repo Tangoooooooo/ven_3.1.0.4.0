@@ -1457,7 +1457,7 @@ async function processAdminCommand(env, text) {
       "🌊 <i>Fiume:</i> <b>Corso d'acqua di prova</b>\n\n" +
       "⚠️ <i>Prima soglia di guardia:</i> <b>1.20</b>\n\n" +
       "❗ <i>Livello rilevato:</i> <b>1.25 m</b>\n\n" +
-      "📉 <i>Tendenza rilevata:</i> - <b>+ 0.015 m</b>\n" +
+      "📉 <i>Tendenza rilevata:</i> - <b>+ 0.015 m</b>\n\n" +
       "♒ <i>Portata:</i> <b>23.0 m³/s</b>\n\n" +
       "<i>Tutti i dati sono fittizi e servono esclusivamente a verificare la ricezione e la formattazione del messaggio.</i>";
     let sent = 0, failed = 0;
