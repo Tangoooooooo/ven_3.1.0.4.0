@@ -1,6 +1,6 @@
 {
   "filtri": [],
-  "last_update_id": 944243292,
+  "last_update_id": 944243305,
   "pending_cmd": "soglia_valori",
   "soglie_manuali": {
     "Monticano a Vazzola Corpo idrico Veneto": {
@@ -58,9 +58,16 @@
       "s3": 1.7,
       "s4": 2.4,
       "s0": 0.39
+    },
+    "Bacchiglione a Vicenza": {
+      "s1": 3,
+      "s2": 4.6,
+      "s3": 5.4,
+      "s4": 6,
+      "s0": 2.99
     }
   },
-  "pending_staz": "Bacchiglione a Vicenza",
+  "pending_staz": "Adige a Verona",
   "_cache_fvg_metadata": {
     "cached_at": 1798236940.690074,
     "stations": [
@@ -4538,5 +4545,5 @@
     ]
   },
   "_legacy_pending_cleanup_done": true,
-  "last_sensor_check_ts": 1798287336.962147
+  "last_sensor_check_ts": 1798289139.820959
 }
