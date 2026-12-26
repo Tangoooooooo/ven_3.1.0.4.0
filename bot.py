@@ -414,7 +414,7 @@ def format_alert(item, thresholds, old_level, new_level, tendency):
     region = html_escape(format_region_label(item.get("reg", "")))
     waterbody = html_escape(sentence_case(item.get("fiume", "Corpo idrico")))
     unit = html_escape(item.get("unit", "m"))
-    value_text = f"{item['val']:.2f}{unit}"
+    value_text = f"{item['val']:.2f} {unit}"
     tendency_text = html_escape(tendency)
     flow_value = to_float(item.get("portata"))
     flow_line = (
@@ -447,7 +447,7 @@ def format_alert(item, thresholds, old_level, new_level, tendency):
         f"{threshold_line}"
         f"{flood_line}\n"
         f"❗ <i>Livello rilevato:</i> <b>{value_text}</b>\n\n"
-        f"📉 <i>Tendenza rilevata:</i> - <b>{tendency_text}</b>"
+        f"📉 <i>Tendenza rilevata:</i> <b>{tendency_text}</b>"
         f"{flow_line}"
     )
 
