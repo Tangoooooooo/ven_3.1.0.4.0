@@ -1,0 +1,89 @@
+name: Verifica live portata FVG
+
+on:
+  push:
+    branches:
+      - feature/flow-rate-alerts
+    paths:
+      - .github/workflows/probe-fvg-flow.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Interroga API pubblica Protezione Civile FVG
+        run: |
+          python - <<'PY'
+          import json
+          import requests
+
+          base = "https://monitor.protezionecivile.fvg.it/api"
+          s = requests.Session()
+          s.headers.update({"Accept": "application/json", "User-Agent": "MonitorIdrico-live-check/1.0"})
+
+          def get(path, params=None):
+              r = s.get(base + path, params=params, timeout=30)
+              r.raise_for_status()
+              data = r.json()
+              if isinstance(data, dict) and data.get("result") not in (None, "OK"):
+                  raise RuntimeError(f"{path}: result={data.get('result')!r}")
+              return data
+
+          def collection(data, key):
+              value = data.get(key, []) if isinstance(data, dict) else []
+              if not isinstance(value, list):
+                  raise RuntimeError(f"Risposta inattesa: {key} non è una lista")
+              return value
+
+          print("1) Ricerca stazione Noncello / codice A304")
+          data = get("/stations/search", {"name": "Noncello"})
+          stations = collection(data, "stations")
+          if not stations:
+              stations = [
+                  x for x in collection(get("/stations"), "stations")
+                  if "noncello" in str(x.get("name", "")).casefold()
+                  or str(x.get("code", "")).casefold() == "a304"
+              ]
+          stations = [
+              x for x in stations
+              if "noncello" in str(x.get("name", "")).casefold()
+              or str(x.get("code", "")).casefold() == "a304"
+          ]
+          if not stations:
+              raise SystemExit("NON CERTIFICATO: stazione A304/Noncello non trovata nell'API.")
+          for st in stations:
+              print("STATION", json.dumps(st, ensure_ascii=False, sort_keys=True))
+              sid = st.get("id")
+              if sid is None:
+                  continue
+              print(f"2) Sensori associati alla stazione API id={sid}")
+              sd = get(f"/stations/{sid}/sensors")
+              sensors = collection(sd, "sensors")
+              for sensor in sensors:
+                  print("SENSOR", json.dumps(sensor, ensure_ascii=False, sort_keys=True))
+              flow = [
+                  x for x in sensors
+                  if any(term in " ".join(str(x.get(k, "")) for k in ("name", "quantity", "code", "description", "unit")).casefold()
+                         for term in ("portata", "discharge", "flow", "deflusso"))
+                  or str(x.get("unit", "")).casefold().replace(" ", "") in
+                     {"m3/s", "m³/s", "mc/s", "m^3/s", "l/s", "lt/s"}
+              ]
+              print("FLOW_SENSORS", json.dumps(flow, ensure_ascii=False, sort_keys=True))
+              latest = get(f"/stations/{sid}/measures/latest")
+              measures = collection(latest, "measures")
+              by_sensor = {str(x.get("id")): x for x in sensors}
+              for m in measures:
+                  sensor = by_sensor.get(str(m.get("sensor_id")), {})
+                  if sensor in flow or str(m.get("sensor_id")) in {str(x.get("id")) for x in flow}:
+                      print("FLOW_MEASURE", json.dumps(m, ensure_ascii=False, sort_keys=True))
+              for sensor in flow:
+                  sensor_id = sensor.get("id")
+                  if sensor_id is not None:
+                      result = get(f"/stations/{sid}/sensors/{sensor_id}/measures/latest")
+                      print(f"FLOW_SENSOR_LATEST sensor_id={sensor_id}", json.dumps(result, ensure_ascii=False, sort_keys=True))
+          print("VERIFICA API FVG COMPLETATA")
+          PY
