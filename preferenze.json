@@ -1,6 +1,8 @@
 {
-  "filtri": [],
-  "last_update_id": 944243462,
+  "filtri": [
+    "Adige a Albaredo"
+  ],
+  "last_update_id": 944243494,
   "pending_cmd": "",
   "soglie_manuali": {
     "Monticano a Vazzola Corpo idrico Veneto": {
@@ -4627,5 +4629,5 @@
     ]
   },
   "_legacy_pending_cleanup_done": true,
-  "last_sensor_check_ts": 1798312158.523313
+  "last_sensor_check_ts": 1798313439.123579
 }
