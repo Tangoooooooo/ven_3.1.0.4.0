@@ -2,7 +2,7 @@
   "filtri": [
     "Adige a Albaredo"
   ],
-  "last_update_id": 944243497,
+  "last_update_id": 944243554,
   "pending_cmd": "",
   "soglie_manuali": {
     "Monticano a Vazzola Corpo idrico Veneto": {
@@ -140,7 +140,7 @@
       "s1": 3.2,
       "s2": 4.5,
       "s3": 5.5,
-      "s4": 6.1,
+      "s4": 6,
       "s0": 3.19
     },
     "Monticano a Vazzola": {
@@ -149,6 +149,19 @@
       "s3": 2.8,
       "s4": 3.2,
       "s0": 0.99
+    },
+    "Tremeacque Meduna": {
+      "s1": 9.5,
+      "s2": 11.5,
+      "s3": 13,
+      "s4": 15
+    },
+    "Pordenone Meduna": {
+      "s1": 20.15,
+      "s2": 21,
+      "s3": 23,
+      "s4": 24,
+      "s0": 20.14
     }
   },
   "pending_staz": "",
@@ -4629,5 +4642,5 @@
     ]
   },
   "_legacy_pending_cleanup_done": true,
-  "last_sensor_check_ts": 1798313439.123579
+  "last_sensor_check_ts": 1798315252.344463
 }
