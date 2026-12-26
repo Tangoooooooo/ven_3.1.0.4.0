@@ -42,6 +42,7 @@ FVG_BASE = "https://monitor.protezionecivile.fvg.it/api"
 ARPAV_AGGREGATE_URL = "https://www.arpa.veneto.it/api/risorse/data-meteo/xml/Ultime48ore.xml"
 # Indice JSON del portale dati ARPAV: ultimo valore disponibile per ogni stazione con sensore LIVIDRO.
 ARPAV_LIVIDRO_INDEX_URL = "https://dati.ambienteveneto.it/stazioni.php?json=&sens=LIVIDRO"
+ARPAV_PORTATA_INDEX_URL = "https://dati.ambienteveneto.it/stazioni.php?json=&sens=PORTATA"
 SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSlOVOLzykc2XlmGtR54MGdHNzfiXN6njZJHxI0AGdsrnYbvbKCv--jrCyZ6Kn77g7cOfx_bGLYtPJd/pub?gid=0&single=true&output=csv"
 
 HEADERS = {
@@ -415,6 +416,11 @@ def format_alert(item, thresholds, old_level, new_level, tendency):
     unit = html_escape(item.get("unit", "m"))
     value_text = f"{item['val']:.2f}{unit}"
     tendency_text = html_escape(tendency)
+    flow_value = to_float(item.get("portata"))
+    flow_line = (
+        f"\n♒ <i>Portata:</i> <b>{flow_value:.1f} m³/s</b>"
+        if flow_value is not None else ""
+    )
 
     def threshold_value(value):
         return "N.D." if value is None else f"{value:.2f}"
@@ -442,6 +448,7 @@ def format_alert(item, thresholds, old_level, new_level, tendency):
         f"{flood_line}\n"
         f"❗ <i>Livello rilevato:</i> <b>{value_text}</b>\n\n"
         f"📉 <i>Tendenza rilevata:</i> - <b>{tendency_text}</b>"
+        f"{flow_line}"
     )
 
 
@@ -1047,7 +1054,7 @@ def _api_scalar(mapping, candidates):
     return None
 
 
-def parse_arpav_lividro_json(payload):
+def parse_arpav_lividro_json(payload, measurement="level"):
     """Estrae record idrometrici da un indice JSON specifico per LIVIDRO.
 
     La risposta proviene da un endpoint già filtrato per sensore LIVIDRO:
@@ -1062,9 +1069,12 @@ def parse_arpav_lividro_json(payload):
         "nome_stazione", "station_name", "namestazione", "nome", "name", "stazione",
     )
     value_keys = (
-        "valore", "value", "val", "vm", "lividro", "livello_idrometrico",
-        "lividrometrico", "livello", "misura", "last_value", "lastvalue",
-        "ultimo_valore", "ultimovalore",
+        ("portata", "discharge", "flow", "flow_rate", "valore", "value", "val", "vm",
+         "misura", "last_value", "lastvalue", "ultimo_valore", "ultimovalore")
+        if measurement == "portata" else
+        ("valore", "value", "val", "vm", "lividro", "livello_idrometrico",
+         "lividrometrico", "livello", "misura", "last_value", "lastvalue",
+         "ultimo_valore", "ultimovalore")
     )
     time_keys = ("dataora", "data_ora", "timestamp", "datetime", "date", "dt", "data", "ora", "istante")
     body_keys = ("corso_acqua", "corsoacqua", "fiume", "bacino", "corpo_idrico", "reservoir", "lago")
@@ -1103,12 +1113,20 @@ def parse_arpav_lividro_json(payload):
             station_name = _api_scalar(context, name_keys)
             value = to_float(raw_value)
             if station_id is not None and station_name and value is not None:
-                unit_raw = clean_text(_api_scalar(context, unit_keys) or "m").casefold()
-                if unit_raw in ("cm", "centimetri", "centimeter", "centimeters"):
-                    value /= 100.0
-                elif unit_raw not in ("m", "mt", "metro", "metri", "meter", "meters", ""):
-                    LOG.warning("ARPAV LIVIDRO: unità non riconosciuta per %s: %s", station_name, unit_raw)
-                    return
+                unit_raw = clean_text(_api_scalar(context, unit_keys) or "").casefold().replace(" ", "")
+                if measurement == "portata":
+                    unit_raw = unit_raw.replace("³", "3").replace("⁄", "/")
+                    if unit_raw in ("l/s", "ls-1", "litri/s", "litri/sec", "liters/s"):
+                        value /= 1000.0
+                    elif unit_raw not in ("m3/s", "mc/s", "m^3/s", "m3sec", "m3s-1", "m³/s", ""):
+                        LOG.warning("ARPAV PORTATA: unità non riconosciuta per %s: %s", station_name, unit_raw)
+                        return
+                else:
+                    if unit_raw in ("cm", "centimetri", "centimeter", "centimeters"):
+                        value /= 100.0
+                    elif unit_raw not in ("m", "mt", "metro", "metri", "meter", "meters", ""):
+                        LOG.warning("ARPAV LIVIDRO: unità non riconosciuta per %s: %s", station_name, unit_raw)
+                        return
                 timestamp = clean_text(_api_scalar(context, time_keys) or "N.D.")
                 body = clean_text(_api_scalar(context, body_keys) or "Corpo idrico Veneto")
                 thresholds = normalize_thresholds(
@@ -1120,8 +1138,9 @@ def parse_arpav_lividro_json(payload):
                     "key": f"VEN_{station_id}",
                     "nome": clean_text(station_name),
                     "fiume": body,
-                    "sensore": "Livello idrometrico",
-                    "val": value,
+                    "sensore": "Portata" if measurement == "portata" else "Livello idrometrico",
+                    "val": value if measurement != "portata" else None,
+                    "portata": value if measurement == "portata" else None,
                     "prev": None,
                     "ora": timestamp,
                     "s1": thresholds[0], "s2": thresholds[1], "s3": thresholds[2], "s4": thresholds[3], "s0": thresholds[4],
@@ -1152,6 +1171,30 @@ def _json_shape_preview(payload):
     return f"root={type(payload).__name__}"
 
 
+def _attach_arpav_flow_rates(results):
+    """Associa le portate ARPAV agli idrometri usando lo stesso codice stazione."""
+    if not results:
+        return results
+    try:
+        response = ARPAV_SESSION.get(ARPAV_PORTATA_INDEX_URL, timeout=ARPAV_TIMEOUT)
+        response.raise_for_status()
+        flow_rows = parse_arpav_lividro_json(response.json(), measurement="portata")
+    except (requests.RequestException, ValueError) as exc:
+        LOG.warning("Indice ARPAV PORTATA non disponibile: %s", exc)
+        return results
+
+    by_station = {
+        row["key"]: row.get("portata")
+        for row in flow_rows
+        if row.get("key") and to_float(row.get("portata")) is not None
+    }
+    for item in results:
+        flow = by_station.get(item.get("key"))
+        if flow is not None:
+            item["portata"] = flow
+    return results
+
+
 def get_arpav_all(prefs):
     # Primo tentativo: indice JSON dedicato ai sensori LIVIDRO su dati.ambienteveneto.it.
     # Il portale dichiara aggiornamento ogni 10 minuti e offre un indice separato
@@ -1163,6 +1206,7 @@ def get_arpav_all(prefs):
         payload = response.json()
         results = parse_arpav_lividro_json(payload)
         if results:
+            results = _attach_arpav_flow_rates(results)
             with_thresholds = sum(
                 1 for item in results
                 if any(item.get(key) is not None for key in ("s1", "s2", "s3", "s4", "s0"))
@@ -1187,6 +1231,7 @@ def get_arpav_all(prefs):
         root = ET.fromstring(response.content)
         results, station_count = parse_arpav_aggregate(root)
         if results:
+            results = _attach_arpav_flow_rates(results)
             with_thresholds = sum(
                 1 for item in results
                 if any(item.get(key) is not None for key in ("s1", "s2", "s3", "s4", "s0"))
@@ -1217,6 +1262,7 @@ def get_arpav_all(prefs):
             except Exception:
                 LOG.exception("Errore imprevisto durante lettura ARPAV")
 
+    results = _attach_arpav_flow_rates(results)
     with_thresholds = sum(
         1 for item in results
         if any(item.get(key) is not None for key in ("s1", "s2", "s3", "s4", "s0"))
@@ -1336,6 +1382,15 @@ def _fvg_unit_factor(unit_value):
     return None
 
 
+def _fvg_flow_factor(unit_value):
+    unit = clean_text(unit_value).casefold().replace(" ", "").replace("³", "3").replace("⁄", "/")
+    if unit in {"m3/s", "mc/s", "m^3/s", "m3sec", "m3s-1"}:
+        return 1.0
+    if unit in {"l/s", "ls-1", "litri/s", "liters/s"}:
+        return 0.001
+    return None
+
+
 def get_fvg_all(prefs):
     try:
         stations, sensors, cache_status = _get_fvg_metadata(prefs)
@@ -1372,6 +1427,25 @@ def get_fvg_all(prefs):
         current = latest_by_pair.get(pair)
         if current is None or str(measure.get("dt") or "") > str(current.get("dt") or ""):
             latest_by_pair[pair] = measure
+
+    # Le portate sono associate alla stazione (non al livello) e non entrano
+    # in alcuna soglia: vengono usate esclusivamente come dato informativo.
+    flow_by_station = {}
+    for (station_id, sensor_id), measure in latest_by_pair.items():
+        sensor = sensor_by_id.get(sensor_id)
+        if sensor is None:
+            continue
+        description = sensor_description(sensor).casefold()
+        if not any(term in description for term in ("portata", "discharge", "flow rate", "flow_rate")):
+            continue
+        factor = _fvg_flow_factor(sensor.get("unit"))
+        value = to_float(measure.get("value"))
+        if factor is None or value is None:
+            continue
+        current = flow_by_station.get(str(station_id))
+        timestamp = str(measure.get("dt") or "")
+        if current is None or timestamp > current[0]:
+            flow_by_station[str(station_id)] = (timestamp, value * factor)
 
     output = []
     skipped_unknown_unit = 0
@@ -1423,6 +1497,7 @@ def get_fvg_all(prefs):
             # ma non pubblica soglie ufficiali nel modello Sensor.
             "s1": None, "s2": None, "s3": None, "s4": None, "s0": None,
             "unit": "m",
+            "portata": flow_by_station.get(str(station_id), (None, None))[1],
         })
 
     with_thresholds = sum(
