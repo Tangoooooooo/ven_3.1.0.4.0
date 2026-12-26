@@ -1383,12 +1383,38 @@ def _fvg_unit_factor(unit_value):
 
 
 def _fvg_flow_factor(unit_value):
-    unit = clean_text(unit_value).casefold().replace(" ", "").replace("³", "3").replace("⁄", "/")
-    if unit in {"m3/s", "mc/s", "m^3/s", "m3sec", "m3s-1"}:
+    """Restituisce il fattore per convertire una portata in m³/s."""
+    unit = clean_text(unit_value).casefold()
+    unit = (
+        unit.replace(" ", "")
+        .replace("³", "3")
+        .replace("⁄", "/")
+        .replace("−", "-")
+        .replace("²", "2")
+    )
+    if unit in {
+        "m3/s", "mc/s", "m^3/s", "m3/sec", "mc/sec",
+        "m3s-1", "m^3s-1", "m3s^-1", "m^3s^-1", "mcs-1",
+    }:
         return 1.0
-    if unit in {"l/s", "ls-1", "litri/s", "liters/s"}:
+    if unit in {
+        "l/s", "lt/s", "ls-1", "ls^-1", "l/sec",
+        "litri/s", "litri/sec", "liters/s", "liters/sec",
+    }:
         return 0.001
     return None
+
+
+def _is_fvg_flow_sensor(sensor):
+    """Riconosce la portata dalla grandezza dichiarata o dalla sua unità fisica."""
+    description = sensor_description(sensor).casefold()
+    if any(term in description for term in (
+        "portata", "discharge", "flow rate", "flow_rate", "deflusso",
+    )):
+        return True
+    # In alcune anagrafiche la grandezza è codificata (es. Q): l'unità m³/s
+    # è una discriminante fisica sufficiente e non confonde livelli o piogge.
+    return _fvg_flow_factor(sensor.get("unit")) is not None
 
 
 def get_fvg_all(prefs):
@@ -1435,8 +1461,7 @@ def get_fvg_all(prefs):
         sensor = sensor_by_id.get(sensor_id)
         if sensor is None:
             continue
-        description = sensor_description(sensor).casefold()
-        if not any(term in description for term in ("portata", "discharge", "flow rate", "flow_rate")):
+        if not _is_fvg_flow_sensor(sensor):
             continue
         factor = _fvg_flow_factor(sensor.get("unit"))
         value = to_float(measure.get("value"))
