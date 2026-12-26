@@ -1492,19 +1492,19 @@ async function processAdminCommand(env, text, userId) {
       year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
     }).format(new Date()).replace(",", " ore");
     const testMessage =
-      "🧪 <b>MESSAGGIO DI TEST — NON È UN'ALLERTA REALE</b>\\n\\n" +
-      "📍 <i>Stazione:</i>\\n<b>Idrometro di prova</b>\\n\\n" +
-      "🕗 <i>Rilevamento del</i> <b>" + htmlEscape(stamp) + "</b>\\n\\n" +
-      "🏛️ <i>Regione:</i> <b>Veneto / FVG (esempio)</b>\\n\\n" +
-      phase.emoji + " <i>Allertamento Criticità:</i> <b>" + phase.code + "</b>\\n\\n" +
-      "🚨 <i>Fase operativa:</i> <b>" + phase.phase + "</b>\\n\\n" +
-      "🌊 <i>Fiume:</i> <b>Corso d'acqua di prova</b>\\n\\n" +
-      "⚠️ <i>Soglia di riferimento:</i> <b>" + phase.threshold + " m</b>\\n\\n" +
-      "❗ <i>Livello rilevato:</i> <b>" + phase.levelText + "</b>\\n\\n" +
-      "📉 <i>Tendenza rilevata:</i> <b>" + phase.trend + "</b>\\n\\n" +
+      "🧪 <b>MESSAGGIO DI TEST — NON È UN'ALLERTA REALE</b>\n\n" +
+      "📍 <i>Stazione:</i>\n<b>Idrometro di prova</b>\n\n" +
+      "🕗 <i>Rilevamento del</i> <b>" + htmlEscape(stamp) + "</b>\n\n" +
+      "🏛️ <i>Regione:</i> <b>Veneto / FVG (esempio)</b>\n\n" +
+      phase.emoji + " <i>Allertamento Criticità:</i> <b>" + phase.code + "</b>\n\n" +
+      "🚨 <i>Fase operativa:</i> <b>" + phase.phase + "</b>\n\n" +
+      "🌊 <i>Fiume:</i> <b>Corso d'acqua di prova</b>\n\n" +
+      "⚠️ <i>Soglia di riferimento:</i> <b>" + phase.threshold + " m</b>\n\n" +
+      "❗ <i>Livello rilevato:</i> <b>" + phase.levelText + "</b>\n\n" +
+      "📉 <i>Tendenza rilevata:</i> <b>" + phase.trend + "</b>\n\n" +
       "♒ <i>Portata:</i> <b>" + phase.flow + "</b>" +
-      (phase.phase === "Emergenza in corso" ? "\\n\\n⚠️ <b>Possibile esondazione — scenario simulato.</b>" : "") +
-      "\\n\\n<i>Tutti i dati sono fittizi e servono esclusivamente a verificare la ricezione e la formattazione del messaggio.</i>";
+      (phase.phase === "Emergenza in corso" ? "\n\n⚠️ <b>Possibile esondazione — scenario simulato.</b>" : "") +
+      "\n\n<i>Tutti i dati sono fittizi e servono esclusivamente a verificare la ricezione e la formattazione del messaggio.</i>";
     if (!command.endsWith("tutti")) {
       await sendTelegram(env, userId, testMessage);
       return "Test " + phase.phase.toLowerCase() + " inviato soltanto a te. Nessuno stato o soglia è stato modificato.";
@@ -1568,7 +1568,7 @@ async function handleTelegram(request, env) {
 
   const text = cleanText(message?.text);
   if (!text) return jsonResponse({ ok: true, ignored: true });
-  const replies = adminIds(env).has(id) && /^\\/(autorizza|revoca|utenti|testallerta|testordinaria|testordinariatutti|testattenzione|testattenzionetutti|testpreallarme|testpreallarmetutti|testallarme|testallarmetutti|testemergenza|testemergenzatutti)(?:\\s|$)/i.test(text)
+  const replies = adminIds(env).has(id) && /^\/(autorizza|revoca|utenti|testallerta|testordinaria|testordinariatutti|testattenzione|testattenzionetutti|testpreallarme|testpreallarmetutti|testallarme|testallarmetutti|testemergenza|testemergenzatutti)(?:\s|$)/i.test(text)
     ? [await processAdminCommand(env, text, id)] : await processText(env, text, prefs);
 
   if (updateId) prefs.last_update_id = updateId;
