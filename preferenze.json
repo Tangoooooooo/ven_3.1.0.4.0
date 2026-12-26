@@ -1,6 +1,6 @@
 {
   "filtri": [],
-  "last_update_id": 944243385,
+  "last_update_id": 944243402,
   "pending_cmd": "",
   "soglie_manuali": {
     "Monticano a Vazzola Corpo idrico Veneto": {
@@ -119,6 +119,34 @@
       "s3": 8.75,
       "s4": 9.1,
       "s0": 3.59
+    },
+    "Piave a Eraclea": {
+      "s1": 1.57,
+      "s2": 2.27,
+      "s3": 5.22,
+      "s4": 5.9,
+      "s0": 1.56
+    },
+    "Livenza a S.Cassiano (PN)": {
+      "s1": 3,
+      "s2": 5.5,
+      "s3": 6.5,
+      "s4": 7.1,
+      "s0": 2.59
+    },
+    "Livenza a Cessalto": {
+      "s1": 3.2,
+      "s2": 4.5,
+      "s3": 5.5,
+      "s4": 6.1,
+      "s0": 3.19
+    },
+    "Monticano a Vazzola": {
+      "s1": 1,
+      "s2": 2.3,
+      "s3": 2.8,
+      "s4": 3.2,
+      "s0": 0.99
     }
   },
   "pending_staz": "",
