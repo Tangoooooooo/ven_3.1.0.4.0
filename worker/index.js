@@ -1251,7 +1251,7 @@ async function regionalStatus(env, prefs, region) {
 
     const r = resolved.rec;
     const hay = cleanText([st.n, st.river || "", r.nome || "", r.corpo_idrico || ""].join(" ")).toLocaleLowerCase("it");
-    if (filters.length && !filters.some((f) => hay.includes(f))) continue;
+    if (prefs.monitor_nessuna === true || (filters.length && !filters.some((f) => hay.includes(f)))) continue;
 
     seenIds.add(resolved.id);
     matched.push({ st, resolved });
