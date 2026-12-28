@@ -39,6 +39,8 @@ jobs:
           MULTIUSER_ENABLED: 'true'
           CLOUDFLARE_WORKER_URL: ${{ secrets.CLOUDFLARE_WORKER_URL }}
           CLOUDFLARE_SYNC_SECRET: ${{ secrets.CLOUDFLARE_SYNC_SECRET }}
+          DAO_USERNAME: ${{ secrets.DAO_USERNAME }}
+          DAO_PASSWORD: ${{ secrets.DAO_PASSWORD }}
         run: python bot.py
 
       - name: Salva memoria stati e preferenze locali
