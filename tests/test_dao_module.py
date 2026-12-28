@@ -57,7 +57,7 @@ class DaoModuleTests(unittest.TestCase):
         )
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["key"], "DAO_418")
-        self.assertEqual(rows[0]["nome"], "Pramaggiore - (DAO)")
+        self.assertEqual(rows[0]["nome"], "Pramaggiore")
         self.assertEqual(rows[0]["val"], 6.849)
         self.assertEqual(rows[0]["prev"], 6.850)
         self.assertEqual(rows[0]["unit"], "m")
