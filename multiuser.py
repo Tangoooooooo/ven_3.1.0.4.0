@@ -44,6 +44,7 @@ def dispatch_user_alerts(
             continue
 
         filters = prefs.get("filtri") or []
+        monitor_none = prefs.get("monitor_nessuna") is True
         custom = prefs.get("soglie_manuali") or {}
         if not isinstance(filters, list):
             filters = []
