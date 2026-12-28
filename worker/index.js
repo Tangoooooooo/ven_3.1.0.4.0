@@ -257,6 +257,7 @@ const MENU_TREE = {
       { c: "SAVA", s: [{ n: "Canale SAVA a Ronco all'Adige", ids: ["DAO_10222"] }] }
     ],
     LAGHI: [
+      { n: "ALLEGHE - Lago di Alleghe", ids: ["DAO_10041"] },
       { n: "Lago di Garda a Peschiera Navigarda", ids: ["VEN_312", "VEN_300001765"] }
     ],
     MARE: [],
