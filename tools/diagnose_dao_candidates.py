@@ -48,6 +48,7 @@ def main():
                     observations.setdefault(station_id, []).append((stamp, value))
         found = []
         for station_id, samples in sorted(observations.items()):
+            samples.sort(key=lambda item: item[0])
             meta = metadata.get(station_id, {})
             found.append({
                 "id": station_id,
