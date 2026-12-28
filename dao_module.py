@@ -192,6 +192,8 @@ def collect_dao(session, token, station_ids, station_rows, start, end):
         latest_time, latest_value = samples[-1]
         previous_value = samples[-2][1] if len(samples) > 1 else None
         name = str(_pick(meta, "codice", "descr", "name") or f"Stazione DAO {station_id}").strip()
+        if name.endswith(" - (DAO)"):
+            name = name[:-8].rstrip()
         river = str(_pick(meta, "corsoAcqua", "waterBody", "fiume", "bacino") or name).strip()
         output.append({
             "reg": "AUTORITÀ DI BACINO DISTRETTUALE DELLE ALPI ORIENTALI",
