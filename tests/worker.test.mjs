@@ -163,6 +163,41 @@ test("menu regionali guida aggiunta stazione tramite callback", async () => {
   assert.deepEqual(prefs.filtri, ["Adige a Albaredo"]);
 });
 
+test("comando admin /invia recapita testo libero letteralmente a tutti gli utenti", async () => {
+  const env = makeEnv();
+  const telegramCalls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    telegramCalls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : {} });
+    return new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
+  };
+  await tgUpdate(env, privateMessage("947324755", "/autorizza 123456789", 1));
+  await tgUpdate(env, privateMessage("947324755", "/autorizza 987654321", 2));
+  telegramCalls.length = 0;
+  const message = "Avviso <b>importante</b> & aggiornamento\nSeconda riga 🙂";
+  const response = await tgUpdate(env, privateMessage("947324755", "/invia " + message, 3));
+  assert.equal(response.status, 200);
+  const sent = telegramCalls.filter(x => x.url.includes("/sendMessage") && x.body.text === message);
+  assert.deepEqual(sent.map(x => String(x.body.chat_id)).sort(), ["123456789", "947324755", "987654321"]);
+  assert.ok(sent.every(x => !("parse_mode" in x.body)));
+  assert.deepEqual(JSON.parse(env.rows.get("user_prefs:947324755")).filtri, []);
+});
+
+test("comando /invia non è disponibile agli utenti non amministratori", async () => {
+  const env = makeEnv();
+  const telegramCalls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    telegramCalls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : {} });
+    return new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
+  };
+  await tgUpdate(env, privateMessage("947324755", "/autorizza 123456789", 1));
+  telegramCalls.length = 0;
+  await tgUpdate(env, privateMessage("123456789", "/invia messaggio riservato", 2));
+  const sent = telegramCalls.filter(x => x.url.includes("/sendMessage"));
+  assert.equal(sent.length, 1);
+  assert.equal(String(sent[0].body.chat_id), "123456789");
+  assert.ok(!String(sent[0].body.text || "").includes("messaggio riservato"));
+});
+
 test("comando admin testallerta invia a tutti gli utenti senza alterare preferenze", async () => {
   const env = makeEnv();
   const telegramCalls = [];
