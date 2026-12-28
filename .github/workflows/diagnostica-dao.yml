@@ -1,0 +1,33 @@
+name: Diagnostica recupero stazioni DAO
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install requests
+      - name: Scan DAO hydrometric stations
+        env:
+          DAO_USERNAME: ${{ secrets.DAO_USERNAME }}
+          DAO_PASSWORD: ${{ secrets.DAO_PASSWORD }}
+        run: python tools/diagnose_dao_candidates.py
+      - name: Upload station report
+        uses: actions/upload-artifact@v4
+        with:
+          name: dao-candidates
+          path: dao-candidates.json
+          if-no-files-found: error
+          retention-days: 7
