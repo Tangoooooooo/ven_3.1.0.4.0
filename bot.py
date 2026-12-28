@@ -656,7 +656,9 @@ def process_telegram_commands(prefs):
             pending = ""
             pending_station = ""
             lines = []
-            if filters:
+            if monitor_none:
+                lines.append("<b>Monitoraggio:</b> disattivato per tutte le stazioni.")
+            elif filters:
                 lines.append("<b>Filtri attivi:</b>\n" + "\n".join(
                     f"• {html_escape(display_station_name(value, name_overrides))}" for value in filters
                 ))
@@ -1708,6 +1710,7 @@ def push_cloudflare_state(stato):
 def main():
     default_prefs = {
         "filtri": [],
+        "monitor_nessuna": False,
         "last_update_id": 0,
         "pending_cmd": "",
         "pending_staz": "",
@@ -1748,6 +1751,7 @@ def main():
         ask_status = process_telegram_commands(prefs)
 
     filters = prefs.get("filtri", [])
+    monitor_none = prefs.get("monitor_nessuna") is True
 
     # Le misure idrometriche continuano a essere aggiornate ogni 15 minuti:
     # i cicli intermedi servono soltanto a rispondere ai comandi Telegram.
