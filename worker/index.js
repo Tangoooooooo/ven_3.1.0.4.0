@@ -672,12 +672,12 @@ function splitTelegramMessage(text, maxLength = 3700) {
   return chunks.length ? chunks : [" "];
 }
 
-async function sendTelegram(env, chatId, text, replyMarkup = null) {
+async function sendTelegram(env, chatId, text, replyMarkup = null, parseMode = "HTML") {
   const chunks = splitTelegramMessage(text);
   for (let i = 0; i < chunks.length; i++) {
     const response = await fetch("https://api.telegram.org/bot" + env.TELEGRAM_TOKEN + "/sendMessage", {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ chat_id: String(chatId), text: chunks[i], parse_mode: "HTML", disable_web_page_preview: true, ...(i === 0 && replyMarkup ? { reply_markup: replyMarkup } : {}) }),
+      body: JSON.stringify({ chat_id: String(chatId), text: chunks[i], ...(parseMode ? { parse_mode: parseMode } : {}), disable_web_page_preview: true, ...(i === 0 && replyMarkup ? { reply_markup: replyMarkup } : {}) }),
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.ok) throw new Error("Telegram sendMessage failed: " + (result.description || response.status));
@@ -1464,7 +1464,27 @@ async function processText(env, text, prefs) {
 }
 
 async function processAdminCommand(env, text, userId) {
-  const parts = text.split(/\s+/), command = parts[0], target = parts[1] || "";
+  const rawText = String(text ?? "").trim();
+  const parts = rawText.split(/\s+/), command = parts[0].toLowerCase(), target = parts[1] || "";
+  if (command === "/invia") {
+    const match = rawText.match(/^\/invia(?:@\w+)?(?:[ \t]+([\s\S]*)|[\r\n]+([\s\S]*))?$/i);
+    const message = String(match?.[1] ?? match?.[2] ?? "").trim();
+    if (!message) return "Uso: /invia <testo>\nInvia il testo indicato a tutti gli utenti autorizzati.";
+    const users = await listUsers(env);
+    let sent = 0, failed = 0;
+    for (const recipientId of users) {
+      try {
+        // Testo letterale: nessuna interpretazione di tag HTML o entità.
+        await sendTelegram(env, recipientId, message, null, null);
+        sent++;
+      } catch (error) {
+        failed++;
+        console.error("Invio messaggio amministrativo non riuscito per " + recipientId + ":", error?.message || error);
+      }
+    }
+    return "Messaggio inviato: " + sent + " su " + users.length +
+      " utenti autorizzati; " + failed + " invii non riusciti.";
+  }
   if (command === "/utenti") {
     const users = await listUsers(env);
     return "Utenti autorizzati (" + users.length + "):\n" + users.map((x) => "• <code>" + x + "</code>" + (adminIds(env).has(x) ? " (admin)" : "")).join("\n");
@@ -1558,7 +1578,7 @@ async function processAdminCommand(env, text, userId) {
     return "Test " + phase.phase.toLowerCase() + " completato: " + sent + " messaggi inviati su " + users.length +
       " utenti autorizzati; " + failed + " invii non riusciti. Nessuno stato o soglia è stato modificato.";
   }
-  return "Comandi admin: /autorizza ID, /revoca ID, /utenti, /testallerta e i dieci comandi /test... delle cinque fasi.";
+  return "Comandi admin: /invia testo, /autorizza ID, /revoca ID, /utenti, /testallerta e i dieci comandi /test... delle cinque fasi.";
 }
 async function handleTelegram(request, env) {
   const supplied = request.headers.get("x-telegram-bot-api-secret-token") || "";
@@ -1601,10 +1621,11 @@ async function handleTelegram(request, env) {
     return jsonResponse({ ok: true });
   }
 
-  const text = cleanText(message?.text);
+  const rawText = String(message?.text ?? "").trim();
+  const text = cleanText(rawText);
   if (!text) return jsonResponse({ ok: true, ignored: true });
-  const replies = adminIds(env).has(id) && /^\/(autorizza|revoca|utenti|testallerta|testordinaria|testordinariatutti|testattenzione|testattenzionetutti|testpreallarme|testpreallarmetutti|testallarme|testallarmetutti|testemergenza|testemergenzatutti)(?:\s|$)/i.test(text)
-    ? [await processAdminCommand(env, text, id)] : await processText(env, text, prefs);
+  const replies = adminIds(env).has(id) && /^\/(invia|autorizza|revoca|utenti|testallerta|testordinaria|testordinariatutti|testattenzione|testattenzionetutti|testpreallarme|testpreallarmetutti|testallarme|testallarmetutti|testemergenza|testemergenzatutti)(?:\s|$)/i.test(text)
+    ? [await processAdminCommand(env, rawText, id)] : await processText(env, text, prefs);
 
   if (updateId) prefs.last_update_id = updateId;
   await savePrefs(env, id, prefs);
