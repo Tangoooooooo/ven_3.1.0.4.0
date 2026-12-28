@@ -102,6 +102,79 @@ def _login(session, username, password):
     return _normalise_token(response.text)
 
 
+def _cloudflare_token_request(session, method, path, token=None):
+    """Legge/scrive il token DAO nel D1 del Worker, protetto da SYNC_SECRET."""
+    worker_url = os.getenv("CLOUDFLARE_WORKER_URL", "").strip().rstrip("/")
+    sync_secret = os.getenv("CLOUDFLARE_SYNC_SECRET", "").strip()
+    if not worker_url or not sync_secret:
+        return None
+    response = session.request(
+        method, f"{worker_url}{path}",
+        headers={"Authorization": f"Bearer {sync_secret}"},
+        json={"token": token} if token is not None else None,
+        timeout=TIMEOUT,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
+def _load_cached_token(session):
+    try:
+        result = _cloudflare_token_request(session, "GET", "/internal/dao-token")
+        token = result.get("token") if isinstance(result, dict) else None
+        return str(token).strip() if token else None
+    except (requests.RequestException, ValueError, AttributeError) as exc:
+        # Worker route assente/non raggiungibile: login standard, senza bloccare DAO.
+        LOG.info("Cache token DAO Cloudflare non disponibile (%s)", type(exc).__name__)
+        return None
+
+
+def _save_cached_token(session, token):
+    try:
+        _cloudflare_token_request(session, "POST", "/internal/dao-token", token)
+        return True
+    except (requests.RequestException, ValueError, AttributeError) as exc:
+        LOG.warning("Salvataggio token DAO su Cloudflare non riuscito (%s)", type(exc).__name__)
+        return False
+
+
+def _token_is_valid(session, token):
+    response = session.get(
+        f"{BASE_URL}/Auth/token/valid",
+        headers={"Authorization": f"Bearer {token}"},
+        timeout=TIMEOUT,
+    )
+    if response.status_code in (401, 403):
+        return False
+    response.raise_for_status()
+    try:
+        payload = response.json()
+    except ValueError:
+        payload = None
+    if isinstance(payload, bool):
+        return payload
+    if isinstance(payload, dict):
+        for key in ("valid", "isValid", "is_valid", "success"):
+            if key in payload and isinstance(payload[key], bool):
+                return payload[key]
+    return True
+
+
+def _get_or_login(session, username, password, force_login=False):
+    token = None if force_login else _load_cached_token(session)
+    if token:
+        try:
+            if _token_is_valid(session, token):
+                LOG.info("Token DAO riutilizzato dalla cache Cloudflare")
+                return token
+        except requests.RequestException as exc:
+            # Un controllo non riuscito non deve impedire il tentativo di login.
+            LOG.warning("Verifica token DAO non riuscita (%s); rinnovo autenticazione", type(exc).__name__)
+    token = _login(session, username, password)
+    _save_cached_token(session, token)
+    return token
+
+
 def _request_json(session, path, token, params=None):
     response = session.get(
         f"{BASE_URL}{path}",
@@ -211,8 +284,23 @@ def collect_dao(session, token, station_ids, station_rows, start, end):
     return output
 
 
+def _collect_all(session, token):
+    network_ids = _network_hydrometric_ids(session, token)
+    station_rows = _station_metadata(session, token)
+    approved = DAO_STATION_ALLOWLIST.intersection(network_ids).intersection(station_rows)
+    if not approved:
+        return [], "DAO: nessuna stazione approvata con sensore idrometrico associato"
+    end = datetime.now(TIMEZONE).replace(tzinfo=None)
+    start = end - timedelta(hours=48)
+    results = collect_dao(session, token, approved, station_rows, start, end)
+    return results, (
+        f"DAO: {len(results)} stazioni con misure recenti "
+        f"({len(approved)} punti approvati interrogati)"
+    )
+
+
 def get_dao_all(prefs=None):
-    """Restituisce (stazioni, stato); non propaga errori di rete/autenticazione."""
+    """Restituisce (stazioni, stato); riutilizza il token D1 e rinnova solo se non valido."""
     username = os.getenv("DAO_USERNAME", "").strip()
     password = os.getenv("DAO_PASSWORD", "")
     if not username or not password:
@@ -224,21 +312,19 @@ def get_dao_all(prefs=None):
         "Accept": "application/json",
     })
     try:
-        token = _login(session, username, password)
-        network_ids = _network_hydrometric_ids(session, token)
-        station_rows = _station_metadata(session, token)
-        approved = DAO_STATION_ALLOWLIST.intersection(network_ids).intersection(station_rows)
-        if not approved:
-            return [], "DAO: nessuna stazione approvata con sensore idrometrico associato"
-        end = datetime.now(TIMEZONE).replace(tzinfo=None)
-        start = end - timedelta(hours=48)
-        results = collect_dao(session, token, approved, station_rows, start, end)
-        return results, (
-            f"DAO: {len(results)} stazioni con misure recenti "
-            f"({len(approved)} punti approvati interrogati)"
-        )
+        token = _get_or_login(session, username, password)
+        try:
+            return _collect_all(session, token)
+        except requests.HTTPError as exc:
+            # Se il token scade tra il controllo e le chiamate ai dati,
+            # rinnova una sola volta e ripete l'acquisizione.
+            if getattr(exc.response, "status_code", None) not in (401, 403):
+                raise
+            LOG.info("Token DAO rifiutato durante l'acquisizione; rinnovo una volta")
+            token = _get_or_login(session, username, password, force_login=True)
+            return _collect_all(session, token)
     except (requests.RequestException, ValueError, TypeError, KeyError) as exc:
-        LOG.warning("DAO non disponibile; continuo con ARPAV/FVG: %s", exc)
+        LOG.warning("DAO non disponibile; continuo con ARPAV/FVG: %s", type(exc).__name__)
         return [], f"DAO: errore temporaneo ({type(exc).__name__})"
     finally:
         session.close()

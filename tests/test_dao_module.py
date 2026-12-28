@@ -1,10 +1,11 @@
 import unittest
+from unittest.mock import patch
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from dao_module import (
     DAO_STATION_ALLOWLIST, _parse_measure, _timestamp,
-    collect_dao, _network_hydrometric_ids,
+    collect_dao, _network_hydrometric_ids, _get_or_login,
 )
 
 
@@ -48,6 +49,22 @@ class DaoModuleTests(unittest.TestCase):
         result = _timestamp("2026-12-28 14:00:00")
         self.assertEqual(result.tzinfo, ZoneInfo("Europe/Rome"))
 
+    def test_cached_token_is_reused_when_valid(self):
+        session = object()
+        with patch("dao_module._load_cached_token", return_value="cached-token") as load, patch("dao_module._token_is_valid", return_value=True), patch("dao_module._login") as login, patch("dao_module._save_cached_token") as save:
+            token = _get_or_login(session, "user", "password")
+        self.assertEqual(token, "cached-token")
+        load.assert_called_once_with(session)
+        login.assert_not_called()
+        save.assert_not_called()
+
+    def test_invalid_cached_token_triggers_one_login_and_save(self):
+        session = object()
+        with patch("dao_module._load_cached_token", return_value="expired-token"), patch("dao_module._token_is_valid", return_value=False), patch("dao_module._login", return_value="fresh-token") as login, patch("dao_module._save_cached_token") as save:
+            token = _get_or_login(session, "user", "password")
+        self.assertEqual(token, "fresh-token")
+        login.assert_called_once_with(session, "user", "password")
+        save.assert_called_once_with(session, "fresh-token")
     def test_collect_sorts_and_selects_latest_two_values(self):
         session = FakeSession()
         rows = collect_dao(
