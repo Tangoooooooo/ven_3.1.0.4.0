@@ -4668,5 +4668,6 @@
     ]
   },
   "_legacy_pending_cleanup_done": true,
-  "last_sensor_check_ts": 1798490113.835613
+  "last_sensor_check_ts": 1798491619.647647,
+  "monitor_nessuna": false
 }
