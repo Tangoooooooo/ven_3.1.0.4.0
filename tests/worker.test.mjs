@@ -201,43 +201,51 @@ test("comando testallerta non è disponibile agli utenti non amministratori", as
   assert.ok(!String(sent[0].body.text || "").includes("MESSAGGIO DI TEST"));
 });
 
-test("stato regionale DAO mostra tutte le stazioni DAO archiviate", async () => {
+test("le stazioni DAO sono integrate nelle sezioni dei rispettivi corsi d'acqua", async () => {
   const env = makeEnv();
   const telegramCalls = [];
   globalThis.fetch = async (url, init = {}) => {
     telegramCalls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : {} });
     return new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
   };
+  const stations = [
+    ["DAO_417", "Fossalta di Portogruaro", "LUGUNANA"], ["DAO_418", "Pramaggiore", "LONCON"],
+    ["DAO_1154", "Brenta a Campo San Martino", "BRENTA"], ["DAO_1155", "Cismon a Fonzaso", "CISMON"],
+    ["DAO_1156", "Piave a Cortellazzo", "PIAVE"], ["DAO_1159", "Piave a Ponte dei Granatieri", "PIAVE"],
+    ["DAO_1161", "Tesina a Lupia", "TESINA"], ["DAO_1167", "Cismon a Cismon del Grappa", "CISMON"],
+    ["DAO_1169", "Leogra a Schio-Liviera", "LEOGRA"], ["DAO_1171", "Orolo a Motta", "OROLO"],
+    ["DAO_1173", "Valgadena a Valstagna", "VALGADENA"], ["DAO_1217", "Bacchiglione a Ponte 4 Martiri", "BACCHIGLIONE"],
+    ["DAO_9241", "Cavrato", "CAVRATO"], ["DAO_9244", "Volta di Latisana", "TAGLIAMENTO"],
+    ["DAO_10148", "Prognetto Lena a Pescantina", "PROGNETTO LENA"], ["DAO_10149", "Progno a Grezzana", "PROGNO"],
+    ["DAO_10150", "Progno a Mezzane di Sotto", "PROGNO"], ["DAO_10151", "Progno a Negrar di Verona", "PROGNO"],
+    ["DAO_10153", "Tasso a Caprino Veronese", "TASSO"], ["DAO_10155", "Progno d'Illasi a Tregnago", "PROGNO"],
+    ["DAO_10157", "Chiampo ad Arzignano", "CHIAMPO"], ["DAO_10159", "Tasso a Cavaion Veronese", "TASSO"],
+    ["DAO_10162", "Alpone a Montecchia di Crosara", "ALPONE"], ["DAO_10172", "Fratta a Zimella", "FRATTA"],
+    ["DAO_10174", "Collettore Zerpano a Veronella", "ZERPANO"], ["DAO_10222", "Canale SAVA a Ronco all'Adige", "SAVA"],
+    ["DAO_10224", "Bacchiglione a Pontelongo", "BACCHIGLIONE"], ["DAO_10225", "Muson dei Sassi a Loreggia", "MUSON DEI SASSI"],
+    ["DAO_10307", "Progno a San Pietro in Cariano", "PROGNO"], ["DAO_10367", "Adige a Ponte S.Pancrazio", "ADIGE"]
+  ];
   const state = {};
-  for (let i = 1; i <= 30; i++) {
-    state["DAO_" + i] = {
-      nome: "Stazione DAO " + i,
-      corpo_idrico: "Fiume " + i,
-      val: i / 10,
-      ora: "28/12/26 19:00",
-      sensore: "Livello idrometrico"
-    };
-  }
+  for (const [id, nome] of stations) state[id] = { nome, val: 0.5, ora: "28/12/26 19:00", sensore: "Livello idrometrico" };
   env.rows.set("state", JSON.stringify(state));
-
   await tgUpdate(env, privateMessage("947324755", "/stato", 70));
   const rootMenu = telegramCalls.filter(x => x.body.reply_markup).at(-1);
   assert.ok(rootMenu);
-  assert.ok(rootMenu.body.reply_markup.inline_keyboard.some(
-    row => row[0].callback_data === "reg:status:DAO"
-  ));
-
-  await tgUpdate(env, {
-    update_id: 71,
-    callback_query: {
-      id: "cb-dao-status",
-      from: { id: 947324755 },
-      data: "reg:status:DAO",
-      message: { chat: { id: 947324755, type: "private" } }
-    }
-  });
-  const messages = telegramCalls.filter(x => x.url.includes("/sendMessage")).map(x => String(x.body.text || ""));
-  const joined = messages.join("\n");
-  assert.match(joined, /Stato idrometri — Autorità di Bacino/);
-  for (let i = 1; i <= 30; i++) assert.ok(joined.includes("Stazione DAO " + i));
+  assert.ok(!rootMenu.body.reply_markup.inline_keyboard.some(row => String(row[0].callback_data || "").endsWith(":DAO")));
+  for (const [index, region] of ["VEN", "FVG"].entries()) {
+    await tgUpdate(env, {
+      update_id: 71 + index,
+      callback_query: {
+        id: "cb-" + region.toLowerCase() + "-status",
+        from: { id: 947324755 },
+        data: "reg:status:" + region,
+        message: { chat: { id: 947324755, type: "private" } }
+      }
+    });
+  }
+  const joined = telegramCalls.filter(x => x.url.includes("/sendMessage")).map(x => String(x.body.text || "")).join("\n");
+  for (const [id, name, river] of stations) {
+    assert.ok(joined.includes(name), id + " non visualizzata");
+    assert.ok(joined.includes("(" + river + ")"), id + " non associata a " + river);
+  }
 });
