@@ -200,3 +200,44 @@ test("comando testallerta non è disponibile agli utenti non amministratori", as
   assert.equal(sent.length, 1);
   assert.ok(!String(sent[0].body.text || "").includes("MESSAGGIO DI TEST"));
 });
+
+test("stato regionale DAO mostra tutte le stazioni DAO archiviate", async () => {
+  const env = makeEnv();
+  const telegramCalls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    telegramCalls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : {} });
+    return new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
+  };
+  const state = {};
+  for (let i = 1; i <= 30; i++) {
+    state["DAO_" + i] = {
+      nome: "Stazione DAO " + i,
+      corpo_idrico: "Fiume " + i,
+      val: i / 10,
+      ora: "28/12/26 19:00",
+      sensore: "Livello idrometrico"
+    };
+  }
+  env.rows.set("state", JSON.stringify(state));
+
+  await tgUpdate(env, privateMessage("947324755", "/stato", 70));
+  const rootMenu = telegramCalls.filter(x => x.body.reply_markup).at(-1);
+  assert.ok(rootMenu);
+  assert.ok(rootMenu.body.reply_markup.inline_keyboard.some(
+    row => row[0].callback_data === "reg:status:DAO"
+  ));
+
+  await tgUpdate(env, {
+    update_id: 71,
+    callback_query: {
+      id: "cb-dao-status",
+      from: { id: 947324755 },
+      data: "reg:status:DAO",
+      message: { chat: { id: 947324755, type: "private" } }
+    }
+  });
+  const messages = telegramCalls.filter(x => x.url.includes("/sendMessage")).map(x => String(x.body.text || ""));
+  const joined = messages.join("\n");
+  assert.match(joined, /Stato idrometri — Autorità di Bacino/);
+  for (let i = 1; i <= 30; i++) assert.ok(joined.includes("Stazione DAO " + i));
+});
