@@ -1554,8 +1554,11 @@ def get_fvg_all(prefs):
 # ESECUZIONE
 # ============================================================
 
-def send_saved_status(stato, filters):
+def send_saved_status(stato, filters, monitor_none=False):
     """Risponde a /stato usando l'ultima acquisizione salvata, senza nuove richieste ai sensori."""
+    if monitor_none:
+        send_telegram("⏸️ Monitoraggio disattivato per tutte le stazioni.")
+        return
     name_overrides = load_station_name_overrides()
     rows = []
     for record in stato.values():
@@ -1764,7 +1767,7 @@ def main():
 
     if last_sensor_check > 0 and elapsed < sensor_interval_seconds:
         if ask_status:
-            send_saved_status(stato, filters)
+            send_saved_status(stato, filters, monitor_none)
         remaining = max(0, int(sensor_interval_seconds - elapsed))
         LOG.info(
             "Comandi Telegram controllati; prossimo aggiornamento dei sensori tra circa %d minuti",
