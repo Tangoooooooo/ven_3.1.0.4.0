@@ -190,7 +190,9 @@ const MENU_TREE = {
       { c: "PADOLA", s: [{ n: "Padola a Santo Stefano", ids: ["VEN_62", "VEN_300000191"] }] },
       { c: "PESCOLA", s: [{ n: "Poscola a Trissino", ids: ["VEN_636"] }] },
       { c: "PIAVE", s: [
+        { n: "Piave a Belluno 2", ids: ["VEN_627"] },
         { n: "Piave a Belluno Ponte Vittoria", ids: ["VEN_271", "VEN_300001660"] },
+        { n: "Piave a Quero-Vas", ids: ["VEN_661"] },
         { n: "Piave a Busche", ids: ["VEN_628", "VEN_300006120"] },
         { n: "Piave a Davestra", ids: ["VEN_652", "VEN_300006465"] },
         { n: "Piave a Eraclea", ids: ["VEN_297", "VEN_300001736"] },
