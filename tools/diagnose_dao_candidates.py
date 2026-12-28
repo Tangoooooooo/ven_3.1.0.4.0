@@ -4,10 +4,18 @@ Non modifica l'allowlist né i dati del bot. Produce un report JSON da revisiona
 """
 import json
 import logging
+import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
 import requests
+
+# When executed as `python tools/diagnose_dao_candidates.py`, Python puts
+# the tools/ directory (not the repository root) on sys.path. Add the root
+# so the sibling dao_module.py can be imported reliably in GitHub Actions.
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 import dao_module as dao
 
