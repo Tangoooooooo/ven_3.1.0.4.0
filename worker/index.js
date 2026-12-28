@@ -145,7 +145,11 @@ const MENU_TREE = {
         { n: "Gua' a Ponte Asse", ids: ["VEN_555", "VEN_300003440"] },
         { n: "Gua' a Ponte Gua'", ids: ["VEN_300001770"] }
       ]},
-      { c: "ILLASI", s: [{ n: "Illasi a Badia Calavena (BIM Adige)", ids: ["VEN_606", "VEN_300005140"] }] },
+      { c: "ILLASI", s: [
+        { n: "Illasi a Badia Calavena (BIM Adige)", ids: ["VEN_606", "VEN_300005140"] },
+        { n: "Progno d'Illasi a Tregnago", ids: ["DAO_10155"] },
+        { n: "Progno d'Illasi a Caldiero", ids: ["DAO_10152"] }
+      ] },
       { c: "ISARCO", s: [{ n: "Isarco a Bolzano Sud (BZ)", ids: ["VEN_300004420"] }] },
       { c: "LEMENE", s: [{ n: "Lemene a Portogruaro", ids: ["VEN_320", "VEN_300001773"] }] },
       { c: "LIVENZA", s: [
@@ -257,14 +261,9 @@ const MENU_TREE = {
       { c: "VALGADENA", s: [{ n: "Valgadena a Valstagna", ids: ["DAO_1173"] }] },
       { c: "CAVRATO", s: [{ n: "Cavrato", ids: ["DAO_9241"] }] },
       { c: "PROGNETTO LENA", s: [{ n: "Prognetto Lena a Pescantina", ids: ["DAO_10148"] }] },
-      { c: "PROGNO", s: [
-        { n: "Progno a Grezzana", ids: ["DAO_10149"] },
-        { n: "Progno a Mezzane di Sotto", ids: ["DAO_10150"] },
-        { n: "Progno a Negrar di Verona", ids: ["DAO_10151"] },
-        { n: "Progno d'Illasi a Tregnago", ids: ["DAO_10155"] },
-        { n: "Progno d'Illasi a Caldiero", ids: ["DAO_10152"] },
-        { n: "Progno a San Pietro in Cariano", ids: ["DAO_10307"] }
-      ] },
+      { c: "PROGNO DI MEZZANE", s: [{ n: "Progno a Mezzane di Sotto", ids: ["DAO_10150"] }] },
+      { c: "PROGNO DI NEGRAR", s: [{ n: "Progno a Negrar di Verona", ids: ["DAO_10151"] }] },
+      { c: "PROGNO DI FUMANE", s: [{ n: "Progno a San Pietro in Cariano", ids: ["DAO_10307"] }] },
       { c: "TASSO", s: [
         { n: "Tasso a Caprino Veronese", ids: ["DAO_10153"] },
         { n: "Tasso a Cavaion Veronese", ids: ["DAO_10159"] }
@@ -277,7 +276,10 @@ const MENU_TREE = {
       { c: "ASSA", s: [{ n: "Assa a Pedescala", ids: ["DAO_1165"] }] },
       { c: "CERESONE", s: [{ n: "Ceresone a Camisano Vicentino", ids: ["DAO_1166"] }] },
       { c: "ZUNAIA", s: [{ n: "Zunaia ad Alleghe", ids: ["DAO_10038"] }] },
-      { c: "VALPANTENA", s: [{ n: "Progno di Valpantena a Verona", ids: ["DAO_10158"] }] },
+      { c: "PROGNO DI VALPANTENA", s: [
+        { n: "Progno a Grezzana", ids: ["DAO_10149"] },
+        { n: "Progno di Valpantena a Verona", ids: ["DAO_10158"] }
+      ] },
       { c: "ZERPANO", s: [{ n: "Collettore Zerpano a Veronella", ids: ["DAO_10174"] }] },
       { c: "SAVA", s: [{ n: "Canale SAVA a Ronco all'Adige", ids: ["DAO_10222"] }] }
     ],
