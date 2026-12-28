@@ -180,12 +180,12 @@ const MENU_TREE = {
         { n: "Monticano a Oderzo", ids: ["VEN_310", "VEN_300001763"] },
         { n: "Monticano a Vazzola", ids: ["VEN_331", "VEN_300001785"] }
       ]},
-      { c: "MUSON", s: [{ n: "Muson a Loria", ids: ["DAO_1158"] }] },
       { c: "MUSON DEI SASSI", s: [
         { n: "Muson dei Sassi a Cadoneghe", ids: ["VEN_645", "VEN_300006420"] },
         { n: "Muson dei Sassi a Castelfranco Veneto", ids: ["VEN_300001731"] },
         { n: "Muson dei Sassi ad Asolo", ids: ["VEN_300003340"] },
-        { n: "Muson dei Sassi a Loreggia", ids: ["DAO_10225"] }
+        { n: "Muson dei Sassi a Loreggia", ids: ["DAO_10225"] },
+        { n: "Muson a Loria", ids: ["DAO_1158"] }
       ]},
       { c: "PADOLA", s: [{ n: "Padola a Santo Stefano", ids: ["VEN_62", "VEN_300000191"] }] },
       { c: "PESCOLA", s: [{ n: "Poscola a Trissino", ids: ["VEN_636"] }] },
