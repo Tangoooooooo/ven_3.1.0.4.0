@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import requests
 from multiuser import dispatch_user_alerts
+from dao_module import get_dao_all
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
@@ -1764,8 +1765,11 @@ def main():
 
     veneto, veneto_status = get_arpav_all(prefs)
     fvg, fvg_status = get_fvg_all(prefs)
-    LOG.info("%s | %s", veneto_status, fvg_status)
-    all_stations = veneto + fvg
+    # DAO è una fonte supplementare e isolata: un errore DAO non deve
+    # interrompere né modificare gli acquisitori ARPAV e Protezione Civile FVG.
+    dao, dao_status = get_dao_all(prefs)
+    LOG.info("%s | %s | %s", veneto_status, fvg_status, dao_status)
+    all_stations = veneto + fvg + dao
     name_overrides = load_station_name_overrides()
     for item in all_stations:
         original_name = clean_text(item.get("nome", ""))
@@ -1909,6 +1913,7 @@ def main():
             "🤖 <b>Diagnostica monitoraggio idrico</b>\n"
             f"• {html_escape(veneto_status)}\n"
             f"• {html_escape(fvg_status)}\n"
+            f"• {html_escape(dao_status)}\n"
             f"• Sensori archiviati: <b>{archived}</b>\n"
             "• Tipi di corpo idrico: fiumi, torrenti, laghi, invasi, "
             "lagune e maree, se pubblicati dalle fonti.\n"
