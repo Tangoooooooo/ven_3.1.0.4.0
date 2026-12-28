@@ -24,13 +24,17 @@ BATCH_SIZE = 10
 # Punti DAO verificati e approvati. Esclusi deliberatamente:
 # 687 (duplicato ARPAV Ponte di Piave), 9243 (duplicato FVG Latisana),
 # 1168 (Eraclea esclusa), 10368 (nessuna misura nel test), 10185/10215
-# (associazione sensore idrometrico non confermata), 10157 è incluso.
+# (associazione sensore idrometrico non confermata), 1160 (Retrone a Creazzo)
+# e 10175 (Alpone a San Bonifacio) esclusi come duplicati ARPAV; 10157 è incluso.
 DAO_STATION_ALLOWLIST = {
     417, 418, 1156, 9241, 10225, 1154, 1173, 1167,
     1155, 1003, 1169, 1171, 1161, 10174, 1037, 1217,
     10224, 9244, 1159, 10153, 10159, 10151, 10149,
     10155, 10150, 10162, 10148, 10307, 10367, 10222,
     10172, 10157,
+    419, 1158, 1164, 1165, 1166, 1218, 10036, 10038, 10039,
+    10040, 10152, 10154, 10158, 10160, 10161, 10163, 10166,
+    10173, 10041, 9242,
 }
 
 

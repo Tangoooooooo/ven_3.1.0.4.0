@@ -225,7 +225,8 @@ const MENU_TREE = {
         { n: "Tagliamento a Madrisio (PN)", ids: ["VEN_300001827"] },
         { n: "Tagliamento a Ponte della Delizia (PN)", ids: ["VEN_300001826"] },
         { n: "Tagliamento a Venzone 1 (UD)", ids: ["VEN_300001841"] },
-        { n: "Tagliamento a Venzone 2 (UD)", ids: ["VEN_300001842"] }
+        { n: "Tagliamento a Venzone 2 (UD)", ids: ["VEN_300001842"] },
+        { n: "Lignano Sabbiadoro T.SI.T.01", ids: ["DAO_9242"] }
       ]},
       { c: "TESINA", s: [
         { n: "Tesina a Bolzano Vicentino", ids: ["VEN_285", "VEN_300001724"] },
@@ -257,6 +258,7 @@ const MENU_TREE = {
       { c: "SAVA", s: [{ n: "Canale SAVA a Ronco all'Adige", ids: ["DAO_10222"] }] }
     ],
     LAGHI: [
+      { n: "ALLEGHE - Lago di Alleghe", ids: ["DAO_10041"] },
       { n: "Lago di Garda a Peschiera Navigarda", ids: ["VEN_312", "VEN_300001765"] }
     ],
     MARE: [],
