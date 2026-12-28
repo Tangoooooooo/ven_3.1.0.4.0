@@ -578,7 +578,8 @@ def process_telegram_commands(prefs):
                 "/rimuovi — rimuove un filtro\n"
                 "/soglia — personalizza guardia, arancione, rossa ed esondazione\n"
                 "/lista — mostra filtri e soglie personalizzate\n"
-                "/tutte — monitora tutte le stazioni\n"
+                "/aggiungitutte — monitora tutte le stazioni\n"
+                "/rimuovitutte — disattiva tutte le stazioni\n"
                 "/stato — riepilogo delle stazioni\n"
                 "/annulla — annulla un'operazione in corso\n\n"
                 "<i>Fonti:</i> <a href=\"https://www.arpa.veneto.it/dati-ambientali/open-data/dati-arpav-in-formato-xml\">ARPAV Veneto</a> "
@@ -677,11 +678,19 @@ def process_telegram_commands(prefs):
                 )
             send_telegram("\n\n".join(lines))
 
-        elif command == "/tutte":
+        elif command in ("/aggiungitutte", "/tutte"):
             filters = []
+            prefs["monitor_nessuna"] = False
             pending = ""
             pending_station = ""
-            send_telegram("🌍 Filtri azzerati: monitoraggio di tutte le stazioni idriche disponibili.")
+            send_telegram("🌍 Monitoraggio attivato per tutte le stazioni Veneto e Friuli Venezia Giulia.")
+
+        elif command == "/rimuovitutte":
+            filters = []
+            prefs["monitor_nessuna"] = True
+            pending = ""
+            pending_station = ""
+            send_telegram("⏸️ Monitoraggio disattivato per tutte le stazioni. Lo storico e le soglie personalizzate restano conservati.")
 
         elif command == "/stato":
             pending = ""
@@ -1678,7 +1687,7 @@ def push_cloudflare_runtime(prefs):
     """Sincronizza solo i dati tecnici; non sovrascrive filtri/soglie modificati da Telegram."""
     if not CLOUDFLARE_ENABLED:
         return
-    user_keys = {"filtri", "soglie_manuali", "pending_cmd", "pending_staz", "last_update_id"}
+    user_keys = {"filtri", "monitor_nessuna", "soglie_manuali", "pending_cmd", "pending_staz", "last_update_id"}
     runtime = {key: value for key, value in prefs.items() if key not in user_keys}
     try:
         cloudflare_internal_request("POST", "/internal/runtime", {"runtime": runtime})
@@ -1804,7 +1813,7 @@ def main():
 
     for item in all_stations:
         full_label = f"{item.get('nome', '')} {item.get('fiume', '')} {item.get('sensore', '')}"
-        selected = match_filtri(full_label, filters)
+        selected = (not monitor_none) and match_filtri(full_label, filters)
 
         value = to_float(item.get("val"))
         if value is None:
