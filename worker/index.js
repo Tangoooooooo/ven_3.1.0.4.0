@@ -1359,7 +1359,7 @@ async function regionalList(env, prefs, region) {
 async function processText(env, text, prefs) {
   const replies = [];
   const nameOverrides = await loadStationNameOverrides();
-  const filters = Array.isArray(prefs.filtri) ? prefs.filtri : (prefs.filtri = []);\n  const monitorNone = prefs.monitor_nessuna === true;
+  const filters = Array.isArray(prefs.filtri) ? prefs.filtri : (prefs.filtri = []);
   filters.splice(0, filters.length, ...filters.map((value) => resolveStationName(value, nameOverrides)));
   const custom = {};
   for (const [key, value] of Object.entries(asObject(prefs.soglie_manuali))) {
