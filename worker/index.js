@@ -225,8 +225,8 @@ const MENU_TREE = {
         { n: "Tagliamento a Madrisio (PN)", ids: ["VEN_300001827"] },
         { n: "Tagliamento a Ponte della Delizia (PN)", ids: ["VEN_300001826"] },
         { n: "Tagliamento a Venzone 1 (UD)", ids: ["VEN_300001841"] },
-        { n: "Tagliamento a Venzone 2 (UD)", ids: ["VEN_300001842"]         { n: "Lignano Sabbiadoro T.SI.T.01", ids: ["DAO_9242"] },
-}
+        { n: "Tagliamento a Venzone 2 (UD)", ids: ["VEN_300001842"] },
+        { n: "Lignano Sabbiadoro T.SI.T.01", ids: ["DAO_9242"] }
       ]},
       { c: "TESINA", s: [
         { n: "Tesina a Bolzano Vicentino", ids: ["VEN_285", "VEN_300001724"] },
