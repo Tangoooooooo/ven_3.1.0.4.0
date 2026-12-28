@@ -227,19 +227,24 @@ def _network_hydrometric_ids(session, token):
         str(row.get("idnetwork"))[:80]
         for row in rows if isinstance(row, dict) and row.get("idnetwork") is not None
     })[:20]
+    # L'endpoint /networks/{id}/stations restituisce la relazione con
+    # "station" annidata, non idTipoDato/dataTypeId. Il tipo idrometrico
+    # è imposto successivamente interrogando esclusivamente /measures/6.
     ids = set()
     for row in rows:
         if not isinstance(row, dict):
             continue
-        data_type = _pick(row, "idTipoDato", "dataTypeId")
-        station_id = _pick(row, "idStazione", "stationId")
-        if str(data_type).strip() == str(MEASURE_TYPE_ID) and station_id is not None:
+        station = _pick(row, "station")
+        station_id = _pick(station, "id") if isinstance(station, dict) else None
+        if station_id is None:
+            station_id = _pick(row, "idStazione", "stationId")
+        if station_id is not None:
             try:
                 ids.add(int(station_id))
             except (TypeError, ValueError):
                 continue
     LOG.info(
-        "DAO diagnostica rete: righe=%d, tipi_dato=%s, ID_idrometrici=%d, "
+        "DAO diagnostica rete: righe=%d, tipi_dato=%s, ID_stazioni_rete=%d, "
         "idnetwork_distinti=%s, campi_esempio=%s, relazioni_esempio=%s",
         len(rows), type_values, len(ids), network_values, sample_keys, sample_links,
     )
