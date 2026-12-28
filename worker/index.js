@@ -10,7 +10,8 @@ const DEFAULT_PREFS = { filtri: [], soglie_manuali: {}, pending_cmd: "", pending
 
 const REGION_META = {
   VEN: { label: "Protezione civile Regione del Veneto" },
-  FVG: { label: "Protezione civile Regione Autonoma Friuli Venezia Giulia" }
+  FVG: { label: "Protezione civile Regione Autonoma Friuli Venezia Giulia" },
+  DAO: { label: "Autorità di Bacino Distrettuale delle Alpi Orientali" }
 };
 
 const CAT_ORDER = ["FIUMI", "LAGHI", "MARE", "NON OPERATIVE"];
@@ -905,6 +906,7 @@ async function regionalMenu(env, mode) {
       inline_keyboard: [
         [{ text: "REGIONE VENETO", callback_data: "reg:" + mode + ":VEN" }],
         [{ text: "REGIONE AUTONOMA FRIULI VENEZIA GIULIA", callback_data: "reg:" + mode + ":FVG" }],
+        ...(mode === "status" ? [[{ text: "AUTORITÀ DI BACINO — DAO", callback_data: "reg:status:DAO" }]] : []),
         [{ text: "✖️ Annulla", callback_data: "menucancel" }]
       ]
     }
@@ -1035,9 +1037,12 @@ async function menuCallback(env, data, prefs) {
   const backMatch = /^menuback:(status|list|add|remove|threshold)$/.exec(data);
   if (backMatch) return regionalMenu(env, backMatch[1]);
 
-  const regMatch = /^reg:(status|list|add|remove|threshold):(VEN|FVG)$/.exec(data);
+  const regMatch = /^reg:(status|list|add|remove|threshold):(VEN|FVG|DAO)$/.exec(data);
   if (regMatch) {
     const [, mode, region] = regMatch;
+    if (region === "DAO" && mode !== "status") {
+      return { text: "Il catalogo DAO è disponibile al momento nel riepilogo dello stato.", reply_markup: null };
+    }
     if (mode === "status") return { text: await regionalStatus(env, prefs, region), reply_markup: null };
     if (mode === "list") return { text: await regionalList(env, prefs, region), reply_markup: null };
     if (mode === "remove") return await removeMenu(env, prefs, region, 0);
@@ -1170,7 +1175,16 @@ async function removeMenu(env, prefs, region, page) {
 async function regionalStatus(env, prefs, region) {
   const nameOverrides = await loadStationNameOverrides();
   const state = await readJson(env, "state", {});
-  const stations = getAllStationsForRegion(region);
+  const stations = region === "DAO"
+    ? Object.entries(state)
+        .filter(([id, record]) => id.startsWith("DAO_") && record && typeof record === "object")
+        .map(([id, record]) => ({
+          n: cleanText(record.nome || id),
+          ids: [id],
+          river: cleanText(record.corpo_idrico || record.fiume || ""),
+          cat: "DAO"
+        }))
+    : getAllStationsForRegion(region);
   const filters = (prefs.filtri || []).map((f) => stationNameKey(resolveStationName(f, nameOverrides))).filter(Boolean);
   const custom = asObject(prefs.soglie_manuali);
 
