@@ -68,7 +68,7 @@ def dispatch_user_alerts(
                 str(item.get("fiume", "")),
                 str(item.get("sensore", "")),
             ))
-            if not match_filters(label, filters):
+            if monitor_none or not match_filters(label, filters):
                 continue
 
             thresholds = apply_overrides(item, custom)

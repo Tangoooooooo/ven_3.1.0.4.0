@@ -518,6 +518,7 @@ def process_telegram_commands(prefs):
                 canonical = resolve_station_name(text, name_overrides)
                 if canonical.casefold() not in [x.casefold() for x in filters]:
                     filters.append(canonical)
+                    prefs["monitor_nessuna"] = False
                     send_telegram(
                         f"✅ Aggiunto <b>{html_escape(display_station_name(canonical, name_overrides))}</b> al monitoraggio."
                     )
@@ -578,7 +579,8 @@ def process_telegram_commands(prefs):
                 "/rimuovi — rimuove un filtro\n"
                 "/soglia — personalizza guardia, arancione, rossa ed esondazione\n"
                 "/lista — mostra filtri e soglie personalizzate\n"
-                "/tutte — monitora tutte le stazioni\n"
+                "/aggiungitutte — monitora tutte le stazioni\n"
+                "/rimuovitutte — disattiva tutte le stazioni\n"
                 "/stato — riepilogo delle stazioni\n"
                 "/annulla — annulla un'operazione in corso\n\n"
                 "<i>Fonti:</i> <a href=\"https://www.arpa.veneto.it/dati-ambientali/open-data/dati-arpav-in-formato-xml\">ARPAV Veneto</a> "
@@ -594,6 +596,7 @@ def process_telegram_commands(prefs):
                 canonical = resolve_station_name(argument, name_overrides)
                 if canonical.casefold() not in [x.casefold() for x in filters]:
                     filters.append(canonical)
+                    prefs["monitor_nessuna"] = False
                     send_telegram(f"✅ Aggiunto <b>{html_escape(display_station_name(canonical, name_overrides))}</b>.")
                 else:
                     send_telegram("ℹ️ Stazione già presente.")
@@ -655,7 +658,9 @@ def process_telegram_commands(prefs):
             pending = ""
             pending_station = ""
             lines = []
-            if filters:
+            if prefs.get("monitor_nessuna") is True:
+                lines.append("<b>Monitoraggio:</b> disattivato per tutte le stazioni.")
+            elif filters:
                 lines.append("<b>Filtri attivi:</b>\n" + "\n".join(
                     f"• {html_escape(display_station_name(value, name_overrides))}" for value in filters
                 ))
@@ -677,11 +682,19 @@ def process_telegram_commands(prefs):
                 )
             send_telegram("\n\n".join(lines))
 
-        elif command == "/tutte":
+        elif command in ("/aggiungitutte", "/tutte"):
             filters = []
+            prefs["monitor_nessuna"] = False
             pending = ""
             pending_station = ""
-            send_telegram("🌍 Filtri azzerati: monitoraggio di tutte le stazioni idriche disponibili.")
+            send_telegram("🌍 Monitoraggio attivato per tutte le stazioni Veneto e Friuli Venezia Giulia.")
+
+        elif command == "/rimuovitutte":
+            filters = []
+            prefs["monitor_nessuna"] = True
+            pending = ""
+            pending_station = ""
+            send_telegram("⏸️ Monitoraggio disattivato per tutte le stazioni. Lo storico e le soglie personalizzate restano conservati.")
 
         elif command == "/stato":
             pending = ""
@@ -1541,8 +1554,11 @@ def get_fvg_all(prefs):
 # ESECUZIONE
 # ============================================================
 
-def send_saved_status(stato, filters):
+def send_saved_status(stato, filters, monitor_none=False):
     """Risponde a /stato usando l'ultima acquisizione salvata, senza nuove richieste ai sensori."""
+    if monitor_none:
+        send_telegram("⏸️ Monitoraggio disattivato per tutte le stazioni.")
+        return
     name_overrides = load_station_name_overrides()
     rows = []
     for record in stato.values():
@@ -1678,7 +1694,7 @@ def push_cloudflare_runtime(prefs):
     """Sincronizza solo i dati tecnici; non sovrascrive filtri/soglie modificati da Telegram."""
     if not CLOUDFLARE_ENABLED:
         return
-    user_keys = {"filtri", "soglie_manuali", "pending_cmd", "pending_staz", "last_update_id"}
+    user_keys = {"filtri", "monitor_nessuna", "soglie_manuali", "pending_cmd", "pending_staz", "last_update_id"}
     runtime = {key: value for key, value in prefs.items() if key not in user_keys}
     try:
         cloudflare_internal_request("POST", "/internal/runtime", {"runtime": runtime})
@@ -1699,6 +1715,7 @@ def push_cloudflare_state(stato):
 def main():
     default_prefs = {
         "filtri": [],
+        "monitor_nessuna": False,
         "last_update_id": 0,
         "pending_cmd": "",
         "pending_staz": "",
@@ -1739,6 +1756,7 @@ def main():
         ask_status = process_telegram_commands(prefs)
 
     filters = prefs.get("filtri", [])
+    monitor_none = prefs.get("monitor_nessuna") is True
 
     # Le misure idrometriche continuano a essere aggiornate ogni 15 minuti:
     # i cicli intermedi servono soltanto a rispondere ai comandi Telegram.
@@ -1749,7 +1767,7 @@ def main():
 
     if last_sensor_check > 0 and elapsed < sensor_interval_seconds:
         if ask_status:
-            send_saved_status(stato, filters)
+            send_saved_status(stato, filters, monitor_none)
         remaining = max(0, int(sensor_interval_seconds - elapsed))
         LOG.info(
             "Comandi Telegram controllati; prossimo aggiornamento dei sensori tra circa %d minuti",
@@ -1804,7 +1822,7 @@ def main():
 
     for item in all_stations:
         full_label = f"{item.get('nome', '')} {item.get('fiume', '')} {item.get('sensore', '')}"
-        selected = match_filtri(full_label, filters)
+        selected = (not monitor_none) and match_filtri(full_label, filters)
 
         value = to_float(item.get("val"))
         if value is None:
