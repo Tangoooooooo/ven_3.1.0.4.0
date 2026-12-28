@@ -188,11 +188,17 @@ def _request_json(session, path, token, params=None):
 
 def _station_metadata(session, token):
     rows = _json_list(_request_json(session, "/stations", token), "/stations")
-    return {
+    result = {
         int(_pick(row, "id")): row
         for row in rows
         if isinstance(row, dict) and _pick(row, "id") is not None
     }
+    sample_keys = sorted({str(key) for row in rows[:3] if isinstance(row, dict) for key in row})
+    LOG.info(
+        "DAO diagnostica anagrafica: righe=%d, ID validi=%d, campi_esempio=%s",
+        len(rows), len(result), sample_keys,
+    )
+    return result
 
 
 def _network_hydrometric_ids(session, token):
@@ -200,13 +206,28 @@ def _network_hydrometric_ids(session, token):
         _request_json(session, f"/networks/{NETWORK_ID}/stations", token),
         "/networks/{id}/stations",
     )
-    return {
-        int(_pick(row, "idStazione", "stationId"))
-        for row in rows
-        if isinstance(row, dict)
-        and str(_pick(row, "idTipoDato", "dataTypeId")) == str(MEASURE_TYPE_ID)
-        and _pick(row, "idStazione", "stationId") is not None
-    }
+    type_values = sorted({
+        str(_pick(row, "idTipoDato", "dataTypeId"))
+        for row in rows if isinstance(row, dict)
+        and _pick(row, "idTipoDato", "dataTypeId") is not None
+    })
+    sample_keys = sorted({str(key) for row in rows[:3] if isinstance(row, dict) for key in row})
+    ids = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        data_type = _pick(row, "idTipoDato", "dataTypeId")
+        station_id = _pick(row, "idStazione", "stationId")
+        if str(data_type).strip() == str(MEASURE_TYPE_ID) and station_id is not None:
+            try:
+                ids.add(int(station_id))
+            except (TypeError, ValueError):
+                continue
+    LOG.info(
+        "DAO diagnostica rete: righe=%d, tipi_dato=%s, ID_idrometrici=%d, campi_esempio=%s",
+        len(rows), type_values, len(ids), sample_keys,
+    )
+    return ids
 
 
 def _measurement_rows(payload):
@@ -287,7 +308,14 @@ def collect_dao(session, token, station_ids, station_rows, start, end):
 def _collect_all(session, token):
     network_ids = _network_hydrometric_ids(session, token)
     station_rows = _station_metadata(session, token)
-    approved = DAO_STATION_ALLOWLIST.intersection(network_ids).intersection(station_rows)
+    allow_network = DAO_STATION_ALLOWLIST.intersection(network_ids)
+    approved = allow_network.intersection(station_rows)
+    LOG.info(
+        "DAO diagnostica filtro: allowlist=%d, rete_idrometrica=%d, "
+        "intersezione_allowlist_rete=%d, anagrafica=%d, approvate_finali=%d",
+        len(DAO_STATION_ALLOWLIST), len(network_ids), len(allow_network),
+        len(station_rows), len(approved),
+    )
     if not approved:
         return [], "DAO: nessuna stazione approvata con sensore idrometrico associato"
     end = datetime.now(TIMEZONE).replace(tzinfo=None)
