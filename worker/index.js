@@ -10,8 +10,7 @@ const DEFAULT_PREFS = { filtri: [], soglie_manuali: {}, pending_cmd: "", pending
 
 const REGION_META = {
   VEN: { label: "Protezione civile Regione del Veneto" },
-  FVG: { label: "Protezione civile Regione Autonoma Friuli Venezia Giulia" },
-  DAO: { label: "Autorità di Bacino Distrettuale delle Alpi Orientali" }
+  FVG: { label: "Protezione civile Regione Autonoma Friuli Venezia Giulia" }
 };
 
 const CAT_ORDER = ["FIUMI", "LAGHI", "MARE", "NON OPERATIVE"];
@@ -34,6 +33,7 @@ const MENU_TREE = {
         { n: "Adige a Trento (TN)", ids: ["VEN_300001809"] },
         { n: "Adige a Verona", ids: ["VEN_332", "VEN_300001786"] },
         { n: "Adige a Vo' Destro (TN)", ids: ["VEN_300001811"] }
+              { n: "Adige a Ponte S.Pancrazio", ids: ["DAO_10367"] },
       ]},
       { c: "AGNO", s: [
         { n: "Agno a Ponte Brogliano", ids: ["VEN_300001768"] },
@@ -42,6 +42,7 @@ const MENU_TREE = {
       { c: "ALPONE", s: [
         { n: "Alpone a Monteforte", ids: ["VEN_273", "VEN_300001662"] },
         { n: "Alpone a S.Bonifacio", ids: ["VEN_322", "VEN_300001775"] }
+              { n: "Alpone a Montecchia di Crosara", ids: ["DAO_10162"] },
       ]},
       { c: "ANSIEI", s: [{ n: "Ansiei a Ponte Malon", ids: ["VEN_680", "VEN_300007020"] }] },
       { c: "ARDO", s: [{ n: "Ardo a Fisterre (Belluno)", ids: ["VEN_648", "VEN_300006461"] }] },
@@ -58,6 +59,8 @@ const MENU_TREE = {
         { n: "Bacchiglione a Ponte Marchese", ids: ["VEN_276", "VEN_300001681"] },
         { n: "Bacchiglione a Ponte San Nicolo'", ids: ["VEN_595", "VEN_300004280"] },
         { n: "Bacchiglione a Vicenza", ids: ["VEN_333", "VEN_300001787"] }
+              { n: "Bacchiglione a Ponte 4 Martiri", ids: ["DAO_1217"] },
+              { n: "Bacchiglione a Pontelongo", ids: ["DAO_10224"] },
       ]},
       { c: "BIOIS", s: [
         { n: "Biois a Cencenighe", ids: ["VEN_300002040"] },
@@ -82,6 +85,7 @@ const MENU_TREE = {
         { n: "Brenta a Pontevigodarzere", ids: ["VEN_629", "VEN_300006140"] },
         { n: "Brenta a Stra", ids: ["VEN_329", "VEN_300001783"] },
         { n: "Brenta a Vigonovo", ids: ["VEN_646", "VEN_300006440"] }
+              { n: "Brenta a Campo San Martino", ids: ["DAO_1154"] },
       ]},
       { c: "CAGNOLA", s: [{ n: "Cagnola a Bovolenta", ids: ["VEN_678", "VEN_300006980"] }] },
       { c: "CANAL BIANCO", s: [
@@ -95,10 +99,13 @@ const MENU_TREE = {
       { c: "CHIAMPO", s: [
         { n: "Chiampo a Chiampo", ids: ["VEN_679", "VEN_300007000"] },
         { n: "Chiampo a S.Vito Veronese", ids: ["VEN_377", "VEN_300001921"] }
+              { n: "Chiampo ad Arzignano", ids: ["DAO_10157"] },
       ]},
       { c: "CISMON", s: [
         { n: "Cismon a Fiera di Primiero (TN)", ids: ["VEN_300002221"] },
         { n: "Cismon a San Martino di Castrozza (TN)", ids: ["VEN_300004260"] }
+              { n: "Cismon a Fonzaso", ids: ["DAO_1155"] },
+              { n: "Cismon a Cismon del Grappa", ids: ["DAO_1167"] },
       ]},
       { c: "COLMEDA", s: [{ n: "Colmeda a Pedavena", ids: ["VEN_647", "VEN_300006460"] }] },
       { c: "CORDEVOLE", s: [
@@ -117,6 +124,7 @@ const MENU_TREE = {
       { c: "FRATTA", s: [
         { n: "Fratta a S.Salvaro", ids: ["VEN_325", "VEN_300001778"] },
         { n: "Fratta a Valli Mocenighe", ids: ["VEN_330", "VEN_300001784"] }
+              { n: "Fratta a Zimella", ids: ["DAO_10172"] },
       ]},
       { c: "GORZONE", s: [
         { n: "Gorzone a Carmignano", ids: ["VEN_291", "VEN_300001730"] },
@@ -169,6 +177,7 @@ const MENU_TREE = {
         { n: "Muson dei Sassi a Cadoneghe", ids: ["VEN_645", "VEN_300006420"] },
         { n: "Muson dei Sassi a Castelfranco Veneto", ids: ["VEN_300001731"] },
         { n: "Muson dei Sassi ad Asolo", ids: ["VEN_300003340"] }
+              { n: "Muson dei Sassi a Loreggia", ids: ["DAO_10225"] },
       ]},
       { c: "PADOLA", s: [{ n: "Padola a Santo Stefano", ids: ["VEN_62", "VEN_300000191"] }] },
       { c: "PESCOLA", s: [{ n: "Poscola a Trissino", ids: ["VEN_636"] }] },
@@ -183,6 +192,8 @@ const MENU_TREE = {
         { n: "Piave a Ponte di Piave", ids: ["VEN_316", "VEN_300001769"] },
         { n: "Piave a S.Dona' di Piave", ids: ["VEN_323", "VEN_300001776"] },
         { n: "Piave a Segusino", ids: ["VEN_327", "VEN_300001781"] }
+              { n: "Piave a Cortellazzo", ids: ["DAO_1156"] },
+              { n: "Piave a Ponte dei Granatieri", ids: ["DAO_1159"] },
       ]},
       { c: "PO", s: [
         { n: "Po a Boretto (RE)", ids: ["VEN_300002180"] },
@@ -216,11 +227,28 @@ const MENU_TREE = {
         { n: "Tagliamento a Venzone 1 (UD)", ids: ["VEN_300001841"] },
         { n: "Tagliamento a Venzone 2 (UD)", ids: ["VEN_300001842"] }
       ]},
-      { c: "TESINA", s: [{ n: "Tesina a Bolzano Vicentino", ids: ["VEN_285", "VEN_300001724"] }] },
+      { c: "TESINA", s: [{ n: "Tesina a Bolzano Vicentino", ids: ["VEN_285", "VEN_300001724"] }        { n: "Tesina a Lupia", ids: ["DAO_1161"] },
+      ] },
       { c: "TESINA PADOVANO", s: [{ n: "Tesina Padovano a Veggiano", ids: ["VEN_444", "VEN_300002320"] }] },
       { c: "TURRIGA", s: [{ n: "Turriga a Visome (Belluno)", ids: ["VEN_687", "VEN_300007027"] }] },
       { c: "VELA", s: [{ n: "G1P - Vela", ids: ["VEN_300004444"] }] },
       { c: "ZERO", s: [{ n: "B2P - Zero", ids: ["VEN_300004441"] }] }
+      { c: "LUGUNANA", s: [{ n: "Fossalta di Portogruaro", ids: ["DAO_417"] }] },
+      { c: "LONCON", s: [{ n: "Pramaggiore", ids: ["DAO_418"] }] },
+      { c: "LEOGRA", s: [{ n: "Leogra a Schio-Liviera", ids: ["DAO_1169"] }] },
+      { c: "OROLO", s: [{ n: "Orolo a Motta", ids: ["DAO_1171"] }] },
+      { c: "VALGADENA", s: [{ n: "Valgadena a Valstagna", ids: ["DAO_1173"] }] },
+      { c: "CAVRATO", s: [{ n: "Cavrato", ids: ["DAO_9241"] }] },
+      { c: "PROGNETTO LENA", s: [{ n: "Prognetto Lena a Pescantina", ids: ["DAO_10148"] }] },
+      { c: "PROGNO", s: [{ n: "Progno a Grezzana", ids: ["DAO_10149"] }        { n: "Progno a Mezzane di Sotto", ids: ["DAO_10150"] },
+              { n: "Progno a Negrar di Verona", ids: ["DAO_10151"] },
+              { n: "Progno d'Illasi a Tregnago", ids: ["DAO_10155"] },
+              { n: "Progno a San Pietro in Cariano", ids: ["DAO_10307"] },
+      ] },
+      { c: "TASSO", s: [{ n: "Tasso a Caprino Veronese", ids: ["DAO_10153"] }        { n: "Tasso a Cavaion Veronese", ids: ["DAO_10159"] },
+      ] },
+      { c: "ZERPANO", s: [{ n: "Collettore Zerpano a Veronella", ids: ["DAO_10174"] }] },
+      { c: "SAVA", s: [{ n: "Canale SAVA a Ronco all'Adige", ids: ["DAO_10222"] }] },
     ],
     LAGHI: [
       { n: "Lago di Garda a Peschiera Navigarda", ids: ["VEN_312", "VEN_300001765"] }
@@ -390,6 +418,7 @@ const MENU_TREE = {
         { n: "Madrisio", ids: ["FVG_79_24", "FVG_79_25", "FVG_79_26"] },
         { n: "Ponte Avons", ids: ["FVG_119_24"] },
         { n: "Ponte Delizia", ids: ["FVG_120_24"] }
+              { n: "Volta di Latisana", ids: ["DAO_9244"] },
       ]},
       { c: "TORRE", s: [
         { n: "Cerneglons T.Torre", ids: ["FVG_30_24"] },
@@ -906,7 +935,6 @@ async function regionalMenu(env, mode) {
       inline_keyboard: [
         [{ text: "REGIONE VENETO", callback_data: "reg:" + mode + ":VEN" }],
         [{ text: "REGIONE AUTONOMA FRIULI VENEZIA GIULIA", callback_data: "reg:" + mode + ":FVG" }],
-        ...(mode === "status" ? [[{ text: "AUTORITÀ DI BACINO — DAO", callback_data: "reg:status:DAO" }]] : []),
         [{ text: "✖️ Annulla", callback_data: "menucancel" }]
       ]
     }
@@ -1037,12 +1065,9 @@ async function menuCallback(env, data, prefs) {
   const backMatch = /^menuback:(status|list|add|remove|threshold)$/.exec(data);
   if (backMatch) return regionalMenu(env, backMatch[1]);
 
-  const regMatch = /^reg:(status|list|add|remove|threshold):(VEN|FVG|DAO)$/.exec(data);
+  const regMatch = /^reg:(status|list|add|remove|threshold):(VEN|FVG)$/.exec(data);
   if (regMatch) {
     const [, mode, region] = regMatch;
-    if (region === "DAO" && mode !== "status") {
-      return { text: "Il catalogo DAO è disponibile al momento nel riepilogo dello stato.", reply_markup: null };
-    }
     if (mode === "status") return { text: await regionalStatus(env, prefs, region), reply_markup: null };
     if (mode === "list") return { text: await regionalList(env, prefs, region), reply_markup: null };
     if (mode === "remove") return await removeMenu(env, prefs, region, 0);
@@ -1175,16 +1200,7 @@ async function removeMenu(env, prefs, region, page) {
 async function regionalStatus(env, prefs, region) {
   const nameOverrides = await loadStationNameOverrides();
   const state = await readJson(env, "state", {});
-  const stations = region === "DAO"
-    ? Object.entries(state)
-        .filter(([id, record]) => id.startsWith("DAO_") && record && typeof record === "object")
-        .map(([id, record]) => ({
-          n: cleanText(record.nome || id),
-          ids: [id],
-          river: cleanText(record.corpo_idrico || record.fiume || ""),
-          cat: "DAO"
-        }))
-    : getAllStationsForRegion(region);
+  const stations = getAllStationsForRegion(region);
   const filters = (prefs.filtri || []).map((f) => stationNameKey(resolveStationName(f, nameOverrides))).filter(Boolean);
   const custom = asObject(prefs.soglie_manuali);
 
