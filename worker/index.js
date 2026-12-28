@@ -254,7 +254,7 @@ const MENU_TREE = {
       { c: "TURRIGA", s: [{ n: "Turriga a Visome (Belluno)", ids: ["VEN_687", "VEN_300007027"] }] },
       { c: "VELA", s: [{ n: "G1P - Vela", ids: ["VEN_300004444"] }] },
       { c: "ZERO", s: [{ n: "B2P - Zero", ids: ["VEN_300004441"] }] },
-      { c: "LUGUNANA", s: [{ n: "Fossalta di Portogruaro", ids: ["DAO_417"] }] },
+      { c: "LUGUGNANA", s: [{ n: "Fossalta di Portogruaro", ids: ["DAO_417"] }] },
       { c: "LONCON", s: [{ n: "Pramaggiore", ids: ["DAO_418"] }] },
       { c: "LEOGRA", s: [{ n: "Leogra a Schio-Liviera", ids: ["DAO_1169"] }] },
       { c: "OROLO", s: [{ n: "Orolo a Motta", ids: ["DAO_1171"] }] },
