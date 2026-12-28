@@ -518,6 +518,7 @@ def process_telegram_commands(prefs):
                 canonical = resolve_station_name(text, name_overrides)
                 if canonical.casefold() not in [x.casefold() for x in filters]:
                     filters.append(canonical)
+                    prefs["monitor_nessuna"] = False
                     send_telegram(
                         f"✅ Aggiunto <b>{html_escape(display_station_name(canonical, name_overrides))}</b> al monitoraggio."
                     )
@@ -595,6 +596,7 @@ def process_telegram_commands(prefs):
                 canonical = resolve_station_name(argument, name_overrides)
                 if canonical.casefold() not in [x.casefold() for x in filters]:
                     filters.append(canonical)
+                    prefs["monitor_nessuna"] = False
                     send_telegram(f"✅ Aggiunto <b>{html_escape(display_station_name(canonical, name_overrides))}</b>.")
                 else:
                     send_telegram("ℹ️ Stazione già presente.")
