@@ -37,7 +37,8 @@ const MENU_TREE = {
       ]},
       { c: "AGNO", s: [
         { n: "Agno a Ponte Brogliano", ids: ["VEN_300001768"] },
-        { n: "Agno a Recoaro Terme", ids: ["VEN_300001701"] }
+        { n: "Agno a Recoaro Terme", ids: ["VEN_300001701"] },
+        { n: "Agno a Cornedo Vicentino", ids: ["DAO_1164"] }
       ]},
       { c: "ALPONE", s: [
         { n: "Alpone a Monteforte", ids: ["VEN_273", "VEN_300001662"] },
@@ -85,7 +86,8 @@ const MENU_TREE = {
         { n: "Brenta a Pontevigodarzere", ids: ["VEN_629", "VEN_300006140"] },
         { n: "Brenta a Stra", ids: ["VEN_329", "VEN_300001783"] },
         { n: "Brenta a Vigonovo", ids: ["VEN_646", "VEN_300006440"] },
-        { n: "Brenta a Campo San Martino", ids: ["DAO_1154"] }
+        { n: "Brenta a Campo San Martino", ids: ["DAO_1154"] },
+        { n: "Brenta a Corte", ids: ["DAO_1218"] }
       ]},
       { c: "CAGNOLA", s: [{ n: "Cagnola a Bovolenta", ids: ["VEN_678", "VEN_300006980"] }] },
       { c: "CANAL BIANCO", s: [
@@ -99,7 +101,9 @@ const MENU_TREE = {
       { c: "CHIAMPO", s: [
         { n: "Chiampo a Chiampo", ids: ["VEN_679", "VEN_300007000"] },
         { n: "Chiampo a S.Vito Veronese", ids: ["VEN_377", "VEN_300001921"] },
-        { n: "Chiampo ad Arzignano", ids: ["DAO_10157"] }
+        { n: "Chiampo ad Arzignano", ids: ["DAO_10157"] },
+        { n: "Chiampo - Via XXIV Maggio", ids: ["DAO_10163"] },
+        { n: "Chiampo ad Altissimo", ids: ["DAO_10173"] }
       ]},
       { c: "CISMON", s: [
         { n: "Cismon a Fiera di Primiero (TN)", ids: ["VEN_300002221"] },
@@ -113,7 +117,10 @@ const MENU_TREE = {
         { n: "Cordevole a Sass Muss", ids: ["VEN_634", "VEN_300006280"] },
         { n: "Cordevole a Saviner", ids: ["VEN_6", "VEN_300000161"] },
         { n: "Cordevole ad Agordo", ids: ["VEN_649", "VEN_300006462"] },
-        { n: "Cordevole ad Alleghe", ids: ["VEN_684", "VEN_300007024"] }
+        { n: "Cordevole ad Alleghe", ids: ["VEN_684", "VEN_300007024"] },
+        { n: "Cordevole a Valle Lago", ids: ["DAO_10036"] },
+        { n: "Cordevole a S.M. delle Grazie", ids: ["DAO_10039"] },
+        { n: "Cordevole a S.Tomaso Agordino", ids: ["DAO_10040"] }
       ]},
       { c: "CORDEVOLE DI VISDENDE", s: [{ n: "Cordevole di Visdende a Cima Canale", ids: ["VEN_300000190"] }] },
       { c: "FIORENTINA", s: [{ n: "Fiorentina a Sottorovei", ids: ["VEN_242", "VEN_300000333"] }] },
@@ -173,6 +180,7 @@ const MENU_TREE = {
         { n: "Monticano a Oderzo", ids: ["VEN_310", "VEN_300001763"] },
         { n: "Monticano a Vazzola", ids: ["VEN_331", "VEN_300001785"] }
       ]},
+      { c: "MUSON", s: [{ n: "Muson a Loria", ids: ["DAO_1158"] }] },
       { c: "MUSON DEI SASSI", s: [
         { n: "Muson dei Sassi a Cadoneghe", ids: ["VEN_645", "VEN_300006420"] },
         { n: "Muson dei Sassi a Castelfranco Veneto", ids: ["VEN_300001731"] },
@@ -216,7 +224,10 @@ const MENU_TREE = {
       ]},
       { c: "SILE", s: [{ n: "Sile a Santa Cristina", ids: ["VEN_644", "VEN_300006400"] }] },
       { c: "SONNA", s: [{ n: "Sonna a Feltre", ids: ["VEN_66", "VEN_300000193"] }] },
-      { c: "SQUARANTO", s: [{ n: "Squaranto a Pigozzo", ids: ["VEN_571", "VEN_300003960"] }] },
+      { c: "SQUARANTO", s: [
+        { n: "Squaranto a Pigozzo", ids: ["VEN_571", "VEN_300003960"] },
+        { n: "Squaranto a Verona", ids: ["DAO_10154"] }
+      ] },
       { c: "STIZZON", s: [{ n: "Stizzon a Seren del Grappa", ids: ["VEN_650", "VEN_300006463"] }] },
       { c: "TAGLIAMENTO", s: [
         { n: "Tagliamento a Braulins (UD)", ids: ["VEN_300003240"] },
@@ -228,6 +239,7 @@ const MENU_TREE = {
         { n: "Tagliamento a Venzone 2 (UD)", ids: ["VEN_300001842"] },
         { n: "Lignano Sabbiadoro T.SI.T.01", ids: ["DAO_9242"] }
       ]},
+      { c: "TEGNAS", s: [{ n: "Tegnas a Taibon", ids: ["DAO_419"] }] },
       { c: "TESINA", s: [
         { n: "Tesina a Bolzano Vicentino", ids: ["VEN_285", "VEN_300001724"] },
         { n: "Tesina a Lupia", ids: ["DAO_1161"] }
@@ -248,12 +260,22 @@ const MENU_TREE = {
         { n: "Progno a Mezzane di Sotto", ids: ["DAO_10150"] },
         { n: "Progno a Negrar di Verona", ids: ["DAO_10151"] },
         { n: "Progno d'Illasi a Tregnago", ids: ["DAO_10155"] },
+        { n: "Progno d'Illasi a Caldiero", ids: ["DAO_10152"] },
         { n: "Progno a San Pietro in Cariano", ids: ["DAO_10307"] }
       ] },
       { c: "TASSO", s: [
         { n: "Tasso a Caprino Veronese", ids: ["DAO_10153"] },
         { n: "Tasso a Cavaion Veronese", ids: ["DAO_10159"] }
       ] },
+      { c: "TRAMIGNA", s: [
+        { n: "Tramigna a San Bonifacio", ids: ["DAO_10160"] },
+        { n: "Tramigna a Soave (ponte SP37a)", ids: ["DAO_10161"] }
+      ] },
+      { c: "FIBBIO", s: [{ n: "Fibbio a S. Martino Buon Albergo", ids: ["DAO_10166"] }] },
+      { c: "ASSA", s: [{ n: "Assa a Pedescala", ids: ["DAO_1165"] }] },
+      { c: "CERESONE", s: [{ n: "Ceresone a Camisano Vicentino", ids: ["DAO_1166"] }] },
+      { c: "ZUNAIA", s: [{ n: "Zunaia ad Alleghe", ids: ["DAO_10038"] }] },
+      { c: "VALPANTENA", s: [{ n: "Progno di Valpantena a Verona", ids: ["DAO_10158"] }] },
       { c: "ZERPANO", s: [{ n: "Collettore Zerpano a Veronella", ids: ["DAO_10174"] }] },
       { c: "SAVA", s: [{ n: "Canale SAVA a Ronco all'Adige", ids: ["DAO_10222"] }] }
     ],
