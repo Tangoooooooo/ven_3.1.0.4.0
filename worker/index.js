@@ -5,8 +5,8 @@
  * Riutilizza bot_data(key, value, updated_at); non modifica il webhook da solo.
  */
 const INITIAL_ADMIN_ID = "947324755";
-const USER_PREF_KEYS = new Set(["filtri", "soglie_manuali", "pending_cmd", "pending_staz", "last_update_id"]);
-const DEFAULT_PREFS = { filtri: [], soglie_manuali: {}, pending_cmd: "", pending_staz: "", last_update_id: 0 };
+const USER_PREF_KEYS = new Set(["filtri", "monitor_nessuna", "soglie_manuali", "pending_cmd", "pending_staz", "last_update_id"]);
+const DEFAULT_PREFS = { filtri: [], monitor_nessuna: false, soglie_manuali: {}, pending_cmd: "", pending_staz: "", last_update_id: 0 };
 
 const REGION_META = {
   VEN: { label: "Protezione civile Regione del Veneto" },
@@ -822,7 +822,8 @@ function helpText() {
     "/rimuovi — rimuove un filtro attivo\n" +
     "/soglia — imposta S1, S2, S3, S4 e S0 (rientro) per stazione\n" +
     "/lista — mostra filtri e soglie per regione\n" +
-    "/tutte — monitora tutte le stazioni\n" +
+    "/aggiungitutte — attiva il monitoraggio di tutte le stazioni\n" +
+    "/rimuovitutte — disattiva il monitoraggio di tutte le stazioni\n" +
     "/stato — riepilogo livelli idrometrici per regione\n" +
     "/annulla — annulla l'operazione in corso\n\n" +
     "Il bot è indipendente e non sostituisce le allerte ufficiali.";
@@ -1325,7 +1326,7 @@ async function regionalList(env, prefs, region) {
   const lines = [
     "<b>📋 Elenco — " + regionLabel(region) + "</b>",
     "Stazioni in catalogo: <b>" + stations.length + "</b>",
-    "Filtri attivi: " + (filters.length ? filters.map((x) => htmlEscape(displayFilterStationName(x, stations, state, nameOverrides))).join(", ") : "nessuno (tutte le stazioni)")
+    "Filtri attivi: " + (monitorNone ? "nessuno (monitoraggio disattivato)" : filters.length ? filters.map((x) => htmlEscape(displayFilterStationName(x, stations, state, nameOverrides))).join(", ") : "nessuno (tutte le stazioni)")
   ];
 
   const overrides = Object.entries(custom).filter(([k]) => {
@@ -1357,7 +1358,7 @@ async function regionalList(env, prefs, region) {
 async function processText(env, text, prefs) {
   const replies = [];
   const nameOverrides = await loadStationNameOverrides();
-  const filters = Array.isArray(prefs.filtri) ? prefs.filtri : (prefs.filtri = []);
+  const filters = Array.isArray(prefs.filtri) ? prefs.filtri : (prefs.filtri = []);\n  const monitorNone = prefs.monitor_nessuna === true;
   filters.splice(0, filters.length, ...filters.map((value) => resolveStationName(value, nameOverrides)));
   const custom = {};
   for (const [key, value] of Object.entries(asObject(prefs.soglie_manuali))) {
@@ -1449,9 +1450,16 @@ async function processText(env, text, prefs) {
       prefs.filtri = next;
       replies.push("Rimosso: <b>" + htmlEscape(displayStationName(canonical, nameOverrides)) + "</b>.");
     }
-  } else if (command === "/tutte") {
+  } else if (command === "/aggiungitutte" || command === "/tutte") {
     prefs.filtri = [];
-    replies.push("Filtri azzerati: monitoraggio di tutte le stazioni.");
+    prefs.monitor_nessuna = false;
+    replies.push("🌍 Monitoraggio attivato per tutte le stazioni Veneto e Friuli Venezia Giulia.");
+  } else if (command === "/rimuovitutte") {
+    prefs.filtri = [];
+    prefs.monitor_nessuna = true;
+    prefs.pending_cmd = "";
+    prefs.pending_staz = "";
+    replies.push("⏸️ Monitoraggio disattivato per tutte le stazioni. Lo storico e le soglie personalizzate restano conservati.");
   } else if (command === "/soglia") {
     const tokens = argument.split(/\s+/).filter(Boolean);
     let parsed = null;
