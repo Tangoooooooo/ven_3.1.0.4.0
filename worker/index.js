@@ -1378,6 +1378,7 @@ async function processText(env, text, prefs) {
     const canonical = resolveStationName(text, nameOverrides);
     if (!filters.some((x) => stationNameKey(x) === stationNameKey(canonical))) {
       filters.push(canonical);
+      prefs.monitor_nessuna = false;
       replies.push("Filtro aggiunto: <b>" + htmlEscape(displayStationName(canonical, nameOverrides)) + "</b>.");
     } else replies.push("Filtro già presente.");
     pending = "";
@@ -1436,6 +1437,7 @@ async function processText(env, text, prefs) {
         replies.push("Filtro già presente.");
       } else {
         filters.push(canonical);
+        prefs.monitor_nessuna = false;
         replies.push("Aggiunto: <b>" + htmlEscape(displayStationName(canonical, nameOverrides)) + "</b>.");
       }
     }
