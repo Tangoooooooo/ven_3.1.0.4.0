@@ -1321,6 +1321,7 @@ async function regionalList(env, prefs, region) {
   const state = await readJson(env, "state", {});
   const stations = getAllStationsForRegion(region);
   const filters = prefs.filtri || [];
+  const monitorNone = prefs.monitor_nessuna === true;
   const custom = asObject(prefs.soglie_manuali);
 
   const lines = [
