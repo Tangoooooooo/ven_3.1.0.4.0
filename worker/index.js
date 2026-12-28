@@ -1665,6 +1665,20 @@ async function internal(request, env, url) {
   if (!await requireSyncAuth(request, env)) return jsonResponse({ ok: false, error: "Non autorizzato" }, 401);
   const path = url.pathname;
 
+  if (request.method === "GET" && path === "/internal/dao-token") {
+    const token = await readRaw(env, "dao_api_token");
+    return jsonResponse({ ok: true, token });
+  }
+  if (request.method === "POST" && path === "/internal/dao-token") {
+    const body = asObject(await request.json());
+    const token = typeof body.token === "string" ? body.token.trim() : "";
+    if (!token || token.length > 8192 || /[\r\n]/.test(token)) {
+      return jsonResponse({ ok: false, error: "Token DAO non valido" }, 400);
+    }
+    await writeRaw(env, "dao_api_token", token);
+    return jsonResponse({ ok: true });
+  }
+
   if (request.method === "GET" && path === "/internal/users") {
     const ids = await listUsers(env), users = [];
     for (const id of ids) users.push({ telegram_id: id, prefs: await getPrefs(env, id) });
