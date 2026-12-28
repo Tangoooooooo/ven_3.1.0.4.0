@@ -38,6 +38,22 @@ class DaoModuleTests(unittest.TestCase):
         self.assertNotIn(10185, DAO_STATION_ALLOWLIST)
         self.assertNotIn(10215, DAO_STATION_ALLOWLIST)
 
+    def test_network_station_ids_are_read_from_nested_station_object(self):
+        class Response:
+            def raise_for_status(self): pass
+            def json(self):
+                return [
+                    {"extcode": "875000", "idnetwork": "2",
+                     "station": {"id": 1156, "codice": "Piave a Cortellazzo"}},
+                    {"extcode": "PT.TG.02", "idnetwork": "2",
+                     "station": {"id": "9240", "codice": "PT.TG.02"}},
+                    {"extcode": "bad", "idnetwork": "2",
+                     "station": {"id": "non-numerico"}},
+                ]
+        class Session:
+            def get(self, *args, **kwargs): return Response()
+        self.assertEqual(_network_hydrometric_ids(Session(), "token"), {1156, 9240})
+
     def test_parse_measure_preserves_negative_values(self):
         parsed = _parse_measure({
             "idstazione": 687, "dataora": "2026-12-28 14:00:00", "valore": "-3.021"
