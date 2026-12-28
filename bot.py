@@ -658,7 +658,7 @@ def process_telegram_commands(prefs):
             pending = ""
             pending_station = ""
             lines = []
-            if monitor_none:
+            if prefs.get("monitor_nessuna") is True:
                 lines.append("<b>Monitoraggio:</b> disattivato per tutte le stazioni.")
             elif filters:
                 lines.append("<b>Filtri attivi:</b>\n" + "\n".join(
