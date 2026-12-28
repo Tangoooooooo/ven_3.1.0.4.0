@@ -914,12 +914,18 @@ function formatHydrometerOutput(stationItem, resolved, customThresholds = {}, na
   }
   return lines.join("\n");
 }
+function getSortedRivers(region) {
+  return [...(MENU_TREE[region]?.FIUMI || [])].sort((a, b) =>
+    a.c.localeCompare(b.c, "it", { sensitivity: "base" })
+  );
+}
+
 function getStationByPath(region, catIdx, subIdx, stIdx) {
   const tree = MENU_TREE[region];
   const cat = CAT_ORDER[catIdx];
   if (!tree || !cat) return null;
   if (cat === "FIUMI") {
-    const river = (tree.FIUMI || [])[subIdx];
+    const river = getSortedRivers(region)[subIdx];
     if (!river) return null;
     const st = (river.s || [])[stIdx];
     return st ? { ...st, cat, river: river.c } : null;
@@ -972,7 +978,7 @@ function categoryMenu(mode, region) {
 }
 
 function riverMenu(mode, region, catIdx, page) {
-  const rivers = MENU_TREE[region]?.FIUMI || [];
+  const rivers = getSortedRivers(region);
   const size = 10;
   const pages = Math.max(1, Math.ceil(rivers.length / size));
   const p = Math.min(Math.max(0, page), pages - 1);
@@ -1013,7 +1019,7 @@ async function stationListMenu(mode, region, catIdx, subIdx, page) {
   const nameOverrides = await loadStationNameOverrides();
   const cat = CAT_ORDER[catIdx];
   const isRiver = cat === "FIUMI";
-  const riverObj = isRiver ? (MENU_TREE[region]?.FIUMI || [])[subIdx] : null;
+  const riverObj = isRiver ? getSortedRivers(region)[subIdx] : null;
   const stations = isRiver ? (riverObj?.s || []) : (MENU_TREE[region]?.[cat] || []);
 
   const size = 8;
