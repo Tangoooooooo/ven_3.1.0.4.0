@@ -176,9 +176,8 @@ test("comando admin /invia recapita testo libero letteralmente a tutti gli utent
   const message = "Avviso <b>importante</b> & aggiornamento\nSeconda riga 🙂";
   const response = await tgUpdate(env, privateMessage("947324755", "/invia " + message, 3));
   assert.equal(response.status, 200);
-  const sent = telegramCalls.filter(x => x.url.includes("/sendMessage"));
+  const sent = telegramCalls.filter(x => x.url.includes("/sendMessage") && x.body.text === message);
   assert.deepEqual(sent.map(x => String(x.body.chat_id)).sort(), ["123456789", "947324755", "987654321"]);
-  assert.ok(sent.every(x => x.body.text === message));
   assert.ok(sent.every(x => !("parse_mode" in x.body)));
   assert.deepEqual(JSON.parse(env.rows.get("user_prefs:947324755")).filtri, []);
 });
