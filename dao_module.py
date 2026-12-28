@@ -212,6 +212,21 @@ def _network_hydrometric_ids(session, token):
         and _pick(row, "idTipoDato", "dataTypeId") is not None
     })
     sample_keys = sorted({str(key) for row in rows[:3] if isinstance(row, dict) for key in row})
+    # Mostra solo i tre campi strutturali restituiti dall'API, mai header/token.
+    # I valori sono limitati e servono a capire se "station" è ID, codice o oggetto.
+    sample_links = []
+    for row in rows[:5]:
+        if not isinstance(row, dict):
+            continue
+        sample_links.append({
+            key: str(row.get(key))[:120]
+            for key in ("extcode", "idnetwork", "station")
+            if key in row
+        })
+    network_values = sorted({
+        str(row.get("idnetwork"))[:80]
+        for row in rows if isinstance(row, dict) and row.get("idnetwork") is not None
+    })[:20]
     ids = set()
     for row in rows:
         if not isinstance(row, dict):
@@ -224,8 +239,9 @@ def _network_hydrometric_ids(session, token):
             except (TypeError, ValueError):
                 continue
     LOG.info(
-        "DAO diagnostica rete: righe=%d, tipi_dato=%s, ID_idrometrici=%d, campi_esempio=%s",
-        len(rows), type_values, len(ids), sample_keys,
+        "DAO diagnostica rete: righe=%d, tipi_dato=%s, ID_idrometrici=%d, "
+        "idnetwork_distinti=%s, campi_esempio=%s, relazioni_esempio=%s",
+        len(rows), type_values, len(ids), network_values, sample_keys, sample_links,
     )
     return ids
 
