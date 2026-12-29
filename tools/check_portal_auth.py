@@ -19,6 +19,39 @@ BASINS = (
 )
 
 
+def describe_payload(response: requests.Response) -> None:
+    """Stampa solo struttura e tipi: mai valori personali o testo delle segnalazioni."""
+    try:
+        payload = response.json()
+    except ValueError:
+        print("  Struttura risposta: non JSON")
+        return
+
+    print(f"  Tipo JSON: {type(payload).__name__}")
+    rows = payload if isinstance(payload, list) else None
+    if isinstance(payload, dict):
+        print(f"  Chiavi radice: {', '.join(sorted(str(k) for k in payload.keys())[:40]) or '(nessuna)'}")
+        for value in payload.values():
+            if isinstance(value, list):
+                rows = value
+                break
+    if rows is not None:
+        print(f"  Elementi restituiti: {len(rows)}")
+        if rows and isinstance(rows[0], dict):
+            print(f"  Campi elemento: {', '.join(sorted(str(k) for k in rows[0].keys())[:60])}")
+            print("  Tipi campi: " + ", ".join(
+                f"{k}={type(v).__name__}" for k, v in sorted(rows[0].items())[:60]
+            ))
+    elif isinstance(payload, dict):
+        print("  Tipi campi radice: " + ", ".join(
+            f"{k}={type(v).__name__}" for k, v in sorted(payload.items())[:40]
+        ))
+    for header in ("X-Total-Count", "Link", "Content-Range"):
+        if response.headers.get(header):
+            value = response.headers[header]
+            print(f"  Header {header}: {value[:300]}")
+
+
 def main() -> int:
     username = os.getenv("PORTAL_USERNAME", "").strip()
     password = os.getenv("PORTAL_PASSWORD", "")
@@ -80,6 +113,8 @@ def main() -> int:
                 print(f"{basin_name} — {label}: HTTP {response.status_code}")
                 if not response.ok:
                     failed.append(f"{basin_name} {label} HTTP {response.status_code}")
+                else:
+                    describe_payload(response)
 
         if failed:
             print("ESITO: una o più verifiche non riuscite:")
