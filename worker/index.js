@@ -5,8 +5,9 @@
  * Riutilizza bot_data(key, value, updated_at); non modifica il webhook da solo.
  */
 const INITIAL_ADMIN_ID = "947324755";
-const USER_PREF_KEYS = new Set(["filtri", "monitor_nessuna", "soglie_manuali", "pending_cmd", "pending_staz", "last_update_id"]);
-const DEFAULT_PREFS = { filtri: [], monitor_nessuna: false, soglie_manuali: {}, pending_cmd: "", pending_staz: "", last_update_id: 0 };
+const USER_PREF_KEYS = new Set(["filtri", "monitor_nessuna", "soglie_manuali", "portal_bacini", "pending_cmd", "pending_staz", "last_update_id"]);
+const DEFAULT_PREFS = { filtri: [], monitor_nessuna: false, soglie_manuali: {}, portal_bacini: [], pending_cmd: "", pending_staz: "", last_update_id: 0 };
+const PORTAL_BASINS = [{ id: 5, name: "ADIGE" }, { id: 6, name: "BRENTA" }, { id: 9, name: "LEMENE" }, { id: 3, name: "LIVENZA" }, { id: 4, name: "PIAVE" }, { id: 8, name: "TAGLIAMENTO" }];
 
 const REGION_META = {
   VEN: { label: "Protezione civile Regione del Veneto" },
@@ -633,6 +634,7 @@ async function savePrefs(env, id, prefs) {
   const safe = {
     filtri: Array.isArray(prefs.filtri) ? prefs.filtri.map(cleanText).filter(Boolean).slice(0, 200) : [],
     soglie_manuali: asObject(prefs.soglie_manuali),
+    portal_bacini: Array.isArray(prefs.portal_bacini) ? [...new Set(prefs.portal_bacini.map(Number).filter((id) => PORTAL_BASINS.some((basin) => basin.id === id)))].sort((a, b) => a - b) : [],
     pending_cmd: String(prefs.pending_cmd || "").slice(0, 40),
     pending_staz: String(prefs.pending_staz || "").slice(0, 200),
     last_update_id: Math.max(0, Number(prefs.last_update_id) || 0),
@@ -822,6 +824,7 @@ function thresholdText(value) {
 
 function helpText() {
   return "<b>Comandi disponibili</b>\n" +
+    "/bacini — scegli i bacini per segnalazioni e allarmi CO\n" +
     "/aggiungi — naviga per regione, categoria e corso d'acqua\n" +
     "/rimuovi — rimuove un filtro attivo\n" +
     "/soglia — imposta S1, S2, S3, S4 e S0 (rientro) per stazione\n" +
@@ -1096,7 +1099,30 @@ async function stationListMenu(mode, region, catIdx, subIdx, page) {
     reply_markup: { inline_keyboard: rows }
   };
 }
+function portalBasinMenu(prefs) {
+  const selected = new Set(Array.isArray(prefs.portal_bacini) ? prefs.portal_bacini.map(Number) : []);
+  const rows = PORTAL_BASINS.map((basin) => [{
+    text: (selected.has(basin.id) ? "☑️ " : "⬜ ") + basin.name,
+    callback_data: "pb:toggle:" + basin.id
+  }]);
+  rows.push([{ text: "✅ Fine", callback_data: "pb:done" }]);
+  return {
+    text: "<b>🔔 Notifiche CO — scelta bacini</b>\nSeleziona o deseleziona i bacini. Riceverai segnalazioni validate e allarmi soltanto per quelli selezionati.\n\nAttivi: " + (selected.size ? PORTAL_BASINS.filter((b) => selected.has(b.id)).map((b) => b.name).join(", ") : "nessuno"),
+    reply_markup: { inline_keyboard: rows }
+  };
+}
+
 async function menuCallback(env, data, prefs) {
+  if (data === "pb:done") return { text: "Preferenze bacini salvate.", reply_markup: null };
+  const portalToggle = /^pb:toggle:(\\d+)$/.exec(data);
+  if (portalToggle) {
+    const basinId = Number(portalToggle[1]);
+    if (!PORTAL_BASINS.some((b) => b.id === basinId)) return { text: "Bacino non riconosciuto.", reply_markup: null };
+    const selected = new Set(Array.isArray(prefs.portal_bacini) ? prefs.portal_bacini.map(Number) : []);
+    if (selected.has(basinId)) selected.delete(basinId); else selected.add(basinId);
+    prefs.portal_bacini = [...selected].sort((a, b) => a - b);
+    return portalBasinMenu(prefs);
+  }
   if (data === "menucancel") {
     prefs.pending_cmd = "";
     prefs.pending_staz = "";
@@ -1431,6 +1457,10 @@ async function processText(env, text, prefs) {
     prefs.pending_cmd = "";
     prefs.pending_staz = "";
     replies.push(helpText());
+  } else if (command === "/bacini") {
+    pending = "";
+    prefs.pending_cmd = "";
+    replies.push(portalBasinMenu(prefs));
   } else if (command === "/aggiungi") {
     if (!argument) {
       pending = "";
