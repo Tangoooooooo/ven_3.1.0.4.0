@@ -251,7 +251,7 @@ test("le stazioni DAO sono integrate nelle sezioni dei rispettivi corsi d'acqua"
     ["DAO_1169", "Leogra a Schio-Liviera", "LEOGRA"], ["DAO_1171", "Orolo a Motta", "OROLO"],
     ["DAO_1173", "Valgadena a Valstagna", "VALGADENA"], ["DAO_1217", "Bacchiglione a Ponte 4 Martiri", "BACCHIGLIONE"],
     ["DAO_9241", "Cavrato", "CAVRATO"], ["DAO_9244", "Volta di Latisana", "TAGLIAMENTO"],
-    ["DAO_10148", "Prognetto Lena a Pescantina", "PROGNETTO LENA"], ["DAO_10149", "Progno a Grezzana", "PROGNO"],
+    ["DAO_10148", "Prognetto Lena a Pescantina", "PROGNETTO LENA"], ["DAO_10149", "Progno a Grezzana", "PROGNO DI VALPANTENA"],
     ["DAO_10150", "Progno a Mezzane di Sotto", "PROGNO"], ["DAO_10151", "Progno a Negrar di Verona", "PROGNO"],
     ["DAO_10153", "Tasso a Caprino Veronese", "TASSO"], ["DAO_10155", "Progno d'Illasi a Tregnago", "PROGNO"],
     ["DAO_10157", "Chiampo ad Arzignano", "CHIAMPO"], ["DAO_10159", "Tasso a Cavaion Veronese", "TASSO"],
