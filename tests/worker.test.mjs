@@ -244,7 +244,7 @@ test("le stazioni DAO sono integrate nelle sezioni dei rispettivi corsi d'acqua"
     return new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
   };
   const stations = [
-    ["DAO_417", "Fossalta di Portogruaro", "LUGUNANA"], ["DAO_418", "Pramaggiore", "LONCON"],
+    ["DAO_417", "Fossalta di Portogruaro", "LUGUGNANA"], ["DAO_418", "Pramaggiore", "LONCON"],
     ["DAO_1154", "Brenta a Campo San Martino", "BRENTA"], ["DAO_1155", "Cismon a Fonzaso", "CISMON"],
     ["DAO_1156", "Piave a Cortellazzo", "PIAVE"], ["DAO_1159", "Piave a Ponte dei Granatieri", "PIAVE"],
     ["DAO_1161", "Tesina a Lupia", "TESINA"], ["DAO_1167", "Cismon a Cismon del Grappa", "CISMON"],
