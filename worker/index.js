@@ -1114,7 +1114,7 @@ function portalBasinMenu(prefs) {
 
 async function menuCallback(env, data, prefs) {
   if (data === "pb:done") return { text: "Preferenze bacini salvate.", reply_markup: null };
-  const portalToggle = /^pb:toggle:(\\d+)$/.exec(data);
+  const portalToggle = /^pb:toggle:(\d+)$/.exec(data);
   if (portalToggle) {
     const basinId = Number(portalToggle[1]);
     if (!PORTAL_BASINS.some((b) => b.id === basinId)) return { text: "Bacino non riconosciuto.", reply_markup: null };
