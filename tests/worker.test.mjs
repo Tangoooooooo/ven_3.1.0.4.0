@@ -308,6 +308,8 @@ test("selezione bacini CO per utente e deduplicazione delle notifiche", async ()
     },
   });
   assert.deepEqual(JSON.parse(env.rows.get("user_prefs:947324755")).portal_bacini, [4]);
+  // Isola le chiamate Telegram della notifica da quelle del menu /bacini.
+  telegramCalls.length = 0;
 
   const event = {
     event_id: "segnalazione:4:987", kind: "segnalazione", basin_id: 4,
