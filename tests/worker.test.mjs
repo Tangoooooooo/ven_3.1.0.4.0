@@ -284,3 +284,45 @@ test("le stazioni DAO sono integrate nelle sezioni dei rispettivi corsi d'acqua"
     assert.ok(joined.includes("(" + river + ")"), id + " non associata a " + river);
   }
 });
+
+
+test("selezione bacini CO per utente e deduplicazione delle notifiche", async () => {
+  const env = makeEnv();
+  const telegramCalls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    telegramCalls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : {} });
+    return new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
+  };
+
+  await tgUpdate(env, privateMessage("947324755", "/bacini", 80));
+  const menu = telegramCalls.filter((x) => x.body.reply_markup).at(-1);
+  assert.ok(menu);
+  assert.equal(menu.body.reply_markup.inline_keyboard.length, 7);
+  await tgUpdate(env, {
+    update_id: 81,
+    callback_query: {
+      id: "cb-basin-piave",
+      from: { id: 947324755 },
+      data: "pb:toggle:4",
+      message: { chat: { id: 947324755, type: "private" } },
+    },
+  });
+  assert.deepEqual(JSON.parse(env.rows.get("user_prefs:947324755")).portal_bacini, [4]);
+
+  const event = {
+    event_id: "segnalazione:4:987", kind: "segnalazione", basin_id: 4,
+    data: "2026-12-30", comune: "Comune test", categoria: "Livello acqua",
+    livello: "alto", descrizione: "Segnalazione di prova",
+  };
+  let response = await worker.fetch(authRequest(env, "/internal/portal-notifications", "POST", { events: [event] }), env);
+  let result = await response.json();
+  assert.equal(result.delivered, 1);
+  assert.equal(result.duplicates, 0);
+  assert.equal(telegramCalls.filter((x) => x.url.includes("/sendMessage")).length, 1);
+
+  response = await worker.fetch(authRequest(env, "/internal/portal-notifications", "POST", { events: [event] }), env);
+  result = await response.json();
+  assert.equal(result.delivered, 0);
+  assert.equal(result.duplicates, 1);
+  assert.equal(telegramCalls.filter((x) => x.url.includes("/sendMessage")).length, 1);
+});
