@@ -1728,6 +1728,46 @@ async function registerWebhook(request, env) {
   return jsonResponse({ ok: true, webhook_url: webhookUrl });
 }
 
+async function dispatchPortalNotifications(env, events) {
+  const users = await listUsers(env);
+  let delivered = 0, duplicates = 0, skipped = 0, failed = 0;
+  for (const userId of users) {
+    const prefs = await getPrefs(env, userId);
+    const selected = new Set(Array.isArray(prefs.portal_bacini) ? prefs.portal_bacini.map(Number) : []);
+    if (!selected.size) { skipped += events.length; continue; }
+    const key = "portal_notified:" + userId;
+    const seen = new Set((await readJson(env, key, [])).map(String));
+    let changed = false;
+    for (const event of events) {
+      const basinId = Number(event.basin_id), eventId = String(event.event_id || "");
+      if (!selected.has(basinId) || !PORTAL_BASINS.some((b) => b.id === basinId)) { skipped++; continue; }
+      if (!eventId || eventId.length > 180) { failed++; continue; }
+      if (seen.has(eventId)) { duplicates++; continue; }
+      const basin = PORTAL_BASINS.find((b) => b.id === basinId);
+      const kind = event.kind === "allarme" ? "ALLARME" : "SEGNALAZIONE VALIDATA";
+      const lines = [
+        "<b>🔔 " + kind + " — " + basin.name + "</b>",
+        event.data ? "Data: " + htmlEscape(event.data) : "",
+        event.comune ? "Comune: " + htmlEscape(event.comune) : "",
+        event.categoria ? "Categoria: " + htmlEscape(event.categoria) : "",
+        event.livello ? "Livello: " + htmlEscape(event.livello) : "",
+        event.descrizione ? htmlEscape(event.descrizione).slice(0, 1800) : "",
+      ].filter(Boolean);
+      try {
+        await sendTelegram(env, userId, lines.join("\n"));
+        seen.add(eventId);
+        changed = true;
+        delivered++;
+      } catch (error) {
+        failed++;
+        console.error("Notifica CO non inviata a un utente:", error?.message || error);
+      }
+    }
+    if (changed) await writeJson(env, key, [...seen].slice(-5000));
+  }
+  return { users: users.length, delivered, duplicates, skipped, failed };
+}
+
 async function internal(request, env, url) {
   if (!await requireSyncAuth(request, env)) return jsonResponse({ ok: false, error: "Non autorizzato" }, 401);
   const path = url.pathname;
@@ -1744,6 +1784,25 @@ async function internal(request, env, url) {
     }
     await writeRaw(env, "dao_api_token", token);
     return jsonResponse({ ok: true });
+  }
+
+  if (request.method === "POST" && path === "/internal/portal-notifications") {
+    const body = asObject(await request.json());
+    const events = Array.isArray(body.events) ? body.events.slice(0, 200) : [];
+    if (!events.length) return jsonResponse({ ok: true, users: 0, delivered: 0, duplicates: 0, skipped: 0, failed: 0 });
+    const clean = events.filter((event) => {
+      const item = asObject(event);
+      return ["segnalazione", "allarme"].includes(item.kind) &&
+        PORTAL_BASINS.some((basin) => basin.id === Number(item.basin_id)) &&
+        typeof item.event_id === "string" && item.event_id.length > 0 && item.event_id.length <= 180;
+    }).map((event) => ({
+      kind: event.kind, basin_id: Number(event.basin_id), event_id: event.event_id,
+      data: cleanText(event.data).slice(0, 80), comune: cleanText(event.comune).slice(0, 120),
+      categoria: cleanText(event.categoria).slice(0, 120), livello: cleanText(event.livello).slice(0, 80),
+      descrizione: cleanText(event.descrizione).slice(0, 1800),
+    }));
+    const result = await dispatchPortalNotifications(env, clean);
+    return jsonResponse({ ok: true, ...result });
   }
 
   if (request.method === "GET" && path === "/internal/users") {
