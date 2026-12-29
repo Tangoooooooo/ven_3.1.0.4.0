@@ -252,13 +252,13 @@ test("le stazioni DAO sono integrate nelle sezioni dei rispettivi corsi d'acqua"
     ["DAO_1173", "Valgadena a Valstagna", "VALGADENA"], ["DAO_1217", "Bacchiglione a Ponte 4 Martiri", "BACCHIGLIONE"],
     ["DAO_9241", "Cavrato", "CAVRATO"], ["DAO_9244", "Volta di Latisana", "TAGLIAMENTO"],
     ["DAO_10148", "Prognetto Lena a Pescantina", "PROGNETTO LENA"], ["DAO_10149", "Progno a Grezzana", "PROGNO DI VALPANTENA"],
-    ["DAO_10150", "Progno a Mezzane di Sotto", "PROGNO"], ["DAO_10151", "Progno a Negrar di Verona", "PROGNO"],
-    ["DAO_10153", "Tasso a Caprino Veronese", "TASSO"], ["DAO_10155", "Progno d'Illasi a Tregnago", "PROGNO"],
+    ["DAO_10150", "Progno a Mezzane di Sotto", "PROGNO DI MEZZANE"], ["DAO_10151", "Progno a Negrar di Verona", "PROGNO DI NEGRAR"],
+    ["DAO_10153", "Tasso a Caprino Veronese", "TASSO"], ["DAO_10155", "Progno d'Illasi a Tregnago", "ILLASI"],
     ["DAO_10157", "Chiampo ad Arzignano", "CHIAMPO"], ["DAO_10159", "Tasso a Cavaion Veronese", "TASSO"],
     ["DAO_10162", "Alpone a Montecchia di Crosara", "ALPONE"], ["DAO_10172", "Fratta a Zimella", "FRATTA"],
     ["DAO_10174", "Collettore Zerpano a Veronella", "ZERPANO"], ["DAO_10222", "Canale SAVA a Ronco all'Adige", "SAVA"],
     ["DAO_10224", "Bacchiglione a Pontelongo", "BACCHIGLIONE"], ["DAO_10225", "Muson dei Sassi a Loreggia", "MUSON DEI SASSI"],
-    ["DAO_10307", "Progno a San Pietro in Cariano", "PROGNO"], ["DAO_10367", "Adige a Ponte S.Pancrazio", "ADIGE"]
+    ["DAO_10307", "Progno a San Pietro in Cariano", "PROGNO DI FUMANE"], ["DAO_10367", "Adige a Ponte S.Pancrazio", "ADIGE"]
   ];
   const state = {};
   for (const [id, nome] of stations) state[id] = { nome, val: 0.5, ora: "28/12/26 19:00", sensore: "Livello idrometrico" };
