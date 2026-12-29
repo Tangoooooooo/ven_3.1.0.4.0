@@ -1,0 +1,27 @@
+name: Prova polling CO in sola lettura
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  polling:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: test/portale-auth-session
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Installa requests
+        run: python -m pip install requests
+      - name: Legge i sei bacini senza inviare notifiche
+        env:
+          PORTAL_USERNAME: ${{ secrets.PORTAL_USERNAME }}
+          PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD }}
+          PORTAL_NOTIFY_DRY_RUN: "true"
+        run: python tools/poll_portal_notifications.py
