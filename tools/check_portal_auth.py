@@ -1,4 +1,4 @@
-"""Verifica isolata del login del portale CO, senza inviare dati a Telegram."""
+"""Verifica isolata del login del portale CO su tutti i bacini."""
 from __future__ import annotations
 
 import os
@@ -9,7 +9,14 @@ import requests
 
 BASE_URL = "https://www.amicoalpiorientali.eu/api"
 TIMEOUT = (8, 20)
-TEST_UOM_ID = 5  # Adige: verifica minima, senza scansione dei sei bacini.
+BASINS = (
+    ("ADIGE", 5),
+    ("BRENTA", 6),
+    ("LEMENE", 9),
+    ("LIVENZA", 3),
+    ("PIAVE", 4),
+    ("TAGLIAMENTO", 8),
+)
 
 
 def main() -> int:
@@ -22,7 +29,7 @@ def main() -> int:
     with requests.Session() as session:
         session.headers.update({
             "Accept": "application/json",
-            "User-Agent": "MonitorIdrico-PortalAuthCheck/1.0",
+            "User-Agent": "MonitorIdrico-PortalAuthCheck/1.1",
         })
 
         login = session.post(
@@ -46,39 +53,41 @@ def main() -> int:
 
         cookie_present = any(cookie.name == "sl-session" for cookie in session.cookies)
         print(f"Cookie sl-session acquisito: {'sì' if cookie_present else 'no'}")
-
         session.headers["Authorization"] = f"Bearer {token.strip()}"
 
         since = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat(timespec="seconds")
         checks = (
-            ("segnalazioni validate", "/segnalaziones", {
-                "uomId.equals": TEST_UOM_ID,
+            ("segnalazioni validate", "/segnalaziones", lambda basin_id: {
+                "uomId.equals": basin_id,
                 "data.greaterThan": since,
                 "validazione.equals": "true",
                 "comuneId.equals": "",
             }),
-            ("allarmi validi", "/allarmes", {
-                "uomId.equals": TEST_UOM_ID,
+            ("allarmi validi", "/allarmes", lambda basin_id: {
+                "uomId.equals": basin_id,
                 "valido.equals": "true",
             }),
         )
 
-        failed = False
-        for label, path, params in checks:
-            response = session.get(
-                f"{BASE_URL}{path}",
-                params=params,
-                timeout=TIMEOUT,
-            )
-            print(f"{label}: HTTP {response.status_code}")
-            if not response.ok:
-                failed = True
+        failed = []
+        for basin_name, basin_id in BASINS:
+            for label, path, make_params in checks:
+                response = session.get(
+                    f"{BASE_URL}{path}",
+                    params=make_params(basin_id),
+                    timeout=TIMEOUT,
+                )
+                print(f"{basin_name} — {label}: HTTP {response.status_code}")
+                if not response.ok:
+                    failed.append(f"{basin_name} {label} HTTP {response.status_code}")
 
         if failed:
-            print("ESITO: login eseguito, ma almeno un endpoint dati ha negato o fallito la richiesta.")
+            print("ESITO: una o più verifiche non riuscite:")
+            for item in failed:
+                print(f"- {item}")
             return 5
 
-        print("ESITO: login e lettura dei due endpoint riusciti con sessione Python.")
+        print("ESITO: login e lettura segnalazioni/allarmi riusciti per tutti e sei i bacini.")
         return 0
 
 
