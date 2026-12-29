@@ -42,58 +42,128 @@ def event_from(kind: str, basin_id: int, row: dict) -> dict | None:
     }
 
 
+def _load_cached_session(worker_url: str, sync_secret: str) -> dict | None:
+    if not worker_url or not sync_secret:
+        return None
+    try:
+        response = requests.get(
+            f"{worker_url}/internal/portal-session",
+            headers={"Authorization": f"Bearer {sync_secret}"},
+            timeout=TIMEOUT,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        cached = payload.get("session") if isinstance(payload, dict) else None
+        if isinstance(cached, dict) and cached.get("token") and cached.get("cookie"):
+            return cached
+    except (requests.RequestException, ValueError, AttributeError):
+        print("Cache sessione CO non disponibile: userò il login.")
+    return None
+
+
+def _save_cached_session(worker_url: str, sync_secret: str, token: str, cookie: str) -> None:
+    if not worker_url or not sync_secret:
+        return
+    try:
+        response = requests.post(
+            f"{worker_url}/internal/portal-session",
+            headers={"Authorization": f"Bearer {sync_secret}"},
+            json={"token": token, "cookie": cookie},
+            timeout=TIMEOUT,
+        )
+        response.raise_for_status()
+    except (requests.RequestException, ValueError):
+        print("Avviso: impossibile aggiornare la cache sessione CO.")
+
+
+def _login(session: requests.Session, username: str, password: str) -> tuple[str, str]:
+    response = session.post(
+        f"{BASE_URL}/authenticate",
+        json={"username": username, "password": password},
+        timeout=TIMEOUT,
+    )
+    response.raise_for_status()
+    payload = response.json()
+    token = payload.get("id_token") if isinstance(payload, dict) else None
+    cookie = next((c.value for c in session.cookies if c.name == "sl-session"), None)
+    if not isinstance(token, str) or not token.strip() or not cookie:
+        raise ValueError("Login CO senza token o cookie di sessione")
+    return token.strip(), cookie
+
+
+def _apply_cached_session(session: requests.Session, token: str, cookie: str) -> None:
+    session.headers["Authorization"] = f"Bearer {token}"
+    session.cookies.set("sl-session", cookie, domain="www.amicoalpiorientali.eu", path="/")
+
+
+def _fetch_events(session: requests.Session, since: str) -> list[dict]:
+    events: list[dict] = []
+    for basin_name, basin_id in BASINS:
+        for kind, path, params in (
+            ("segnalazione", "/segnalaziones", {
+                "uomId.equals": basin_id, "data.greaterThan": since,
+                "validazione.equals": "true", "comuneId.equals": "",
+                "page": -1, "size": 999,
+            }),
+            ("allarme", "/allarmes", {
+                "uomId.equals": basin_id, "valido.equals": "true",
+                "page": -1, "size": 999,
+            }),
+        ):
+            response = session.get(f"{BASE_URL}{path}", params=params, timeout=TIMEOUT)
+            response.raise_for_status()
+            for row in rows_from(response):
+                event = event_from(kind, basin_id, row)
+                if event:
+                    events.append(event)
+        print(f"{basin_name}: lettura completata")
+    unique = {event["event_id"]: event for event in events}
+    return list(unique.values())
+
+
 def main() -> int:
-    username, password = os.getenv("PORTAL_USERNAME", "").strip(), os.getenv("PORTAL_PASSWORD", "")
+    username = os.getenv("PORTAL_USERNAME", "").strip()
+    password = os.getenv("PORTAL_PASSWORD", "")
     if not username or not password:
         print("ERRORE: credenziali portale non configurate.")
         return 2
 
+    worker_url = os.getenv("STAGING_CLOUDFLARE_WORKER_URL", "").strip().rstrip("/")
+    sync_secret = os.getenv("STAGING_CLOUDFLARE_SYNC_SECRET", "").strip()
     since = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat(timespec="seconds")
     events: list[dict] = []
     with requests.Session() as session:
-        session.headers.update({"Accept": "application/json", "User-Agent": "MonitorIdrico-CO/1.0"})
-        login = session.post(f"{BASE_URL}/authenticate",
-                             json={"username": username, "password": password}, timeout=TIMEOUT)
-        login.raise_for_status()
-        payload = login.json()
-        token = payload.get("id_token") if isinstance(payload, dict) else None
-        if not isinstance(token, str) or not token.strip():
-            print("ERRORE: autenticazione CO senza token.")
-            return 3
-        session.headers["Authorization"] = f"Bearer {token.strip()}"
+        session.headers.update({
+            "Accept": "application/json",
+            "User-Agent": "MonitorIdrico-CO/1.0",
+        })
+        cached = _load_cached_session(worker_url, sync_secret)
+        used_cache = bool(cached)
+        if cached:
+            _apply_cached_session(session, str(cached["token"]), str(cached["cookie"]))
+        else:
+            token, cookie = _login(session, username, password)
+            _apply_cached_session(session, token, cookie)
+            _save_cached_session(worker_url, sync_secret, token, cookie)
 
-        for basin_name, basin_id in BASINS:
-            for kind, path, params in (
-                ("segnalazione", "/segnalaziones", {
-                    "uomId.equals": basin_id, "data.greaterThan": since,
-                    "validazione.equals": "true", "comuneId.equals": "",
-                    "page": -1, "size": 999,
-                }),
-                ("allarme", "/allarmes", {
-                    "uomId.equals": basin_id, "valido.equals": "true",
-                    "page": -1, "size": 999,
-                }),
-            ):
-                response = session.get(f"{BASE_URL}{path}", params=params, timeout=TIMEOUT)
-                response.raise_for_status()
-                for row in rows_from(response):
-                    event = event_from(kind, basin_id, row)
-                    if event:
-                        events.append(event)
-            print(f"{basin_name}: lettura completata")
+        try:
+            events = _fetch_events(session, since)
+        except requests.HTTPError as exc:
+            if not used_cache or getattr(exc.response, "status_code", None) not in (401, 403):
+                raise
+            print("Sessione CO rifiutata: rinnovo una volta e ripeto la lettura.")
+            session.cookies.clear()
+            token, cookie = _login(session, username, password)
+            _apply_cached_session(session, token, cookie)
+            _save_cached_session(worker_url, sync_secret, token, cookie)
+            events = _fetch_events(session, since)
 
-    # Evita doppioni anche se l'API ripete un record in pagine diverse.
-    unique = {event["event_id"]: event for event in events}
-    events = list(unique.values())
     print(f"Eventi validati/validi rilevati (ultimi 30 giorni): {len(events)}")
-
     dry_run = os.getenv("PORTAL_NOTIFY_DRY_RUN", "true").strip().lower() not in {"0", "false", "no"}
     if dry_run:
-        print("DRY-RUN: nessun messaggio Telegram inviato e nessuno stato modificato.")
+        print("DRY-RUN: nessun messaggio Telegram inviato e nessuno stato notifiche modificato.")
         return 0
 
-    worker_url = os.getenv("STAGING_CLOUDFLARE_WORKER_URL", "").rstrip("/")
-    sync_secret = os.getenv("STAGING_CLOUDFLARE_SYNC_SECRET", "")
     if not worker_url or not sync_secret:
         print("ERRORE: endpoint/secret Worker staging mancanti.")
         return 4
