@@ -1772,6 +1772,24 @@ async function internal(request, env, url) {
   if (!await requireSyncAuth(request, env)) return jsonResponse({ ok: false, error: "Non autorizzato" }, 401);
   const path = url.pathname;
 
+  if (request.method === "GET" && path === "/internal/portal-session") {
+    const raw = await readRaw(env, "portal_api_session");
+    let session = null;
+    try { session = raw ? JSON.parse(raw) : null; } catch { session = null; }
+    return jsonResponse({ ok: true, session });
+  }
+  if (request.method === "POST" && path === "/internal/portal-session") {
+    const body = asObject(await request.json());
+    const token = typeof body.token === "string" ? body.token.trim() : "";
+    const cookie = typeof body.cookie === "string" ? body.cookie.trim() : "";
+    if (!token || token.length > 8192 || /[\\r\\n]/.test(token) ||
+        !cookie || cookie.length > 4096 || /[\\r\\n;]/.test(cookie)) {
+      return jsonResponse({ ok: false, error: "Sessione portale non valida" }, 400);
+    }
+    await writeRaw(env, "portal_api_session", JSON.stringify({ token, cookie, saved_at: Date.now() }));
+    return jsonResponse({ ok: true });
+  }
+
   if (request.method === "GET" && path === "/internal/dao-token") {
     const token = await readRaw(env, "dao_api_token");
     return jsonResponse({ ok: true, token });
