@@ -25,6 +25,11 @@ jobs:
           python-version: "3.11"
       - name: Installa requests
         run: python -m pip install requests
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test worker e formattazione notifiche
+        run: node --test tests/worker.test.mjs
       - name: Legge i sei bacini senza inviare notifiche
         env:
           PORTAL_USERNAME: ${{ secrets.PORTAL_USERNAME }}
