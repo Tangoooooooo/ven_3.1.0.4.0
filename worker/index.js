@@ -1888,7 +1888,7 @@ function formatPortalSignal(event, testMode = false) {
     ...(event.allegati || []).map((file, index) => (index === 0 ? "📸 <i>Documentazione fotografica:</i> " : "") + "<a href=\"" + htmlEscape(file.url) + "\">" + htmlEscape(file.name) + "</a>"),
   ].filter(Boolean);
   const testBanner = testMode ? lines.shift() : "";
-  const header = lines.splice(0, 2).join("\n");
+  const header = lines.splice(0, 2).join("\n\n");
   return [testBanner, header, ...lines].filter(Boolean).join("\n\n");
 }
 async function internal(request, env, url) {
