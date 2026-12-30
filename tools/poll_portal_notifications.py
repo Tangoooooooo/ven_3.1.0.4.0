@@ -156,14 +156,23 @@ def main() -> int:
         try:
             events = _fetch_events(session, since)
         except requests.HTTPError as exc:
-            if not used_cache or getattr(exc.response, "status_code", None) not in (401, 403):
+            status = getattr(exc.response, "status_code", None)
+            if status == 401 and used_cache:
+                print("401: sessione CO scaduta. Rinnovo una sola volta.")
+                session.cookies.clear()
+                token, cookie = _login(session, username, password)
+                _apply_cached_session(session, token, cookie)
+                _save_cached_session(worker_url, sync_secret, token, cookie)
+                events = _fetch_events(session, since)
+            elif status == 403:
+                print("403: accesso negato dal portale. Interrompo il ciclo senza riprovare.")
+                return 10
+            elif status == 429:
+                retry_after = exc.response.headers.get("Retry-After") if exc.response is not None else None
+                print(f"429: limite richieste raggiunto. Interrompo il ciclo; Retry-After={retry_after or 'non indicato'}.")
+                return 11
+            else:
                 raise
-            print("Sessione CO rifiutata: rinnovo una volta e ripeto la lettura.")
-            session.cookies.clear()
-            token, cookie = _login(session, username, password)
-            _apply_cached_session(session, token, cookie)
-            _save_cached_session(worker_url, sync_secret, token, cookie)
-            events = _fetch_events(session, since)
 
     print(f"Eventi validati/validi rilevati (ultimi 30 giorni): {len(events)}")
     dry_run = os.getenv("PORTAL_NOTIFY_DRY_RUN", "true").strip().lower() not in {"0", "false", "no"}
