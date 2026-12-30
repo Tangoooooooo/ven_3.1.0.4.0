@@ -37,8 +37,8 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_*.py'
       - name: Verifica configurazione Worker staging
         env:
-          WORKER_URL: ${{ secrets.STAGING_CLOUDFLARE_WORKER_URL }}
-          SYNC_SECRET: ${{ secrets.STAGING_CLOUDFLARE_SYNC_SECRET }}
+          WORKER_URL: ${{ secrets.CLOUDFLARE_WORKER_URL }}
+          SYNC_SECRET: ${{ secrets.CLOUDFLARE_SYNC_SECRET }}
         run: |
           if [ -z "$WORKER_URL" ] || [ -z "$SYNC_SECRET" ]; then
             echo "::warning::Worker staging non configurato: inoltro notifiche e avvisi amministratori non verificabili."
@@ -49,7 +49,7 @@ jobs:
         env:
           PORTAL_USERNAME: ${{ secrets.PORTAL_USERNAME }}
           PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD }}
-          STAGING_CLOUDFLARE_WORKER_URL: ${{ secrets.STAGING_CLOUDFLARE_WORKER_URL }}
-          STAGING_CLOUDFLARE_SYNC_SECRET: ${{ secrets.STAGING_CLOUDFLARE_SYNC_SECRET }}
+          STAGING_CLOUDFLARE_WORKER_URL: ${{ secrets.CLOUDFLARE_WORKER_URL }}
+          STAGING_CLOUDFLARE_SYNC_SECRET: ${{ secrets.CLOUDFLARE_SYNC_SECRET }}
           PORTAL_NOTIFY_DRY_RUN: "true"
         run: python tools/poll_portal_notifications.py
