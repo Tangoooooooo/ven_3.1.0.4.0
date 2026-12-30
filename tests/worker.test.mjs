@@ -503,6 +503,11 @@ test("comando admin /testsegnalazione accoda un test reale e lo invia a tutti se
   const env = makeEnv();
   const telegramCalls = [];
   globalThis.fetch = async (url, init = {}) => {
+    if (String(url).startsWith("https://nominatim.openstreetmap.org/reverse")) {
+      return new Response(JSON.stringify({ address: {
+        road: "Via di prova", house_number: "7", postcode: "30020", village: "Località di prova",
+      } }), { status: 200 });
+    }
     telegramCalls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : {} });
     return new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
   };
@@ -517,7 +522,7 @@ test("comando admin /testsegnalazione accoda un test reale e lo invia a tutti se
   const event = {
     event_id: "segnalazione:4:real-123", kind: "segnalazione", basin_id: 4,
     data: "2026-12-30T10:00:00Z", comune: "Comune reale", categoria: "Idraulica",
-    titolo: "Livello acqua", note: "Dato reale", indirizzo: "Via Pacinotti 33080 Prata di Pordenone PN",
+    titolo: "Livello acqua", note: "Dato reale", indirizzo: "",
     latitudine: 45.1, longitudine: 11.2,
     allegati: [{ url: "https://files.example.test/foto.jpg", name: "foto.jpg" }],
   };
