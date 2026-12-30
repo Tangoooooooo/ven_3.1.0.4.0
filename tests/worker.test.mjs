@@ -336,6 +336,41 @@ test("selezione bacini CO per utente e deduplicazione delle notifiche", async ()
 });
 
 
+
+test("il primo polling CO senza allarmi inizializza la baseline senza sopprimere allarmi futuri", async () => {
+  const env = makeEnv();
+  const telegramCalls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    telegramCalls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : {} });
+    return new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
+  };
+
+  let response = await worker.fetch(authRequest(env, "/internal/portal-notifications", "POST", { events: [] }), env);
+  assert.equal((await response.json()).delivered, 0);
+  assert.ok(env.rows.has("portal_alarm_baseline_v1"));
+
+  await tgUpdate(env, privateMessage("947324755", "/bacini", 110));
+  await tgUpdate(env, {
+    update_id: 111,
+    callback_query: {
+      id: "cb-basin-piave-new-alert",
+      from: { id: 947324755 },
+      data: "pb:toggle:4",
+      message: { chat: { id: 947324755, type: "private" } },
+    },
+  });
+  telegramCalls.length = 0;
+  const alarm = {
+    event_id: "allarme:4:alarm-new-after-empty-baseline",
+    kind: "allarme", basin_id: 4, data: "2026-12-30T00:00:00Z",
+    comune: "Comune test", note: "Nuovo allarme",
+  };
+  response = await worker.fetch(authRequest(env, "/internal/portal-notifications", "POST", { events: [alarm] }), env);
+  const result = await response.json();
+  assert.equal(result.delivered, 1);
+  assert.match(telegramCalls.find((x) => x.url.includes("/sendMessage")).body.text, /ALLARME — PIAVE/);
+});
+
 test("gli allarmi CO vengono inviati agli utenti che hanno selezionato il bacino", async () => {
   const env = makeEnv();
   const telegramCalls = [];
