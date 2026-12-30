@@ -36,9 +36,16 @@ def event_from(kind: str, basin_id: int, row: dict) -> dict | None:
         "basin_id": basin_id,
         "data": row.get("data") or row.get("dataOra") or row.get("createdDate") or "",
         "comune": row.get("nomeComune") or row.get("comune") or "",
-        "categoria": row.get("categoria") or row.get("titolo") or "",
+        # Categoria e titolo restano distinti: in Telegram saranno mostrati
+        # nella stessa riga, nell'ordine Categoria - Titolo.
+        "categoria": row.get("categoria") or row.get("tipologiaSegnalazione") or "",
+        "titolo": row.get("titolo") or row.get("title") or row.get("titoloSegnalazione") or "",
         "livello": row.get("livelloAcqua") or row.get("livello") or "",
-        "descrizione": row.get("descrizione") or row.get("messaggio") or "",
+        "note": row.get("note") or row.get("descrizione") or row.get("messaggio") or "",
+        "indirizzo": row.get("indirizzo") or row.get("address") or "",
+        "latitudine": row.get("latitudine") or row.get("latitude") or row.get("lat"),
+        "longitudine": row.get("longitudine") or row.get("longitude") or row.get("lon") or row.get("lng"),
+        "allegati": row.get("allegati") or row.get("fotografie") or row.get("foto") or row.get("attachments") or [],
     }
 
 
