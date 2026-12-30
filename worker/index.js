@@ -1867,7 +1867,7 @@ async function internal(request, env, url) {
     const body = asObject(await request.json());
     const events = Array.isArray(body.events) ? body.events.slice(0, 200) : [];
     if (!events.length) return jsonResponse({ ok: true, users: 0, delivered: 0, duplicates: 0, skipped: 0, failed: 0 });
-    const clean = events.filter((event) => {
+    let clean = events.filter((event) => {
       const item = asObject(event);
       return ["segnalazione", "allarme"].includes(item.kind) &&
         PORTAL_BASINS.some((basin) => basin.id === Number(item.basin_id)) &&
@@ -1887,8 +1887,24 @@ async function internal(request, env, url) {
         return /^https:\/\//i.test(url) ? { url, name } : null;
       }).filter(Boolean) : [],
     }));
+    // Primo ciclo: memorizza gli allarmi già presenti senza inviarli come novità.
+    // Evita notifiche arretrate al primo avvio in produzione.
+    const alarmBaselineKey = "portal_alarm_baseline_v1";
+    const alarmBaseline = await readJson(env, alarmBaselineKey, null);
+    let baselineSuppressed = 0;
+    if (alarmBaseline === null) {
+      const existingAlarmIds = clean.filter((event) => event.kind === "allarme").map((event) => event.event_id);
+      await writeJson(env, alarmBaselineKey, existingAlarmIds.slice(-10000));
+      baselineSuppressed = existingAlarmIds.length;
+      clean = clean.filter((event) => event.kind !== "allarme");
+    } else {
+      const baselineIds = new Set(Array.isArray(alarmBaseline) ? alarmBaseline.map(String) : []);
+      const before = clean.length;
+      clean = clean.filter((event) => event.kind !== "allarme" || !baselineIds.has(event.event_id));
+      baselineSuppressed = before - clean.length;
+    }
     const result = await dispatchPortalNotifications(env, clean);
-    return jsonResponse({ ok: true, ...result });
+    return jsonResponse({ ok: true, baseline_suppressed: baselineSuppressed, ...result });
   }
 
   if (request.method === "GET" && path === "/internal/users") {
