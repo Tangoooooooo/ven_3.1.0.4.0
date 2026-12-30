@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 import sys
 from datetime import datetime, timedelta, timezone
+from urllib.parse import urljoin, urlparse
 
 import requests
 
@@ -24,29 +25,95 @@ def rows_from(response: requests.Response) -> list[dict]:
     raise ValueError("Formato risposta CO non riconosciuto")
 
 
+def first_value(row: dict, *keys: str):
+    for key in keys:
+        value = row.get(key)
+        if value is not None and value != "":
+            return value
+    return ""
+
+
+def attachment_rows(value) -> list[dict]:
+    if not isinstance(value, list):
+        return []
+    result = []
+    for item in value[:20]:
+        if isinstance(item, str):
+            raw_url, name = item, "Allegato"
+        elif isinstance(item, dict):
+            raw_url = first_value(item, "url", "href", "downloadUrl", "fileUrl", "path", "uri")
+            name = first_value(item, "nome", "name", "fileName", "filename") or "Allegato"
+        else:
+            continue
+        if not isinstance(raw_url, str) or not raw_url.strip():
+            continue
+        url = urljoin("https://www.amicoalpiorientali.eu/", raw_url.strip())
+        parsed = urlparse(url)
+        if parsed.scheme != "https" or not parsed.netloc:
+            continue
+        result.append({"url": url, "name": str(name)[:120]})
+    return result
+
+
 def event_from(kind: str, basin_id: int, row: dict) -> dict | None:
     record_id = row.get("id")
-    if record_id is None:
+    if record_id is None or str(record_id).strip() == "":
         return None
-    # ID + bacino + tipologia costituiscono la chiave stabile anti-duplicato.
     event_id = f"{kind}:{basin_id}:{record_id}"
+    attachments = first_value(row, "allegati", "fotografie", "foto", "attachments")
+    latitude = first_value(row, "latitudine", "latitude", "lat")
+    longitude = first_value(row, "longitudine", "longitude", "lon", "lng")
     return {
         "event_id": event_id,
         "kind": kind,
         "basin_id": basin_id,
-        "data": row.get("data") or row.get("dataOra") or row.get("createdDate") or "",
-        "comune": row.get("nomeComune") or row.get("comune") or "",
-        # Categoria e titolo restano distinti: in Telegram saranno mostrati
-        # nella stessa riga, nell'ordine Categoria - Titolo.
-        "categoria": row.get("categoria") or row.get("tipologiaSegnalazione") or "",
-        "titolo": row.get("titolo") or row.get("title") or row.get("titoloSegnalazione") or "",
-        "livello": row.get("livelloAcqua") or row.get("livello") or "",
-        "note": row.get("note") or row.get("descrizione") or row.get("messaggio") or "",
-        "indirizzo": row.get("indirizzo") or row.get("address") or "",
-        "latitudine": row.get("latitudine") or row.get("latitude") or row.get("lat"),
-        "longitudine": row.get("longitudine") or row.get("longitude") or row.get("lon") or row.get("lng"),
-        "allegati": row.get("allegati") or row.get("fotografie") or row.get("foto") or row.get("attachments") or [],
+        "data": first_value(row, "data", "dataOra", "createdDate", "date", "timestamp"),
+        "comune": first_value(row, "nomeComune", "comune", "city"),
+        "categoria": first_value(row, "categoria", "tipologiaSegnalazione", "category"),
+        "titolo": first_value(row, "titolo", "title", "titoloSegnalazione"),
+        "livello": first_value(row, "livelloAcqua", "livello", "waterLevel"),
+        "note": first_value(row, "note", "descrizione", "messaggio", "description"),
+        "indirizzo": first_value(row, "indirizzo", "address"),
+        # Zero è una coordinata valida: non usare una selezione basata su truthiness.
+        "latitudine": latitude,
+        "longitudine": longitude,
+        "allegati": attachment_rows(attachments),
     }
+
+
+def fetch_rows(session: requests.Session, path: str, params: dict) -> list[dict]:
+    page_size = 100
+    page = 0
+    collected: dict[str, dict] = {}
+    previous_signature = None
+    for _ in range(100):
+        query = {**params, "page": page, "size": page_size}
+        response = session.get(f"{BASE_URL}{path}", params=query, timeout=TIMEOUT)
+        response.raise_for_status()
+        rows = rows_from(response)
+        signature = tuple(str(row.get("id", "")) for row in rows)
+        for index, row in enumerate(rows):
+            key = str(row.get("id", f"page{page}-row{index}"))
+            collected[key] = row
+        total_pages = None
+        try:
+            payload = response.json()
+            if isinstance(payload, dict) and isinstance(payload.get("totalPages"), int):
+                total_pages = payload["totalPages"]
+        except ValueError:
+            pass
+        total_header = response.headers.get("X-Total-Count")
+        if total_header and total_header.isdigit():
+            total_pages = (int(total_header) + page_size - 1) // page_size
+        if not rows or len(rows) < page_size or (total_pages is not None and page + 1 >= total_pages):
+            break
+        if signature == previous_signature:
+            raise ValueError(f"Paginazione ripetuta senza avanzamento per {path}")
+        previous_signature = signature
+        page += 1
+    else:
+        raise ValueError(f"Superato limite di sicurezza paginazione per {path}")
+    return list(collected.values())
 
 
 def _load_cached_session(worker_url: str, sync_secret: str) -> dict | None:
@@ -136,12 +203,11 @@ def _fetch_events(session: requests.Session, since: str) -> list[dict]:
             }),
         ):
             try:
-                response = session.get(f"{BASE_URL}{path}", params=params, timeout=TIMEOUT)
-                response.raise_for_status()
+                rows = fetch_rows(session, path, params)
             except requests.RequestException as exc:
                 setattr(exc, "portal_basin", basin_name)
                 raise
-            for row in rows_from(response):
+            for row in rows:
                 event = event_from(kind, basin_id, row)
                 if event:
                     events.append(event)
@@ -209,21 +275,27 @@ def main() -> int:
     if not worker_url or not sync_secret:
         print("ERRORE: endpoint/secret Worker staging mancanti.")
         return 4
-    result = requests.post(
-        f"{worker_url}/internal/portal-notifications",
-        headers={"Authorization": f"Bearer {sync_secret}", "Content-Type": "application/json"},
-        json={"events": events}, timeout=TIMEOUT,
-    )
-    result.raise_for_status()
-    summary = result.json()
-    if not summary.get("ok"):
-        print("ERRORE: Worker non ha accettato gli eventi.")
-        return 5
-    print("Invii:", summary.get("delivered", 0),
-          "| duplicati evitati:", summary.get("duplicates", 0),
-          "| non inviati:", summary.get("failed", 0))
-    if summary.get("failed"):
-        _report_poll_status("error", f"Worker: {summary.get('failed', 0)} notifiche non consegnate.", "INVIO TELEGRAM")
+    totals = {"delivered": 0, "duplicates": 0, "skipped": 0, "failed": 0}
+    # Il Worker limita ogni richiesta a 200 eventi: inviare lotti evita perdite.
+    for offset in range(0, len(events), 200):
+        result = requests.post(
+            f"{worker_url}/internal/portal-notifications",
+            headers={"Authorization": f"Bearer {sync_secret}", "Content-Type": "application/json"},
+            json={"events": events[offset:offset + 200]}, timeout=TIMEOUT,
+        )
+        result.raise_for_status()
+        summary = result.json()
+        if not summary.get("ok"):
+            print("ERRORE: Worker non ha accettato gli eventi.")
+            return 5
+        for key in totals:
+            totals[key] += int(summary.get(key, 0) or 0)
+    print("Invii:", totals["delivered"],
+          "| duplicati evitati:", totals["duplicates"],
+          "| saltati:", totals["skipped"],
+          "| non inviati:", totals["failed"])
+    if totals["failed"]:
+        _report_poll_status("error", f"Worker: {totals['failed']} notifiche non consegnate.", "INVIO TELEGRAM")
         return 6
     _report_poll_status("ok")
     return 0
