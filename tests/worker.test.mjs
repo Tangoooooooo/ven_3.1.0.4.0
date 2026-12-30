@@ -517,7 +517,8 @@ test("comando admin /testsegnalazione accoda un test reale e lo invia a tutti se
   const event = {
     event_id: "segnalazione:4:real-123", kind: "segnalazione", basin_id: 4,
     data: "2026-12-30T10:00:00Z", comune: "Comune reale", categoria: "Idraulica",
-    titolo: "Livello acqua", note: "Dato reale", latitudine: 45.1, longitudine: 11.2,
+    titolo: "Livello acqua", note: "Dato reale", indirizzo: "Via Pacinotti 33080 Prata di Pordenone PN",
+    latitudine: 45.1, longitudine: 11.2,
     allegati: [{ url: "https://files.example.test/foto.jpg", name: "foto.jpg" }],
   };
   const response = await worker.fetch(authRequest(env, "/internal/portal-test-result", "POST", {
@@ -528,7 +529,16 @@ test("comando admin /testsegnalazione accoda un test reale e lo invia a tutti se
   assert.equal(result.failed, 0);
   const sent = telegramCalls.filter(x => x.url.includes("/sendMessage") && String(x.body.text).includes("TEST SEGNALAZIONE REALE"));
   assert.deepEqual(sent.map(x => String(x.body.chat_id)).sort(), ["123456789", "947324755", "987654321"]);
-  assert.ok(sent.every(x => x.body.text.includes("Comune reale") && x.body.text.includes("foto.jpg")));
+  const message = sent[0].body.text;
+  assert.ok(sent.every(x => x.body.text.includes("foto.jpg")));
+  assert.match(message, /🕗 <i>Segnalazione<\\/i>/);
+  assert.match(message, /👤 <i>Segnalante:<\\/i> <b>Cittadino<\\/b>/);
+  assert.doesNotMatch(message, /Richiedente|Comune reale/);
+  assert.match(message, /📝 <i>Note:<\\/i> <b>Dato reale<\\/b>/);
+  assert.match(message, /📍 <i>Indirizzo:<\\/i>\\n<a href="https:\\/\\/www\\.google\\.com\\/maps\\/search/);
+  assert.match(message, /🧭 <i>Coordinate GPS WGS84 decimali:<\\/i>\\n<a href="https:\\/\\/www\\.google\\.com\\/maps\\?q=/);
+  assert.match(message, /\\n\\n🌐/);
+  assert.match(message, /\\n\\n👤/);
   assert.equal(env.rows.has("portal_notified:947324755"), false);
   assert.equal(env.rows.has("portal_signal_baseline_v1"), false);
   assert.equal(JSON.parse(env.rows.get("portal_signal_test_request")), null);
