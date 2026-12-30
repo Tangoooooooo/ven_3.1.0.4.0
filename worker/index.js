@@ -1775,7 +1775,6 @@ async function dispatchPortalNotifications(env, events) {
 }
 
 function formatPortalSignal(event, testMode = false) {
-  const basin = PORTAL_BASINS.find((b) => b.id === Number(event.basin_id));
   const dateValue = event.data ? new Date(event.data) : null;
   const dateParts = dateValue && Number.isFinite(dateValue.getTime()) ? new Intl.DateTimeFormat("it-IT", {
     timeZone: "Europe/Rome", day: "2-digit", month: "2-digit", year: "2-digit"
@@ -1787,18 +1786,17 @@ function formatPortalSignal(event, testMode = false) {
     Number.isFinite(Number(event.latitudine)) && Number.isFinite(Number(event.longitudine));
   const lines = [
     testMode ? "🧪 <b>TEST SEGNALAZIONE REALE — NON È UNA NUOVA ALLERTA</b>" : "",
-    "<i>Segnalazione</i> del <b>" + dateParts + "</b>" + (timeParts ? " ore <b>" + timeParts + "</b>" : ""),
+    "🕗 <i>Segnalazione</i> del <b>" + dateParts + "</b>" + (timeParts ? " ore <b>" + timeParts + "</b>" : ""),
     "🌐 <b>OSSERVATORIO DEI CITTADINI SULLE PIENE</b>",
-    "👤 <i>Richiedente:</i> <b>Cittadino</b>",
-    event.comune ? "🏘️ <i>Comune:</i> <b>" + htmlEscape(event.comune) + "</b>" : "",
+    "👤 <i>Segnalante:</i> <b>Cittadino</b>",
     "⚠️ <i>Tipologia segnalazione:</i> <b>" + htmlEscape([event.categoria, event.titolo].filter(Boolean).join(" - ")) + "</b>",
     event.livello ? "🌊 <i>Livello dell'acqua:</i> <b>" + htmlEscape(event.livello) + "</b>" : "",
     event.note ? "📝 <i>Note:</i> <b>" + htmlEscape(event.note) + "</b>" : "",
-    event.indirizzo ? "📍<i>Indirizzo:</i>\n<a href=\"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(event.indirizzo) + "\">" + htmlEscape(event.indirizzo) + "</a>" : "",
+    event.indirizzo ? "📍 <i>Indirizzo:</i>\n<a href=\"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(event.indirizzo) + "\">" + htmlEscape(event.indirizzo) + "</a>" : "",
     validCoords ? "🧭 <i>Coordinate GPS WGS84 decimali:</i>\n<a href=\"https://www.google.com/maps?q=" + encodeURIComponent(Number(event.latitudine) + "," + Number(event.longitudine)) + "\">" + htmlEscape(Number(event.latitudine).toFixed(7) + ", " + Number(event.longitudine).toFixed(7)) + "</a>" : "",
     ...(event.allegati || []).map((file, index) => (index === 0 ? "📸 <i>Documentazione fotografica:</i> " : "") + "<a href=\"" + htmlEscape(file.url) + "\">" + htmlEscape(file.name) + "</a>"),
   ].filter(Boolean);
-  return lines.join("\n");
+  return lines.join("\n\n");
 }
 async function internal(request, env, url) {
   if (!await requireSyncAuth(request, env)) return jsonResponse({ ok: false, error: "Non autorizzato" }, 401);
