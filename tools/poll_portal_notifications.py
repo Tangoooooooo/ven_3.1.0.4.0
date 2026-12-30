@@ -130,8 +130,9 @@ def _load_cached_session(worker_url: str, sync_secret: str) -> dict | None:
         cached = payload.get("session") if isinstance(payload, dict) else None
         if isinstance(cached, dict) and cached.get("token") and cached.get("cookie"):
             return cached
-    except (requests.RequestException, ValueError, AttributeError):
-        print("Cache sessione CO non disponibile: userò il login.")
+    except (requests.RequestException, ValueError, AttributeError) as exc:
+        status = getattr(getattr(exc, "response", None), "status_code", None)
+        print(f"Cache sessione CO non disponibile ({type(exc).__name__}, HTTP {status or 'n/d'}): userò il login.")
     return None
 
 
@@ -146,8 +147,9 @@ def _save_cached_session(worker_url: str, sync_secret: str, token: str, cookie: 
             timeout=TIMEOUT,
         )
         response.raise_for_status()
-    except (requests.RequestException, ValueError):
-        print("Avviso: impossibile aggiornare la cache sessione CO.")
+    except (requests.RequestException, ValueError) as exc:
+        status = getattr(getattr(exc, "response", None), "status_code", None)
+        print(f"Avviso: impossibile aggiornare la cache sessione CO ({type(exc).__name__}, HTTP {status or 'n/d'}).")
 
 
 def _report_poll_status(status: str, detail: str = "", code: str = "", basin: str = "") -> None:
