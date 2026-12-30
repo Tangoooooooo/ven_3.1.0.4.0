@@ -534,6 +534,30 @@ test("comando admin /testsegnalazione accoda un test reale e lo invia a tutti se
   assert.equal(JSON.parse(env.rows.get("portal_signal_test_request")), null);
 });
 
+test("testsegnalazione senza eventi reali comunica l'assenza senza inventare dati e conta gli invii", async () => {
+  const env = makeEnv();
+  const telegramCalls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    telegramCalls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : {} });
+    return new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
+  };
+  await tgUpdate(env, privateMessage("947324755", "/autorizza 123456789", 1));
+  telegramCalls.length = 0;
+  env.rows.set("portal_signal_test_request", JSON.stringify({ request_id: "no-signal", created_at: Date.now() }));
+  const response = await worker.fetch(authRequest(env, "/internal/portal-test-result", "POST", {
+    request_id: "no-signal", event: null,
+  }), env);
+  const result = await response.json();
+  const sent = telegramCalls.filter(x => x.url.includes("/sendMessage"));
+  assert.equal(result.users, 2);
+  assert.equal(result.delivered, 2);
+  assert.equal(result.failed, 0);
+  assert.equal(sent.length, 2);
+  assert.ok(sent.every(x => x.body.text.includes("Nessuna segnalazione reale validata")));
+  assert.ok(sent.every(x => !x.body.text.includes("Comune reale")));
+  assert.equal(env.rows.has("portal_signal_baseline_v1"), false);
+});
+
 test("comando /testsegnalazione non è disponibile agli utenti non amministratori", async () => {
   const env = makeEnv();
   const telegramCalls = [];
