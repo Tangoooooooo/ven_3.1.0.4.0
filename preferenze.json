@@ -4672,5 +4672,6 @@
   },
   "_legacy_pending_cleanup_done": true,
   "last_sensor_check_ts": 1798628457.894167,
-  "monitor_nessuna": false
+  "monitor_nessuna": false,
+  "portal_bacini": []
 }
