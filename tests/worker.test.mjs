@@ -541,9 +541,9 @@ test("comando admin /testsegnalazione accoda un test reale e lo invia a tutti se
   assert.ok(!message.includes("Richiedente") && !message.includes("Comune reale"));
   assert.ok(message.includes("📝 <i>Note:</i> Dato reale"));
   assert.ok(!message.includes("📝 <i>Note:</i> <b>"));
-  assert.ok(message.includes("📍 <i>Indirizzo indicativo (mappa):</i>\n<a href=\"https://www.google.com/maps/search/?api=1&query="));
+  assert.ok(message.includes("📍 <i>Indirizzo:</i>\n<a href=\"https://www.google.com/maps/search/?api=1&query="));
+  assert.ok(!message.includes("indicativo (mappa)") && !message.includes("© OpenStreetMap contributors"));
   assert.ok(message.includes("33080 Prata di Pordenone PN"));
-  assert.ok(message.includes("© OpenStreetMap contributors"));
   assert.ok(message.includes("🧭 <i>Coordinate GPS WGS84 decimali:</i>\n<a href=\"https://www.google.com/maps?q="));
   assert.ok(message.includes("\n\n🌐"));
   assert.ok(message.includes("\n\n👤"));
