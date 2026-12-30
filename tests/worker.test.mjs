@@ -505,7 +505,7 @@ test("comando admin /testsegnalazione accoda un test reale e lo invia a tutti se
   globalThis.fetch = async (url, init = {}) => {
     if (String(url).startsWith("https://nominatim.openstreetmap.org/reverse")) {
       return new Response(JSON.stringify({ address: {
-        road: "Via di prova", house_number: "7", postcode: "30020", village: "Località di prova",
+        postcode: "33080", village: "Prata di Pordenone", "ISO3166-2-lvl6": "IT-PN",
       } }), { status: 200 });
     }
     telegramCalls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : {} });
@@ -542,7 +542,7 @@ test("comando admin /testsegnalazione accoda un test reale e lo invia a tutti se
   assert.ok(message.includes("📝 <i>Note:</i> Dato reale"));
   assert.ok(!message.includes("📝 <i>Note:</i> <b>"));
   assert.ok(message.includes("📍 <i>Indirizzo indicativo (mappa):</i>\n<a href=\"https://www.google.com/maps/search/?api=1&query="));
-  assert.ok(message.includes("Via di prova 7, 30020, Località di prova"));
+  assert.ok(message.includes("33080 Prata di Pordenone PN"));
   assert.ok(message.includes("© OpenStreetMap contributors"));
   assert.ok(message.includes("🧭 <i>Coordinate GPS WGS84 decimali:</i>\n<a href=\"https://www.google.com/maps?q="));
   assert.ok(message.includes("\n\n🌐"));
