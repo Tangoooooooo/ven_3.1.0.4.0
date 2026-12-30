@@ -310,6 +310,8 @@ test("selezione bacini CO per utente e deduplicazione delle notifiche", async ()
   assert.deepEqual(JSON.parse(env.rows.get("user_prefs:947324755")).portal_bacini, [4]);
   // Isola le chiamate Telegram della notifica da quelle del menu /bacini.
   telegramCalls.length = 0;
+  // Il primo ciclo stabilisce la baseline degli eventi già presenti; da qui testiamo una nuova segnalazione.
+  await worker.fetch(authRequest(env, "/internal/portal-notifications", "POST", { events: [] }), env);
 
   const event = {
     event_id: "segnalazione:4:987", kind: "segnalazione", basin_id: 4,
@@ -393,6 +395,48 @@ test("il primo polling CO senza allarmi inizializza la baseline senza sopprimere
   const result = await response.json();
   assert.equal(result.delivered, 1);
   assert.match(telegramCalls.find((x) => x.url.includes("/sendMessage")).body.text, /ALLARME — PIAVE/);
+});
+
+test("il primo polling CO registra le segnalazioni esistenti senza inviarle e notifica quelle nuove", async () => {
+  const env = makeEnv();
+  const telegramCalls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    telegramCalls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : {} });
+    return new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
+  };
+
+  await tgUpdate(env, privateMessage("947324755", "/bacini", 120));
+  await tgUpdate(env, {
+    update_id: 121,
+    callback_query: {
+      id: "cb-basin-piave-signal-baseline",
+      from: { id: 947324755 },
+      data: "pb:toggle:4",
+      message: { chat: { id: 947324755, type: "private" } },
+    },
+  });
+  telegramCalls.length = 0;
+
+  const oldSignal = {
+    event_id: "segnalazione:4:signal-existing",
+    kind: "segnalazione", basin_id: 4, data: "2026-12-29",
+    comune: "Comune test", note: "Segnalazione preesistente",
+  };
+  let response = await worker.fetch(authRequest(env, "/internal/portal-notifications", "POST", { events: [oldSignal] }), env);
+  let result = await response.json();
+  assert.equal(result.baseline_suppressed, 1);
+  assert.equal(result.delivered, 0);
+  assert.ok(env.rows.has("portal_signal_baseline_v1"));
+
+  const newSignal = {
+    event_id: "segnalazione:4:signal-new",
+    kind: "segnalazione", basin_id: 4, data: "2026-12-30",
+    comune: "Comune test", note: "Nuova segnalazione",
+  };
+  response = await worker.fetch(authRequest(env, "/internal/portal-notifications", "POST", { events: [newSignal] }), env);
+  result = await response.json();
+  assert.equal(result.delivered, 1);
+  assert.match(telegramCalls.find((x) => x.url.includes("/sendMessage")).body.text, /Nuova segnalazione/);
 });
 
 test("gli allarmi CO vengono inviati agli utenti che hanno selezionato il bacino", async () => {

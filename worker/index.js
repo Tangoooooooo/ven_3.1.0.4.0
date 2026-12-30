@@ -1886,21 +1886,23 @@ async function internal(request, env, url) {
         return /^https:\/\//i.test(url) ? { url, name } : null;
       }).filter(Boolean) : [],
     }));
-    // Primo ciclo: memorizza gli allarmi già presenti senza inviarli come novità.
-    // Evita notifiche arretrate al primo avvio in produzione.
-    const alarmBaselineKey = "portal_alarm_baseline_v1";
-    const alarmBaseline = await readJson(env, alarmBaselineKey, null);
+    // Primo ciclo: memorizza gli eventi già presenti senza inviarli come novità.
+    // Evita notifiche arretrate al primo avvio in produzione, sia per segnalazioni sia per allarmi.
     let baselineSuppressed = 0;
-    if (alarmBaseline === null) {
-      const existingAlarmIds = clean.filter((event) => event.kind === "allarme").map((event) => event.event_id);
-      await writeJson(env, alarmBaselineKey, existingAlarmIds.slice(-10000));
-      baselineSuppressed = existingAlarmIds.length;
-      clean = clean.filter((event) => event.kind !== "allarme");
-    } else {
-      const baselineIds = new Set(Array.isArray(alarmBaseline) ? alarmBaseline.map(String) : []);
-      const before = clean.length;
-      clean = clean.filter((event) => event.kind !== "allarme" || !baselineIds.has(event.event_id));
-      baselineSuppressed = before - clean.length;
+    for (const kind of ["segnalazione", "allarme"]) {
+      const baselineKey = kind === "allarme" ? "portal_alarm_baseline_v1" : "portal_signal_baseline_v1";
+      const baseline = await readJson(env, baselineKey, null);
+      if (baseline === null) {
+        const existingIds = clean.filter((event) => event.kind === kind).map((event) => event.event_id);
+        await writeJson(env, baselineKey, existingIds.slice(-10000));
+        baselineSuppressed += existingIds.length;
+        clean = clean.filter((event) => event.kind !== kind);
+      } else {
+        const baselineIds = new Set(Array.isArray(baseline) ? baseline.map(String) : []);
+        const before = clean.length;
+        clean = clean.filter((event) => event.kind !== kind || !baselineIds.has(event.event_id));
+        baselineSuppressed += before - clean.length;
+      }
     }
     if (!clean.length) {
       return jsonResponse({ ok: true, baseline_suppressed: baselineSuppressed, users: 0, delivered: 0, duplicates: 0, skipped: 0, failed: 0 });

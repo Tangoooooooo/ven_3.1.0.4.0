@@ -1,9 +1,15 @@
-name: Verifica manuale polling CO (sola lettura)
+name: Polling CO ogni 10 minuti (notifiche produzione)
 
 on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '*/10 * * * *'
+
+concurrency:
+  group: monitor-idrico-co-polling
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -11,7 +17,7 @@ permissions:
 jobs:
   polling:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,10 +34,12 @@ jobs:
         run: node --test tests/worker.test.mjs
       - name: Test parser, coordinate, allegati e paginazione CO
         run: python -m unittest discover -s tests -p 'test_*.py'
-      - name: Lettura CO in sola lettura (nessuna chiamata al Worker)
-        if: github.event_name == 'workflow_dispatch'
+      - name: Polling CO e invio notifiche
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
         env:
           PORTAL_USERNAME: ${{ secrets.PORTAL_USERNAME }}
           PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD }}
-          PORTAL_NOTIFY_DRY_RUN: "true"
+          CLOUDFLARE_WORKER_URL: ${{ secrets.CLOUDFLARE_WORKER_URL }}
+          CLOUDFLARE_SYNC_SECRET: ${{ secrets.CLOUDFLARE_SYNC_SECRET }}
+          PORTAL_NOTIFY_DRY_RUN: ${{ github.event_name == 'schedule' && 'false' || 'true' }}
         run: python tools/poll_portal_notifications.py
