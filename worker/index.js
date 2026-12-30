@@ -1802,10 +1802,10 @@ async function internal(request, env, url) {
     // Restituisce solo la causa, mai il valore di token o cookie.
     if (!token) return jsonResponse({ ok: false, error: "Token sessione mancante" }, 400);
     if (token.length > 8192) return jsonResponse({ ok: false, error: "Token sessione troppo lungo" }, 400);
-    if (/[\\r\\n]/.test(token)) return jsonResponse({ ok: false, error: "Token sessione contiene caratteri non consentiti" }, 400);
+    if (/[\r\n]/.test(token)) return jsonResponse({ ok: false, error: "Token sessione contiene caratteri non consentiti" }, 400);
     if (!cookie) return jsonResponse({ ok: false, error: "Cookie sessione mancante" }, 400);
     if (cookie.length > 4096) return jsonResponse({ ok: false, error: "Cookie sessione troppo lungo" }, 400);
-    if (/[\\r\\n;]/.test(cookie)) return jsonResponse({ ok: false, error: "Cookie sessione contiene caratteri non consentiti" }, 400);
+    if (/[\r\n;]/.test(cookie)) return jsonResponse({ ok: false, error: "Cookie sessione contiene caratteri non consentiti" }, 400);
     await writeRaw(env, "portal_api_session", JSON.stringify({ token, cookie, saved_at: Date.now() }));
     return jsonResponse({ ok: true });
   }
