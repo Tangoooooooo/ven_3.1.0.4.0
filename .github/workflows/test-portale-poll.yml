@@ -17,7 +17,7 @@ permissions:
 jobs:
   polling:
     # Il polling programmato resta in pausa finché il Worker aggiornato non è stato pubblicato su Cloudflare.
-    if: github.event_name != 'schedule' || vars.CO_POLLING_ENABLED == 'true'
+    if: github.event_name != 'schedule' || vars.CO_POLLING_ENABLED == 'attiva-CO-10m-2026-12-30'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
