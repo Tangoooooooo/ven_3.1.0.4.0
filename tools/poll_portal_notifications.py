@@ -233,7 +233,7 @@ def _fetch_events(session: requests.Session, since: str) -> list[dict]:
     return list(unique.values())
 
 
-def _deliver_pending_signal_test(worker_url: str, sync_secret: str, events: list[dict]) -> None:
+def _deliver_pending_signal_test(worker_url: str, sync_secret: str, events: list[dict]) -> str | None:
     """Completa una richiesta /testsegnalazione senza passare dalla deduplicazione ordinaria."""
     if not worker_url or not sync_secret:
         return
