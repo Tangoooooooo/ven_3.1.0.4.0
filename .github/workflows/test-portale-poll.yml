@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/test-portale-poll.yml'
       - 'tools/poll_portal_notifications.py'
+      - 'tests/worker.test.mjs'
 
 permissions:
   contents: read
