@@ -3,7 +3,7 @@
     "Progno d'Illasi a Tregnago",
     "Progno d'Illasi a Caldiero"
   ],
-  "last_update_id": 944243856,
+  "last_update_id": 944243868,
   "pending_cmd": "",
   "soglie_manuali": {
     "Monticano a Vazzola Corpo idrico Veneto": {
@@ -4671,7 +4671,7 @@
     ]
   },
   "_legacy_pending_cleanup_done": true,
-  "last_sensor_check_ts": 1798628457.894167,
+  "last_sensor_check_ts": 1798630024.763217,
   "monitor_nessuna": false,
   "portal_bacini": []
 }
