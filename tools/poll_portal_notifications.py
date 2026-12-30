@@ -83,6 +83,24 @@ def _save_cached_session(worker_url: str, sync_secret: str, token: str, cookie: 
         print("Avviso: impossibile aggiornare la cache sessione CO.")
 
 
+def _report_poll_status(status: str, detail: str = "", code: str = "", basin: str = "") -> None:
+    worker_url = os.getenv("STAGING_CLOUDFLARE_WORKER_URL", "").strip().rstrip("/")
+    sync_secret = os.getenv("STAGING_CLOUDFLARE_SYNC_SECRET", "").strip()
+    if not worker_url or not sync_secret:
+        print("Avviso: impossibile inviare lo stato polling agli amministratori (Worker staging non configurato).")
+        return
+    try:
+        response = requests.post(
+            f"{worker_url}/internal/portal-poll-status",
+            headers={"Authorization": f"Bearer {sync_secret}"},
+            json={"status": status, "detail": detail[:500], "code": code[:40], "basin": basin[:80]},
+            timeout=TIMEOUT,
+        )
+        response.raise_for_status()
+    except requests.RequestException as exc:
+        print(f"Avviso: invio stato polling non riuscito ({type(exc).__name__}).")
+
+
 def _login(session: requests.Session, username: str, password: str) -> tuple[str, str]:
     response = session.post(
         f"{BASE_URL}/authenticate",
@@ -166,10 +184,13 @@ def main() -> int:
                 events = _fetch_events(session, since)
             elif status == 403:
                 print("403: accesso negato dal portale. Interrompo il ciclo senza riprovare.")
+                _report_poll_status("error", "Il portale ha negato l'accesso; ciclo interrotto senza nuovi tentativi.", "HTTP 403")
                 return 10
             elif status == 429:
                 retry_after = exc.response.headers.get("Retry-After") if exc.response is not None else None
-                print(f"429: limite richieste raggiunto. Interrompo il ciclo; Retry-After={retry_after or 'non indicato'}.")
+                detail = f"Limite richieste raggiunto; ciclo interrotto. Retry-After={retry_after or 'non indicato'}."
+                print("429: " + detail)
+                _report_poll_status("error", detail, "HTTP 429")
                 return 11
             else:
                 raise
@@ -178,6 +199,7 @@ def main() -> int:
     dry_run = os.getenv("PORTAL_NOTIFY_DRY_RUN", "true").strip().lower() not in {"0", "false", "no"}
     if dry_run:
         print("DRY-RUN: nessun messaggio Telegram inviato e nessuno stato notifiche modificato.")
+        _report_poll_status("ok")
         return 0
 
     if not worker_url or not sync_secret:
@@ -196,8 +218,19 @@ def main() -> int:
     print("Invii:", summary.get("delivered", 0),
           "| duplicati evitati:", summary.get("duplicates", 0),
           "| non inviati:", summary.get("failed", 0))
-    return 0 if not summary.get("failed") else 6
+    if summary.get("failed"):
+        _report_poll_status("error", f"Worker: {summary.get('failed', 0)} notifiche non consegnate.", "INVIO TELEGRAM")
+        return 6
+    _report_poll_status("ok")
+    return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        exit_code = main()
+    except Exception as exc:
+        safe_detail = f"{type(exc).__name__}: {str(exc)[:350]}"
+        print("ERRORE polling CO:", safe_detail)
+        _report_poll_status("error", safe_detail, "ERRORE POLLING")
+        exit_code = 1
+    sys.exit(exit_code)
