@@ -135,8 +135,12 @@ def _fetch_events(session: requests.Session, since: str) -> list[dict]:
                 "page": -1, "size": 999,
             }),
         ):
-            response = session.get(f"{BASE_URL}{path}", params=params, timeout=TIMEOUT)
-            response.raise_for_status()
+            try:
+                response = session.get(f"{BASE_URL}{path}", params=params, timeout=TIMEOUT)
+                response.raise_for_status()
+            except requests.RequestException as exc:
+                setattr(exc, "portal_basin", basin_name)
+                raise
             for row in rows_from(response):
                 event = event_from(kind, basin_id, row)
                 if event:
@@ -184,13 +188,13 @@ def main() -> int:
                 events = _fetch_events(session, since)
             elif status == 403:
                 print("403: accesso negato dal portale. Interrompo il ciclo senza riprovare.")
-                _report_poll_status("error", "Il portale ha negato l'accesso; ciclo interrotto senza nuovi tentativi.", "HTTP 403")
+                _report_poll_status("error", "Il portale ha negato l'accesso; ciclo interrotto senza nuovi tentativi.", "HTTP 403", getattr(exc, "portal_basin", ""))
                 return 10
             elif status == 429:
                 retry_after = exc.response.headers.get("Retry-After") if exc.response is not None else None
                 detail = f"Limite richieste raggiunto; ciclo interrotto. Retry-After={retry_after or 'non indicato'}."
                 print("429: " + detail)
-                _report_poll_status("error", detail, "HTTP 429")
+                _report_poll_status("error", detail, "HTTP 429", getattr(exc, "portal_basin", ""))
                 return 11
             else:
                 raise
@@ -231,6 +235,6 @@ if __name__ == "__main__":
     except Exception as exc:
         safe_detail = f"{type(exc).__name__}: {str(exc)[:350]}"
         print("ERRORE polling CO:", safe_detail)
-        _report_poll_status("error", safe_detail, "ERRORE POLLING")
+        _report_poll_status("error", safe_detail, "ERRORE POLLING", getattr(exc, "portal_basin", ""))
         exit_code = 1
     sys.exit(exit_code)
