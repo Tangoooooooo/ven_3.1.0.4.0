@@ -1790,6 +1790,7 @@ function formatPortalSignal(event, testMode = false) {
     "🕗 <i>Segnalazione</i> del <b>" + dateParts + "</b>" + (timeParts ? " ore <b>" + timeParts + "</b>" : ""),
     "🌐 <b>OSSERVATORIO DEI CITTADINI SULLE PIENE</b>",
     "👤 <i>Richiedente:</i> <b>Cittadino</b>",
+    event.comune ? "🏘️ <i>Comune:</i> <b>" + htmlEscape(event.comune) + "</b>" : "",
     "⚠️ <i>Tipologia segnalazione:</i> <b>" + htmlEscape([event.categoria, event.titolo].filter(Boolean).join(" - ")) + "</b>",
     event.livello ? "🌊 <i>Livello dell'acqua:</i> <b>" + htmlEscape(event.livello) + "</b>" : "",
     event.note ? "📝 <i>Note:</i> <b>" + htmlEscape(event.note) + "</b>" : "",
