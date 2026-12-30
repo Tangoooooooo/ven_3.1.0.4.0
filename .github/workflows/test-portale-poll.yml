@@ -1,6 +1,8 @@
 name: Verifica manuale polling CO (sola lettura)
 
 on:
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -27,6 +29,7 @@ jobs:
       - name: Test parser, coordinate, allegati e paginazione CO
         run: python -m unittest discover -s tests -p 'test_*.py'
       - name: Lettura CO in sola lettura (nessuna chiamata al Worker)
+        if: github.event_name == 'workflow_dispatch'
         env:
           PORTAL_USERNAME: ${{ secrets.PORTAL_USERNAME }}
           PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD }}
