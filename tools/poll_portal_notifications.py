@@ -350,7 +350,7 @@ def main() -> int:
         result = requests.post(
             f"{worker_url}/internal/portal-notifications",
             headers={"Authorization": f"Bearer {sync_secret}", "Content-Type": "application/json"},
-            json={"events": events[offset:offset + 200]}, timeout=TIMEOUT,
+            json={"events": events[offset:offset + 200]}, timeout=(8, 90),
         )
         result.raise_for_status()
         summary = result.json()
