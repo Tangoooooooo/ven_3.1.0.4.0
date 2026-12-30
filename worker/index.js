@@ -1741,6 +1741,24 @@ async function registerWebhook(request, env) {
 
 async function dispatchPortalNotifications(env, events) {
   const users = await listUsers(env);
+  // Geocodifica soltanto segnalazioni nuove per almeno un destinatario.
+  const eligible = new Set();
+  for (const userId of users) {
+    const prefs = await getPrefs(env, userId);
+    const selected = new Set(Array.isArray(prefs.portal_bacini) ? prefs.portal_bacini.map(Number) : []);
+    if (!selected.size) continue;
+    const seen = new Set((await readJson(env, "portal_notified:" + userId, [])).map(String));
+    for (const event of events) {
+      const basinId = Number(event.basin_id), eventId = String(event.event_id || "");
+      if (selected.has(basinId) && PORTAL_BASINS.some((b) => b.id === basinId) && eventId && !seen.has(eventId)) eligible.add(eventId);
+    }
+  }
+  const geocodeBudget = { remaining: 4 };
+  for (const event of events) {
+    if (event.kind === "segnalazione" && eligible.has(String(event.event_id || "")) && !cleanText(event.indirizzo)) {
+      await reverseGeocodePortalSignal(env, event, geocodeBudget);
+    }
+  }
   let delivered = 0, duplicates = 0, skipped = 0, failed = 0;
   for (const userId of users) {
     const prefs = await getPrefs(env, userId);
@@ -1776,6 +1794,69 @@ async function dispatchPortalNotifications(env, events) {
   return { users: users.length, delivered, duplicates, skipped, failed };
 }
 
+async function reverseGeocodePortalSignal(env, event, budget) {
+  if (cleanText(event.indirizzo)) return event;
+  const latitude = Number(event.latitudine), longitude = Number(event.longitudine);
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude) ||
+      latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) return event;
+  const coordinateKey = latitude.toFixed(6) + "," + longitude.toFixed(6);
+  const cacheKey = "portal_geocode_osm:" + coordinateKey;
+  const cached = await readJson(env, cacheKey, null);
+  if (cached && Number(cached.checked_at) > Date.now() - 30 * 24 * 60 * 60 * 1000) {
+    if (cached.address) {
+      event.indirizzo = cached.address;
+      event.indirizzo_source = "openstreetmap";
+    }
+    return event;
+  }
+  if (!budget || budget.remaining <= 0) return event;
+
+  // Nominatim pubblico: per polling ricorrente massimo 4 richieste/minuto.
+  const lastRequest = Number(await readRaw(env, "portal_geocode_osm_last_request") || 0);
+  const waitMs = 15000 - (Date.now() - lastRequest);
+  if (waitMs > 0) await new Promise((resolve) => setTimeout(resolve, waitMs));
+  budget.remaining--;
+  await writeRaw(env, "portal_geocode_osm_last_request", String(Date.now()));
+
+  try {
+    const query = new URL("https://nominatim.openstreetmap.org/reverse");
+    query.searchParams.set("format", "jsonv2");
+    query.searchParams.set("addressdetails", "1");
+    query.searchParams.set("zoom", "18");
+    query.searchParams.set("lat", String(latitude));
+    query.searchParams.set("lon", String(longitude));
+    const response = await fetch(query.toString(), {
+      headers: {
+        "User-Agent": "MonitorIdricoCO/1.0 (+https://github.com/Tangoooooooo/ven_3.1.0.4.0)",
+        "Accept-Language": "it",
+      },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) {
+      console.warn("Reverse geocoding OpenStreetMap non disponibile: HTTP", response.status);
+      return event;
+    }
+    const result = asObject(await response.json());
+    const address = asObject(result.address);
+    const road = cleanText(address.road || address.pedestrian || address.residential ||
+      address.footway || address.path || address.cycleway || address.service);
+    const house = cleanText(address.house_number);
+    const postcode = cleanText(address.postcode);
+    const locality = cleanText(address.city || address.town || address.village ||
+      address.hamlet || address.municipality || address.suburb || event.comune);
+    const street = [road, house].filter(Boolean).join(" ");
+    const resolved = [street, postcode, locality].filter(Boolean).join(", ").slice(0, 300);
+    await writeJson(env, cacheKey, { address: resolved, checked_at: Date.now() });
+    if (resolved) {
+      event.indirizzo = resolved;
+      event.indirizzo_source = "openstreetmap";
+    }
+  } catch (error) {
+    console.warn("Reverse geocoding OpenStreetMap fallito:", error?.name || "errore");
+  }
+  return event;
+}
+
 function formatPortalSignal(event, testMode = false) {
   const dateValue = event.data ? new Date(event.data) : null;
   const dateParts = dateValue && Number.isFinite(dateValue.getTime()) ? new Intl.DateTimeFormat("it-IT", {
@@ -1794,7 +1875,8 @@ function formatPortalSignal(event, testMode = false) {
     "⚠️ <i>Tipologia segnalazione:</i> <b>" + htmlEscape([event.categoria, event.titolo].filter(Boolean).join(" - ")) + "</b>",
     event.livello ? "🌊 <i>Livello dell'acqua:</i> <b>" + htmlEscape(event.livello) + "</b>" : "",
     event.note ? "📝 <i>Note:</i> " + htmlEscape(event.note) : "",
-    event.indirizzo ? "📍 <i>Indirizzo:</i>\n<a href=\"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(event.indirizzo) + "\">" + htmlEscape(event.indirizzo) + "</a>" : "",
+    event.indirizzo ? "📍 <i>" + (event.indirizzo_source === "openstreetmap" ? "Indirizzo indicativo (mappa):" : "Indirizzo:") + "</i>\n<a href=\"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(event.indirizzo) + "\">" + htmlEscape(event.indirizzo) + "</a>" : "",
+    event.indirizzo_source === "openstreetmap" ? "© OpenStreetMap contributors" : "",
     validCoords ? "🧭 <i>Coordinate GPS WGS84 decimali:</i>\n<a href=\"https://www.google.com/maps?q=" + encodeURIComponent(Number(event.latitudine) + "," + Number(event.longitudine)) + "\">" + htmlEscape(Number(event.latitudine).toFixed(7) + ", " + Number(event.longitudine).toFixed(7)) + "</a>" : "",
     ...(event.allegati || []).map((file, index) => (index === 0 ? "📸 <i>Documentazione fotografica:</i> " : "") + "<a href=\"" + htmlEscape(file.url) + "\">" + htmlEscape(file.name) + "</a>"),
   ].filter(Boolean);
@@ -1838,6 +1920,7 @@ async function internal(request, env, url) {
       categoria: cleanText(event.categoria).slice(0, 120), titolo: cleanText(event.titolo).slice(0, 180),
       livello: cleanText(event.livello).slice(0, 80), note: cleanText(event.note).slice(0, 1800),
       indirizzo: cleanText(event.indirizzo).slice(0, 300),
+      indirizzo_source: event.indirizzo_source === "openstreetmap" ? "openstreetmap" : "",
       latitudine: event.latitudine == null ? "" : String(event.latitudine).slice(0, 40),
       longitudine: event.longitudine == null ? "" : String(event.longitudine).slice(0, 40),
       allegati: Array.isArray(event.allegati) ? event.allegati.slice(0, 20).map((a) => {
@@ -1845,6 +1928,7 @@ async function internal(request, env, url) {
         return /^https:\/\//i.test(url) ? { url, name: cleanText(item.name || "Allegato").slice(0, 120) } : null;
       }).filter(Boolean) : [],
     };
+    await reverseGeocodePortalSignal(env, clean, { remaining: 1 });
     const users = await listUsers(env);
     let delivered = 0, failed = 0;
     const message = formatPortalSignal(clean, true);
@@ -1946,6 +2030,7 @@ async function internal(request, env, url) {
       categoria: cleanText(event.categoria).slice(0, 120), titolo: cleanText(event.titolo).slice(0, 180),
       livello: cleanText(event.livello).slice(0, 80), note: cleanText(event.note).slice(0, 1800),
       indirizzo: cleanText(event.indirizzo).slice(0, 300),
+      indirizzo_source: event.indirizzo_source === "openstreetmap" ? "openstreetmap" : "",
       latitudine: event.latitudine === null || event.latitudine === undefined ? "" : String(event.latitudine).slice(0, 40),
       longitudine: event.longitudine === null || event.longitudine === undefined ? "" : String(event.longitudine).slice(0, 40),
       allegati: Array.isArray(event.allegati) ? event.allegati.slice(0, 20).map((a) => {
