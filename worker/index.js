@@ -1866,7 +1866,6 @@ async function internal(request, env, url) {
   if (request.method === "POST" && path === "/internal/portal-notifications") {
     const body = asObject(await request.json());
     const events = Array.isArray(body.events) ? body.events.slice(0, 200) : [];
-    if (!events.length) return jsonResponse({ ok: true, users: 0, delivered: 0, duplicates: 0, skipped: 0, failed: 0 });
     let clean = events.filter((event) => {
       const item = asObject(event);
       return ["segnalazione", "allarme"].includes(item.kind) &&
@@ -1902,6 +1901,9 @@ async function internal(request, env, url) {
       const before = clean.length;
       clean = clean.filter((event) => event.kind !== "allarme" || !baselineIds.has(event.event_id));
       baselineSuppressed = before - clean.length;
+    }
+    if (!clean.length) {
+      return jsonResponse({ ok: true, baseline_suppressed: baselineSuppressed, users: 0, delivered: 0, duplicates: 0, skipped: 0, failed: 0 });
     }
     const result = await dispatchPortalNotifications(env, clean);
     return jsonResponse({ ok: true, baseline_suppressed: baselineSuppressed, ...result });
