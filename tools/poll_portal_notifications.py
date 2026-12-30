@@ -268,6 +268,19 @@ def main() -> int:
     print(f"Eventi validati/validi rilevati (ultimi 30 giorni): {len(events)}")
     dry_run = os.getenv("PORTAL_NOTIFY_DRY_RUN", "true").strip().lower() not in {"0", "false", "no"}
     if dry_run:
+        for kind in ("segnalazione", "allarme"):
+            subset = [event for event in events if event["kind"] == kind]
+            with_date = sum(bool(event.get("data")) for event in subset)
+            with_notes = sum(bool(event.get("note")) for event in subset)
+            with_location = sum(
+                event.get("latitudine") not in (None, "") and event.get("longitudine") not in (None, "")
+                for event in subset
+            )
+            with_attachments = sum(bool(event.get("allegati")) for event in subset)
+            print(
+                f"DRY-RUN {kind}: {len(subset)} eventi; data={with_date}; "
+                f"note={with_notes}; coordinate={with_location}; allegati={with_attachments}"
+            )
         print("DRY-RUN: nessun messaggio Telegram inviato e nessuno stato di salute produzione modificato.")
         return 0
 
