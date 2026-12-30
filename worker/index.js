@@ -1817,11 +1817,18 @@ async function internal(request, env, url) {
     const event = asObject(body.event);
     if (event.kind !== "segnalazione" || !PORTAL_BASINS.some((b) => b.id === Number(event.basin_id)) ||
         typeof event.event_id !== "string" || !event.event_id || event.event_id.length > 180) {
-      for (const id of await listUsers(env)) {
-        try { await sendTelegram(env, id, "🧪 <b>TEST SEGNALAZIONE</b>\nNessuna segnalazione reale validata disponibile negli ultimi 30 giorni. Nessun dato di esempio è stato inviato."); }
-        catch (error) { console.error("Esito test segnalazione non inviato:", error?.message || error); }
+      const users = await listUsers(env);
+      let delivered = 0, failed = 0;
+      for (const id of users) {
+        try {
+          await sendTelegram(env, id, "🧪 <b>TEST SEGNALAZIONE</b>\\nNessuna segnalazione reale validata disponibile negli ultimi 30 giorni. Nessun dato di esempio è stato inviato.");
+          delivered++;
+        } catch (error) {
+          failed++;
+          console.error("Esito test segnalazione non inviato:", error?.message || error);
+        }
       }
-      return jsonResponse({ ok: true, delivered: 0, reason: "no_signal" });
+      return jsonResponse({ ok: true, users: users.length, delivered, failed, reason: "no_signal" });
     }
     const clean = {
       ...event, basin_id: Number(event.basin_id),
