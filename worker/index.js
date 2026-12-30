@@ -1787,14 +1787,13 @@ function formatPortalSignal(event, testMode = false) {
     Number.isFinite(Number(event.latitudine)) && Number.isFinite(Number(event.longitudine));
   const lines = [
     testMode ? "🧪 <b>TEST SEGNALAZIONE REALE — NON È UNA NUOVA ALLERTA</b>" : "",
-    "🕗 <i>Segnalazione</i> del <b>" + dateParts + "</b>" + (timeParts ? " ore <b>" + timeParts + "</b>" : ""),
+    "<i>Segnalazione</i> del <b>" + dateParts + "</b>" + (timeParts ? " ore <b>" + timeParts + "</b>" : ""),
     "🌐 <b>OSSERVATORIO DEI CITTADINI SULLE PIENE</b>",
     "👤 <i>Richiedente:</i> <b>Cittadino</b>",
     event.comune ? "🏘️ <i>Comune:</i> <b>" + htmlEscape(event.comune) + "</b>" : "",
     "⚠️ <i>Tipologia segnalazione:</i> <b>" + htmlEscape([event.categoria, event.titolo].filter(Boolean).join(" - ")) + "</b>",
     event.livello ? "🌊 <i>Livello dell'acqua:</i> <b>" + htmlEscape(event.livello) + "</b>" : "",
     event.note ? "📝 <i>Note:</i> <b>" + htmlEscape(event.note) + "</b>" : "",
-    event.indirizzo ? "📍 <i>Indirizzo:</i> <b>" + htmlEscape(event.indirizzo) + "</b>" : "",
     validCoords ? "🧭 <i>Coordinate GPS WGS84 decimali:</i> <b>" + htmlEscape(Number(event.latitudine).toFixed(7) + ", " + Number(event.longitudine).toFixed(7)) + "</b>\n🗺️ <a href=\"https://www.google.com/maps?q=" + encodeURIComponent(Number(event.latitudine) + "," + Number(event.longitudine)) + "\">Apri posizione su Google Maps</a>" : "",
     ...(event.allegati || []).map((file, index) => (index === 0 ? "📸 <i>Documentazione fotografica:</i> " : "") + "<a href=\"" + htmlEscape(file.url) + "\">" + htmlEscape(file.name) + "</a>"),
   ].filter(Boolean);
