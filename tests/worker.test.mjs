@@ -508,6 +508,7 @@ test("comando admin /testsegnalazione accoda un test reale e lo invia a tutti se
   };
   await tgUpdate(env, privateMessage("947324755", "/autorizza 123456789", 1));
   await tgUpdate(env, privateMessage("947324755", "/autorizza 987654321", 2));
+  telegramCalls.length = 0;
   await tgUpdate(env, privateMessage("123456789", "/testsegnalazione", 3));
   assert.equal(telegramCalls.filter(x => x.url.includes("/sendMessage")).length, 1);
   await tgUpdate(env, privateMessage("947324755", "/testsegnalazione", 4));
