@@ -1383,7 +1383,9 @@ async function regionalList(env, prefs, region) {
           .join("\n")
       : "Soglie personalizzate: nessuna."
   );
-  return lines.join("\n\n");
+  const testBanner = testMode ? lines.shift() : "";
+  const header = lines.splice(0, 2).join("\n");
+  return [testBanner, header, ...lines].filter(Boolean).join("\n\n");
 }
 /* ELABORAZIONE COMANDI TESTUALI */
 async function processText(env, text, prefs) {
