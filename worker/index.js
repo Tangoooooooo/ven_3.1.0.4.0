@@ -1749,9 +1749,14 @@ async function dispatchPortalNotifications(env, events) {
         "<b>🔔 " + kind + " — " + basin.name + "</b>",
         event.data ? "Data: " + htmlEscape(event.data) : "",
         event.comune ? "Comune: " + htmlEscape(event.comune) : "",
-        event.categoria ? "Categoria: " + htmlEscape(event.categoria) : "",
-        event.livello ? "Livello: " + htmlEscape(event.livello) : "",
-        event.descrizione ? htmlEscape(event.descrizione).slice(0, 1800) : "",
+        event.kind === "segnalazione" ? "<i>Tipologia segnalazione:</i> <b>" + htmlEscape([event.categoria, event.titolo].filter(Boolean).join(" - ")) + "</b>" : "",
+        event.data ? "<i>Segnalazione del</i> <b>" + htmlEscape(event.data) + "</b>" : "",
+        event.livello ? "🌊 <i>Livello dell'acqua:</i> <b>" + htmlEscape(event.livello) + "</b>" : "",
+        event.note ? "📝 <i>Note:</i> <b>" + htmlEscape(event.note) + "</b>" : "",
+        event.indirizzo ? "📍 <i>Indirizzo:</i> <b>" + htmlEscape(event.indirizzo) + "</b>" : "",
+        event.latitudine && event.longitudine && Number.isFinite(Number(event.latitudine)) && Number.isFinite(Number(event.longitudine))
+          ? "🧭 <i>Coordinate GPS WGS84 decimali:</i> <b>" + htmlEscape(Number(event.latitudine).toFixed(7) + ", " + Number(event.longitudine).toFixed(7)) + "</b>\n🗺️ <a href=\"https://www.google.com/maps?q=" + encodeURIComponent(Number(event.latitudine) + "," + Number(event.longitudine)) + "\">Apri posizione su Google Maps</a>" : "",
+        ...(event.allegati || []).map((file) => "📸 <a href=\"" + htmlEscape(file.url) + "\">" + htmlEscape(file.name) + "</a>"),
       ].filter(Boolean);
       try {
         await sendTelegram(env, userId, lines.join("\n"));
@@ -1816,8 +1821,17 @@ async function internal(request, env, url) {
     }).map((event) => ({
       kind: event.kind, basin_id: Number(event.basin_id), event_id: event.event_id,
       data: cleanText(event.data).slice(0, 80), comune: cleanText(event.comune).slice(0, 120),
-      categoria: cleanText(event.categoria).slice(0, 120), livello: cleanText(event.livello).slice(0, 80),
-      descrizione: cleanText(event.descrizione).slice(0, 1800),
+      categoria: cleanText(event.categoria).slice(0, 120), titolo: cleanText(event.titolo).slice(0, 180),
+      livello: cleanText(event.livello).slice(0, 80), note: cleanText(event.note).slice(0, 1800),
+      indirizzo: cleanText(event.indirizzo).slice(0, 300),
+      latitudine: event.latitudine === null || event.latitudine === undefined ? "" : String(event.latitudine).slice(0, 40),
+      longitudine: event.longitudine === null || event.longitudine === undefined ? "" : String(event.longitudine).slice(0, 40),
+      allegati: Array.isArray(event.allegati) ? event.allegati.slice(0, 20).map((a) => {
+        const item = asObject(a);
+        const url = cleanText(item.url || item.href || item.downloadUrl || item.fileUrl || (typeof a === "string" ? a : "")).slice(0, 1000);
+        const name = cleanText(item.nome || item.name || item.fileName || "Allegato").slice(0, 120);
+        return /^https:\/\//i.test(url) ? { url, name } : null;
+      }).filter(Boolean) : [],
     }));
     const result = await dispatchPortalNotifications(env, clean);
     return jsonResponse({ ok: true, ...result });
