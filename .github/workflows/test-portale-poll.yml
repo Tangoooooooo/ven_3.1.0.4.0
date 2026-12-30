@@ -8,7 +8,9 @@ on:
     paths:
       - '.github/workflows/test-portale-poll.yml'
       - 'tools/poll_portal_notifications.py'
+      - 'worker/index.js'
       - 'tests/worker.test.mjs'
+      - 'tests/test_portal_poll.py'
 
 permissions:
   contents: read
@@ -31,6 +33,18 @@ jobs:
           node-version: "22"
       - name: Test worker e formattazione notifiche
         run: node --test tests/worker.test.mjs
+      - name: Test parser, coordinate, allegati e paginazione CO
+        run: python -m unittest discover -s tests -p 'test_*.py'
+      - name: Verifica configurazione Worker staging
+        env:
+          WORKER_URL: ${{ secrets.STAGING_CLOUDFLARE_WORKER_URL }}
+          SYNC_SECRET: ${{ secrets.STAGING_CLOUDFLARE_SYNC_SECRET }}
+        run: |
+          if [ -z "$WORKER_URL" ] || [ -z "$SYNC_SECRET" ]; then
+            echo "::warning::Worker staging non configurato: inoltro notifiche e avvisi amministratori non verificabili."
+          else
+            echo "Worker staging configurato."
+          fi
       - name: Legge i sei bacini senza inviare notifiche
         env:
           PORTAL_USERNAME: ${{ secrets.PORTAL_USERNAME }}
