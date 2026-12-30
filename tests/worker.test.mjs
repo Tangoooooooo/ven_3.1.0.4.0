@@ -497,3 +497,52 @@ test("gli allarmi CO vengono inviati agli utenti che hanno selezionato il bacino
   assert.equal(result.duplicates, 1);
   assert.equal(telegramCalls.filter((x) => x.url.includes("/sendMessage")).length, 1);
 });
+
+
+test("comando admin /testsegnalazione accoda un test reale e lo invia a tutti senza deduplicare", async () => {
+  const env = makeEnv();
+  const telegramCalls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    telegramCalls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : {} });
+    return new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
+  };
+  await tgUpdate(env, privateMessage("947324755", "/autorizza 123456789", 1));
+  await tgUpdate(env, privateMessage("947324755", "/autorizza 987654321", 2));
+  await tgUpdate(env, privateMessage("123456789", "/testsegnalazione", 3));
+  assert.equal(telegramCalls.filter(x => x.url.includes("/sendMessage")).length, 1);
+  await tgUpdate(env, privateMessage("947324755", "/testsegnalazione", 4));
+  const pending = JSON.parse(env.rows.get("portal_signal_test_request"));
+  assert.ok(pending.request_id);
+  const event = {
+    event_id: "segnalazione:4:real-123", kind: "segnalazione", basin_id: 4,
+    data: "2026-12-30T10:00:00Z", comune: "Comune reale", categoria: "Idraulica",
+    titolo: "Livello acqua", note: "Dato reale", latitudine: 45.1, longitudine: 11.2,
+    allegati: [{ url: "https://files.example.test/foto.jpg", name: "foto.jpg" }],
+  };
+  const response = await worker.fetch(authRequest(env, "/internal/portal-test-result", "POST", {
+    request_id: pending.request_id, event,
+  }), env);
+  const result = await response.json();
+  assert.equal(result.delivered, 3);
+  assert.equal(result.failed, 0);
+  const sent = telegramCalls.filter(x => x.url.includes("/sendMessage") && String(x.body.text).includes("TEST SEGNALAZIONE REALE"));
+  assert.deepEqual(sent.map(x => String(x.body.chat_id)).sort(), ["123456789", "947324755", "987654321"]);
+  assert.ok(sent.every(x => x.body.text.includes("Comune reale") && x.body.text.includes("foto.jpg")));
+  assert.equal(env.rows.has("portal_notified:947324755"), false);
+  assert.equal(env.rows.has("portal_signal_baseline_v1"), false);
+  assert.equal(JSON.parse(env.rows.get("portal_signal_test_request")), null);
+});
+
+test("comando /testsegnalazione non è disponibile agli utenti non amministratori", async () => {
+  const env = makeEnv();
+  const telegramCalls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    telegramCalls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : {} });
+    return new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
+  };
+  await tgUpdate(env, privateMessage("947324755", "/autorizza 123456789", 1));
+  telegramCalls.length = 0;
+  await tgUpdate(env, privateMessage("123456789", "/testsegnalazione", 2));
+  assert.equal(env.rows.has("portal_signal_test_request"), false);
+  assert.equal(telegramCalls.filter(x => x.url.includes("/sendMessage")).length, 1);
+});
