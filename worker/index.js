@@ -1794,7 +1794,8 @@ function formatPortalSignal(event, testMode = false) {
     "⚠️ <i>Tipologia segnalazione:</i> <b>" + htmlEscape([event.categoria, event.titolo].filter(Boolean).join(" - ")) + "</b>",
     event.livello ? "🌊 <i>Livello dell'acqua:</i> <b>" + htmlEscape(event.livello) + "</b>" : "",
     event.note ? "📝 <i>Note:</i> <b>" + htmlEscape(event.note) + "</b>" : "",
-    validCoords ? "🧭 <i>Coordinate GPS WGS84 decimali:</i> <b>" + htmlEscape(Number(event.latitudine).toFixed(7) + ", " + Number(event.longitudine).toFixed(7)) + "</b>\n🗺️ <a href=\"https://www.google.com/maps?q=" + encodeURIComponent(Number(event.latitudine) + "," + Number(event.longitudine)) + "\">Apri posizione su Google Maps</a>" : "",
+    event.indirizzo ? "📍<i>Indirizzo:</i>\\n<a href=\\"https://www.google.com/maps/search/?api=1&query=\\" + encodeURIComponent(event.indirizzo) + "\\">" + htmlEscape(event.indirizzo) + "</a>" : "",
+    validCoords ? "🧭 <i>Coordinate GPS WGS84 decimali:</i>\\n<a href=\\"https://www.google.com/maps?q=\\" + encodeURIComponent(Number(event.latitudine) + "," + Number(event.longitudine)) + "\\">" + htmlEscape(Number(event.latitudine).toFixed(7) + ", " + Number(event.longitudine).toFixed(7)) + "</a>" : "",
     ...(event.allegati || []).map((file, index) => (index === 0 ? "📸 <i>Documentazione fotografica:</i> " : "") + "<a href=\"" + htmlEscape(file.url) + "\">" + htmlEscape(file.name) + "</a>"),
   ].filter(Boolean);
   return lines.join("\n");
