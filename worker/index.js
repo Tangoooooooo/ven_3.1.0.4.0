@@ -1821,7 +1821,7 @@ async function internal(request, env, url) {
       let delivered = 0, failed = 0;
       for (const id of users) {
         try {
-          await sendTelegram(env, id, "🧪 <b>TEST SEGNALAZIONE</b>\\nNessuna segnalazione reale validata disponibile negli ultimi 30 giorni. Nessun dato di esempio è stato inviato.");
+          await sendTelegram(env, id, "🧪 <b>TEST SEGNALAZIONE</b>\nNessuna segnalazione reale validata disponibile negli ultimi 30 giorni. Nessun dato di esempio è stato inviato.");
           delivered++;
         } catch (error) {
           failed++;
