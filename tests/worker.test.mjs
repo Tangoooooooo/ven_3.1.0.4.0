@@ -328,3 +328,49 @@ test("selezione bacini CO per utente e deduplicazione delle notifiche", async ()
   assert.equal(result.duplicates, 1);
   assert.equal(telegramCalls.filter((x) => x.url.includes("/sendMessage")).length, 1);
 });
+
+
+test("gli allarmi CO vengono inviati agli utenti che hanno selezionato il bacino", async () => {
+  const env = makeEnv();
+  const telegramCalls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    telegramCalls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : {} });
+    return new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
+  };
+
+  await tgUpdate(env, privateMessage("947324755", "/bacini", 90));
+  await tgUpdate(env, {
+    update_id: 91,
+    callback_query: {
+      id: "cb-basin-piave-alert",
+      from: { id: 947324755 },
+      data: "pb:toggle:4",
+      message: { chat: { id: 947324755, type: "private" } },
+    },
+  });
+  telegramCalls.length = 0;
+
+  const alarm = {
+    event_id: "allarme:4:alarm-123",
+    kind: "allarme",
+    basin_id: 4,
+    data: "2026-12-30T00:00:00Z",
+    comune: "Comune test",
+    note: "Allarme idraulico di prova",
+  };
+  let response = await worker.fetch(authRequest(env, "/internal/portal-notifications", "POST", { events: [alarm] }), env);
+  let result = await response.json();
+  assert.equal(result.delivered, 1);
+  assert.equal(result.duplicates, 0);
+  const sent = telegramCalls.filter((x) => x.url.includes("/sendMessage"));
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].body.text, /ALLARME — PIAVE/);
+  assert.match(sent[0].body.text, /Comune test/);
+  assert.match(sent[0].body.text, /Allarme idraulico di prova/);
+
+  response = await worker.fetch(authRequest(env, "/internal/portal-notifications", "POST", { events: [alarm] }), env);
+  result = await response.json();
+  assert.equal(result.delivered, 0);
+  assert.equal(result.duplicates, 1);
+  assert.equal(telegramCalls.filter((x) => x.url.includes("/sendMessage")).length, 1);
+});
