@@ -1745,18 +1745,30 @@ async function dispatchPortalNotifications(env, events) {
       if (seen.has(eventId)) { duplicates++; continue; }
       const basin = PORTAL_BASINS.find((b) => b.id === basinId);
       const kind = event.kind === "allarme" ? "ALLARME" : "SEGNALAZIONE VALIDATA";
-      const lines = [
-        "<b>🔔 " + kind + " — " + basin.name + "</b>",
-        event.data ? "Data: " + htmlEscape(event.data) : "",
-        event.comune ? "Comune: " + htmlEscape(event.comune) : "",
-        event.kind === "segnalazione" ? "<i>Tipologia segnalazione:</i> <b>" + htmlEscape([event.categoria, event.titolo].filter(Boolean).join(" - ")) + "</b>" : "",
-        event.data ? "<i>Segnalazione del</i> <b>" + htmlEscape(event.data) + "</b>" : "",
+      const dateValue = event.data ? new Date(event.data) : null;
+      const dateParts = dateValue && Number.isFinite(dateValue.getTime()) ? new Intl.DateTimeFormat("it-IT", {
+        timeZone: "Europe/Rome", day: "2-digit", month: "2-digit", year: "2-digit"
+      }).format(dateValue) : htmlEscape(event.data || "");
+      const timeParts = dateValue && Number.isFinite(dateValue.getTime()) ? new Intl.DateTimeFormat("it-IT", {
+        timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+      }).format(dateValue) : "";
+      const validCoords = event.latitudine !== "" && event.longitudine !== "" &&
+        Number.isFinite(Number(event.latitudine)) && Number.isFinite(Number(event.longitudine));
+      const lines = event.kind === "segnalazione" ? [
+        "🕗 <i>Segnalazione</i> del <b>" + dateParts + "</b>" + (timeParts ? " ore <b>" + timeParts + "</b>" : ""),
+        "🌐 <b>OSSERVATORIO DEI CITTADINI SULLE PIENE</b>",
+        "👤 <i>Richiedente:</i> <b>Cittadino</b>",
+        "⚠️ <i>Tipologia segnalazione:</i> <b>" + htmlEscape([event.categoria, event.titolo].filter(Boolean).join(" - ")) + "</b>",
         event.livello ? "🌊 <i>Livello dell'acqua:</i> <b>" + htmlEscape(event.livello) + "</b>" : "",
         event.note ? "📝 <i>Note:</i> <b>" + htmlEscape(event.note) + "</b>" : "",
         event.indirizzo ? "📍 <i>Indirizzo:</i> <b>" + htmlEscape(event.indirizzo) + "</b>" : "",
-        event.latitudine && event.longitudine && Number.isFinite(Number(event.latitudine)) && Number.isFinite(Number(event.longitudine))
-          ? "🧭 <i>Coordinate GPS WGS84 decimali:</i> <b>" + htmlEscape(Number(event.latitudine).toFixed(7) + ", " + Number(event.longitudine).toFixed(7)) + "</b>\n🗺️ <a href=\"https://www.google.com/maps?q=" + encodeURIComponent(Number(event.latitudine) + "," + Number(event.longitudine)) + "\">Apri posizione su Google Maps</a>" : "",
-        ...(event.allegati || []).map((file) => "📸 <a href=\"" + htmlEscape(file.url) + "\">" + htmlEscape(file.name) + "</a>"),
+        validCoords ? "🧭 <i>Coordinate GPS WGS84 decimali:</i> <b>" + htmlEscape(Number(event.latitudine).toFixed(7) + ", " + Number(event.longitudine).toFixed(7)) + "</b>\n🗺️ <a href=\"https://www.google.com/maps?q=" + encodeURIComponent(Number(event.latitudine) + "," + Number(event.longitudine)) + "\">Apri posizione su Google Maps</a>" : "",
+        ...(event.allegati || []).map((file, index) => (index === 0 ? "📸 <i>Documentazione fotografica:</i> " : "") + "<a href=\"" + htmlEscape(file.url) + "\">" + htmlEscape(file.name) + "</a>"),
+      ].filter(Boolean) : [
+        "<b>🔔 " + kind + " — " + basin.name + "</b>",
+        event.data ? "Data: " + htmlEscape(event.data) : "",
+        event.comune ? "Comune: " + htmlEscape(event.comune) : "",
+        event.note ? htmlEscape(event.note).slice(0, 1800) : "",
       ].filter(Boolean);
       try {
         await sendTelegram(env, userId, lines.join("\n"));
