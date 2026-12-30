@@ -1708,7 +1708,7 @@ async function handleTelegram(request, env) {
   const rawText = String(message?.text ?? "").trim();
   const text = cleanText(rawText);
   if (!text) return jsonResponse({ ok: true, ignored: true });
-  const replies = adminIds(env).has(id) && /^\/(invia|autorizza|revoca|utenti|testallerta|testordinaria|testordinariatutti|testattenzione|testattenzionetutti|testpreallarme|testpreallarmetutti|testallarme|testallarmetutti|testemergenza|testemergenzatutti)(?:\s|$)/i.test(text)
+  const replies = adminIds(env).has(id) && /^\/(invia|autorizza|revoca|utenti|testallerta|testsegnalazione|testordinaria|testordinariatutti|testattenzione|testattenzionetutti|testpreallarme|testpreallarmetutti|testallarme|testallarmetutti|testemergenza|testemergenzatutti)(?:\s|$)/i.test(text)
     ? [await processAdminCommand(env, rawText, id)] : await processText(env, text, prefs);
 
   if (updateId) prefs.last_update_id = updateId;
@@ -1752,7 +1752,6 @@ async function dispatchPortalNotifications(env, events) {
       if (!selected.has(basinId) || !PORTAL_BASINS.some((b) => b.id === basinId)) { skipped++; continue; }
       if (!eventId || eventId.length > 180) { failed++; continue; }
       if (seen.has(eventId)) { duplicates++; continue; }
-      const basin = PORTAL_BASINS.find((b) => b.id === basinId);
       const basin = PORTAL_BASINS.find((b) => b.id === basinId);
       const lines = event.kind === "segnalazione" ? [formatPortalSignal(event)] : [
         "<b>🔔 ALLARME — " + basin.name + "</b>",
