@@ -247,7 +247,7 @@ def _deliver_pending_signal_test(worker_url: str, sync_secret: str, events: list
         payload = response.json()
         request = payload.get("request") if isinstance(payload, dict) else None
         if not isinstance(request, dict) or not request.get("request_id"):
-            return
+            return None
         signals = [event for event in events if event.get("kind") == "segnalazione"]
         signals.sort(key=lambda event: str(event.get("data") or ""), reverse=True)
         result = requests.post(
@@ -259,6 +259,7 @@ def _deliver_pending_signal_test(worker_url: str, sync_secret: str, events: list
         result.raise_for_status()
         summary = result.json()
         print("Test segnalazione:", summary.get("delivered", 0), "messaggi inviati su", summary.get("users", 0), "utenti.")
+        return signals[0].get("event_id") if signals else None
     except (requests.RequestException, ValueError, AttributeError) as exc:
         print(f"Test segnalazione pendente non completato ({type(exc).__name__}).")
         raise
@@ -318,7 +319,11 @@ def main() -> int:
 
     print(f"Eventi validati/validi rilevati (ultimi 30 giorni): {len(events)}")
     if not dry_run:
-        _deliver_pending_signal_test(worker_url, sync_secret, events)
+        tested_event_id = _deliver_pending_signal_test(worker_url, sync_secret, events)
+        if tested_event_id:
+            # Non inviare lo stesso evento una seconda volta come notifica ordinaria
+            # nello stesso ciclo. La baseline/deduplicazione resta invariata.
+            events = [event for event in events if event.get("event_id") != tested_event_id]
     if dry_run:
         for kind in ("segnalazione", "allarme"):
             subset = [event for event in events if event["kind"] == kind]
