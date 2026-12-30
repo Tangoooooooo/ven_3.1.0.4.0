@@ -1847,7 +1847,12 @@ async function reverseGeocodePortalSignal(env, event, budget) {
     const locality = cleanText(address.city || address.town || address.village ||
       address.hamlet || address.municipality || address.suburb || event.comune);
     const street = [road, house].filter(Boolean).join(" ");
-    const resolved = road ? [street, postcode, locality].filter(Boolean).join(", ").slice(0, 300) : "";
+    const provinceCode = cleanText(address["ISO3166-2-lvl6"] || address["ISO3166-2-lvl5"] || "")
+      .match(/IT-([A-Z]{2})$/i)?.[1]?.toUpperCase() || "";
+    // Se non è mappata una strada, mostra comunque CAP e comune ricavati dalla mappa.
+    const resolved = road
+      ? [street, postcode, locality, provinceCode].filter(Boolean).join(", ").slice(0, 300)
+      : [postcode, locality, provinceCode].filter(Boolean).join(" ").slice(0, 300);
     await writeJson(env, cacheKey, { address: resolved, checked_at: Date.now() });
     if (resolved) {
       event.indirizzo = resolved;
