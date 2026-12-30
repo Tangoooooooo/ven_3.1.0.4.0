@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import Mock
 
-from tools.poll_portal_notifications import attachment_rows, event_from, fetch_rows
+from tools.poll_portal_notifications import attachment_rows, event_from, fetch_rows, _deliver_pending_signal_test
 
 
 class PortalPollTests(unittest.TestCase):
@@ -38,6 +38,43 @@ class PortalPollTests(unittest.TestCase):
         self.assertEqual(session.get.call_count, 2)
         self.assertEqual(session.get.call_args_list[0].kwargs["params"]["page"], 0)
         self.assertEqual(session.get.call_args_list[1].kwargs["params"]["page"], 1)
+
+    def test_pending_signal_test_uses_latest_real_signal_and_dedicated_endpoint(self):
+        import unittest.mock as mock
+        worker_url = "https://worker.example"
+        secret = "sync-secret"
+        request_response = Mock()
+        request_response.json.return_value = {"request": {"request_id": "req-1"}}
+        request_response.raise_for_status.return_value = None
+        result_response = Mock()
+        result_response.json.return_value = {"ok": True, "delivered": 2, "users": 2}
+        result_response.raise_for_status.return_value = None
+        events = [
+            {"event_id": "segnalazione:4:old", "kind": "segnalazione", "data": "2026-12-01"},
+            {"event_id": "allarme:4:alarm", "kind": "allarme", "data": "2026-12-30"},
+            {"event_id": "segnalazione:4:new", "kind": "segnalazione", "data": "2026-12-29"},
+        ]
+        with mock.patch("tools.poll_portal_notifications.requests.get", return_value=request_response) as get, \\
+             mock.patch("tools.poll_portal_notifications.requests.post", return_value=result_response) as post:
+            _deliver_pending_signal_test(worker_url, secret, events)
+        self.assertIn("/internal/portal-test-request", get.call_args.args[0])
+        self.assertIn("/internal/portal-test-result", post.call_args.args[0])
+        self.assertEqual(post.call_args.kwargs["json"]["request_id"], "req-1")
+        self.assertEqual(post.call_args.kwargs["json"]["event"]["event_id"], "segnalazione:4:new")
+        self.assertEqual(post.call_args.kwargs["headers"]["Authorization"], "Bearer sync-secret")
+
+    def test_pending_signal_test_sends_null_when_no_validated_signal_exists(self):
+        import unittest.mock as mock
+        request_response = Mock()
+        request_response.json.return_value = {"request": {"request_id": "req-2"}}
+        request_response.raise_for_status.return_value = None
+        result_response = Mock()
+        result_response.json.return_value = {"ok": True, "delivered": 0}
+        result_response.raise_for_status.return_value = None
+        with mock.patch("tools.poll_portal_notifications.requests.get", return_value=request_response), \\
+             mock.patch("tools.poll_portal_notifications.requests.post", return_value=result_response) as post:
+            _deliver_pending_signal_test("https://worker.example", "secret", [{"kind": "allarme"}])
+        self.assertIsNone(post.call_args.kwargs["json"]["event"])
 
 
 if __name__ == "__main__":
