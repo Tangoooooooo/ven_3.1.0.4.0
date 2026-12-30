@@ -148,8 +148,20 @@ def _save_cached_session(worker_url: str, sync_secret: str, token: str, cookie: 
         )
         response.raise_for_status()
     except (requests.RequestException, ValueError) as exc:
-        status = getattr(getattr(exc, "response", None), "status_code", None)
-        print(f"Avviso: impossibile aggiornare la cache sessione CO ({type(exc).__name__}, HTTP {status or 'n/d'}).")
+        response = getattr(exc, "response", None)
+        status = getattr(response, "status_code", None)
+        # Il Worker restituisce solo un motivo generico/sicuro: non stampare mai token o cookie.
+        reason = ""
+        if response is not None:
+            try:
+                payload = response.json()
+                raw_reason = payload.get("error", "") if isinstance(payload, dict) else ""
+                if isinstance(raw_reason, str):
+                    reason = " ".join(raw_reason.split())[:160]
+            except ValueError:
+                pass
+        suffix = f": {reason}" if reason else ""
+        print(f"Avviso: impossibile aggiornare la cache sessione CO ({type(exc).__name__}, HTTP {status or 'n/d'}){suffix}.")
 
 
 def _report_poll_status(status: str, detail: str = "", code: str = "", basin: str = "") -> None:
