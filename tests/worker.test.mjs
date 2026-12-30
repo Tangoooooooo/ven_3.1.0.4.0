@@ -538,7 +538,7 @@ test("comando admin /testsegnalazione accoda un test reale e lo invia a tutti se
   assert.ok(!message.includes("📝 <i>Note:</i> <b>"));
   assert.ok(message.includes("📍 <i>Indirizzo:</i>\n<a href=\"https://www.google.com/maps/search/?api=1&query="));
   assert.ok(message.includes("🧭 <i>Coordinate GPS WGS84 decimali:</i>\n<a href=\"https://www.google.com/maps?q="));
-  assert.ok(message.includes("\n🌐"));
+  assert.ok(message.includes("\n\n🌐"));
   assert.ok(message.includes("\n\n👤"));
   assert.equal(env.rows.has("portal_notified:947324755"), false);
   assert.equal(env.rows.has("portal_signal_baseline_v1"), false);
