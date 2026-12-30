@@ -34,5 +34,7 @@ jobs:
         env:
           PORTAL_USERNAME: ${{ secrets.PORTAL_USERNAME }}
           PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD }}
+          STAGING_CLOUDFLARE_WORKER_URL: ${{ secrets.STAGING_CLOUDFLARE_WORKER_URL }}
+          STAGING_CLOUDFLARE_SYNC_SECRET: ${{ secrets.STAGING_CLOUDFLARE_SYNC_SECRET }}
           PORTAL_NOTIFY_DRY_RUN: "true"
         run: python tools/poll_portal_notifications.py
