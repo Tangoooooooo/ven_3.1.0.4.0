@@ -1796,6 +1796,8 @@ async function dispatchPortalNotifications(env, events) {
 
 async function reverseGeocodePortalSignal(env, event, budget) {
   if (cleanText(event.indirizzo)) return event;
+  if (event.latitudine === null || event.latitudine === undefined || String(event.latitudine).trim() === "" ||
+      event.longitudine === null || event.longitudine === undefined || String(event.longitudine).trim() === "") return event;
   const latitude = Number(event.latitudine), longitude = Number(event.longitudine);
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude) ||
       latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) return event;
@@ -1845,7 +1847,7 @@ async function reverseGeocodePortalSignal(env, event, budget) {
     const locality = cleanText(address.city || address.town || address.village ||
       address.hamlet || address.municipality || address.suburb || event.comune);
     const street = [road, house].filter(Boolean).join(" ");
-    const resolved = [street, postcode, locality].filter(Boolean).join(", ").slice(0, 300);
+    const resolved = road ? [street, postcode, locality].filter(Boolean).join(", ").slice(0, 300) : "";
     await writeJson(env, cacheKey, { address: resolved, checked_at: Date.now() });
     if (resolved) {
       event.indirizzo = resolved;
