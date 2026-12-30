@@ -77,7 +77,7 @@ jobs:
       - name: Installa requests
         run: python -m pip install requests
 
-      - name: Test Worker e formattazione notifiche
+      - name: Imposta Node.js per i test Worker
         uses: actions/setup-node@v4
         with:
           node-version: '22'
