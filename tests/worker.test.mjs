@@ -324,7 +324,7 @@ test("selezione bacini CO per utente e deduplicazione delle notifiche", async ()
   assert.equal(result.duplicates, 0);
   assert.equal(telegramCalls.filter((x) => x.url.includes("/sendMessage")).length, 1);
   const sentText = telegramCalls.find((x) => x.url.includes("/sendMessage")).body.text;
-  assert.match(sentText, /0\\.0000000, 0\\.0000000/);
+  assert.match(sentText, /0[.]0000000, 0[.]0000000/);
   assert.match(sentText, /foto\.jpg/);
   assert.match(sentText, /google\.com\/maps/);
 
