@@ -2,21 +2,26 @@ name: Controllo Idrometri Veneto e FVG
 
 on:
   schedule:
-    # Pianificazione ri-registrata: ogni 15 minuti ai minuti 7, 22, 37 e 52 (UTC).
+    # Idrometri: ogni 15 minuti ai minuti 7, 22, 37 e 52 (UTC).
     - cron: '7,22,37,52 * * * *'
+    # Segnalazioni CO: ogni 10 minuti (UTC), gestite da un job indipendente.
+    - cron: '*/10 * * * *'
   workflow_dispatch:
 
-concurrency:
-  group: monitor-idrico-single-run
-  cancel-in-progress: false
-
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   run-bot:
+    # Mantiene la cadenza originale degli idrometri; il dispatch manuale resta disponibile.
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '7,22,37,52 * * * *')
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: monitor-idrico-single-run
+      cancel-in-progress: false
     steps:
       - name: Scarica repository
         uses: actions/checkout@v7.0.1
@@ -49,3 +54,45 @@ jobs:
           git config --local user.name "GitHub Action"
           git add stato.json preferenze.json
           git diff --staged --quiet || (git commit -m "Aggiorna stato e preferenze [skip ci]" && git pull --rebase origin main && git push)
+
+  polling-co:
+    # Il polling CO usa lo stesso scheduler GitHub, ma non dipende dal job idrometri.
+    if: github.event_name == 'schedule' && github.event.schedule == '*/10 * * * *' && vars.CO_POLLING_ENABLED == 'attiva-CO-10m-2026-12-30'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    concurrency:
+      group: monitor-idrico-co-polling
+      cancel-in-progress: false
+    steps:
+      - name: Scarica repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Imposta Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.11'
+
+      - name: Installa requests
+        run: python -m pip install requests
+
+      - name: Test Worker e formattazione notifiche
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Esegui test Worker
+        run: node --test tests/worker.test.mjs
+
+      - name: Esegui test parser CO
+        run: python -m unittest discover -s tests -p 'test_*.py'
+
+      - name: Polling CO e invio notifiche
+        env:
+          PORTAL_USERNAME: ${{ secrets.PORTAL_USERNAME }}
+          PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD }}
+          CLOUDFLARE_WORKER_URL: ${{ secrets.CLOUDFLARE_WORKER_URL }}
+          CLOUDFLARE_SYNC_SECRET: ${{ secrets.CLOUDFLARE_SYNC_SECRET }}
+          PORTAL_NOTIFY_DRY_RUN: 'false'
+        run: python tools/poll_portal_notifications.py
