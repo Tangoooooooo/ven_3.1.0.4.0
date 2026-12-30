@@ -1798,7 +1798,9 @@ function formatPortalSignal(event, testMode = false) {
     validCoords ? "🧭 <i>Coordinate GPS WGS84 decimali:</i>\n<a href=\"https://www.google.com/maps?q=" + encodeURIComponent(Number(event.latitudine) + "," + Number(event.longitudine)) + "\">" + htmlEscape(Number(event.latitudine).toFixed(7) + ", " + Number(event.longitudine).toFixed(7)) + "</a>" : "",
     ...(event.allegati || []).map((file, index) => (index === 0 ? "📸 <i>Documentazione fotografica:</i> " : "") + "<a href=\"" + htmlEscape(file.url) + "\">" + htmlEscape(file.name) + "</a>"),
   ].filter(Boolean);
-  return lines.join("\n\n");
+  const testBanner = testMode ? lines.shift() : "";
+  const header = lines.splice(0, 2).join("\n");
+  return [testBanner, header, ...lines].filter(Boolean).join("\n\n");
 }
 async function internal(request, env, url) {
   if (!await requireSyncAuth(request, env)) return jsonResponse({ ok: false, error: "Non autorizzato" }, 401);
