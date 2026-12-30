@@ -1,0 +1,37 @@
+name: Verifica manuale polling CO (sola lettura)
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  polling:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Installa requests
+        run: python -m pip install requests
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test Worker e formattazione notifiche
+        run: node --test tests/worker.test.mjs
+      - name: Test parser, coordinate, allegati e paginazione CO
+        run: python -m unittest discover -s tests -p 'test_*.py'
+      - name: Lettura CO in sola lettura (nessuna chiamata al Worker)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          PORTAL_USERNAME: ${{ secrets.PORTAL_USERNAME }}
+          PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD }}
+          PORTAL_NOTIFY_DRY_RUN: "true"
+        run: python tools/poll_portal_notifications.py

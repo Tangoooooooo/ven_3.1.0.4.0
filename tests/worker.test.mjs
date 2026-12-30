@@ -244,21 +244,21 @@ test("le stazioni DAO sono integrate nelle sezioni dei rispettivi corsi d'acqua"
     return new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
   };
   const stations = [
-    ["DAO_417", "Fossalta di Portogruaro", "LUGUNANA"], ["DAO_418", "Pramaggiore", "LONCON"],
+    ["DAO_417", "Fossalta di Portogruaro", "LUGUGNANA"], ["DAO_418", "Pramaggiore", "LONCON"],
     ["DAO_1154", "Brenta a Campo San Martino", "BRENTA"], ["DAO_1155", "Cismon a Fonzaso", "CISMON"],
     ["DAO_1156", "Piave a Cortellazzo", "PIAVE"], ["DAO_1159", "Piave a Ponte dei Granatieri", "PIAVE"],
     ["DAO_1161", "Tesina a Lupia", "TESINA"], ["DAO_1167", "Cismon a Cismon del Grappa", "CISMON"],
     ["DAO_1169", "Leogra a Schio-Liviera", "LEOGRA"], ["DAO_1171", "Orolo a Motta", "OROLO"],
     ["DAO_1173", "Valgadena a Valstagna", "VALGADENA"], ["DAO_1217", "Bacchiglione a Ponte 4 Martiri", "BACCHIGLIONE"],
     ["DAO_9241", "Cavrato", "CAVRATO"], ["DAO_9244", "Volta di Latisana", "TAGLIAMENTO"],
-    ["DAO_10148", "Prognetto Lena a Pescantina", "PROGNETTO LENA"], ["DAO_10149", "Progno a Grezzana", "PROGNO"],
-    ["DAO_10150", "Progno a Mezzane di Sotto", "PROGNO"], ["DAO_10151", "Progno a Negrar di Verona", "PROGNO"],
-    ["DAO_10153", "Tasso a Caprino Veronese", "TASSO"], ["DAO_10155", "Progno d'Illasi a Tregnago", "PROGNO"],
+    ["DAO_10148", "Prognetto Lena a Pescantina", "PROGNETTO LENA"], ["DAO_10149", "Progno a Grezzana", "PROGNO DI VALPANTENA"],
+    ["DAO_10150", "Progno a Mezzane di Sotto", "PROGNO DI MEZZANE"], ["DAO_10151", "Progno a Negrar di Verona", "PROGNO DI NEGRAR"],
+    ["DAO_10153", "Tasso a Caprino Veronese", "TASSO"], ["DAO_10155", "Progno d'Illasi a Tregnago", "ILLASI"],
     ["DAO_10157", "Chiampo ad Arzignano", "CHIAMPO"], ["DAO_10159", "Tasso a Cavaion Veronese", "TASSO"],
     ["DAO_10162", "Alpone a Montecchia di Crosara", "ALPONE"], ["DAO_10172", "Fratta a Zimella", "FRATTA"],
     ["DAO_10174", "Collettore Zerpano a Veronella", "ZERPANO"], ["DAO_10222", "Canale SAVA a Ronco all'Adige", "SAVA"],
     ["DAO_10224", "Bacchiglione a Pontelongo", "BACCHIGLIONE"], ["DAO_10225", "Muson dei Sassi a Loreggia", "MUSON DEI SASSI"],
-    ["DAO_10307", "Progno a San Pietro in Cariano", "PROGNO"], ["DAO_10367", "Adige a Ponte S.Pancrazio", "ADIGE"]
+    ["DAO_10307", "Progno a San Pietro in Cariano", "PROGNO DI FUMANE"], ["DAO_10367", "Adige a Ponte S.Pancrazio", "ADIGE"]
   ];
   const state = {};
   for (const [id, nome] of stations) state[id] = { nome, val: 0.5, ora: "28/12/26 19:00", sensore: "Livello idrometrico" };
@@ -283,4 +283,173 @@ test("le stazioni DAO sono integrate nelle sezioni dei rispettivi corsi d'acqua"
     assert.ok(joined.includes(name), id + " non visualizzata");
     assert.ok(joined.includes("(" + river + ")"), id + " non associata a " + river);
   }
+});
+
+
+test("selezione bacini CO per utente e deduplicazione delle notifiche", async () => {
+  const env = makeEnv();
+  const telegramCalls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    telegramCalls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : {} });
+    return new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
+  };
+
+  await tgUpdate(env, privateMessage("947324755", "/bacini", 80));
+  const menu = telegramCalls.filter((x) => x.body.reply_markup).at(-1);
+  assert.ok(menu);
+  assert.equal(menu.body.reply_markup.inline_keyboard.length, 7);
+  await tgUpdate(env, {
+    update_id: 81,
+    callback_query: {
+      id: "cb-basin-piave",
+      from: { id: 947324755 },
+      data: "pb:toggle:4",
+      message: { chat: { id: 947324755, type: "private" } },
+    },
+  });
+  assert.deepEqual(JSON.parse(env.rows.get("user_prefs:947324755")).portal_bacini, [4]);
+  // Isola le chiamate Telegram della notifica da quelle del menu /bacini.
+  telegramCalls.length = 0;
+
+  const event = {
+    event_id: "segnalazione:4:987", kind: "segnalazione", basin_id: 4,
+    data: "2026-12-30", comune: "Comune test", categoria: "Livello acqua",
+    livello: "alto", descrizione: "Segnalazione di prova",
+    latitudine: 0, longitudine: 0,
+    allegati: [{ url: "https://files.example.test/foto.jpg", name: "foto.jpg" }],
+  };
+  let response = await worker.fetch(authRequest(env, "/internal/portal-notifications", "POST", { events: [event] }), env);
+  let result = await response.json();
+  assert.equal(result.delivered, 1);
+  assert.equal(result.duplicates, 0);
+  assert.equal(telegramCalls.filter((x) => x.url.includes("/sendMessage")).length, 1);
+  const sentText = telegramCalls.find((x) => x.url.includes("/sendMessage")).body.text;
+  assert.match(sentText, /0[.]0000000, 0[.]0000000/);
+  assert.match(sentText, /foto\.jpg/);
+  assert.match(sentText, /google\.com\/maps/);
+
+  response = await worker.fetch(authRequest(env, "/internal/portal-notifications", "POST", { events: [event] }), env);
+  result = await response.json();
+  assert.equal(result.delivered, 0);
+  assert.equal(result.duplicates, 1);
+  assert.equal(telegramCalls.filter((x) => x.url.includes("/sendMessage")).length, 1);
+});
+
+
+
+
+test("gli avvisi amministratore segnalano interruzione e ripristino del polling CO", async () => {
+  const env = makeEnv();
+  const telegramCalls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    telegramCalls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : {} });
+    return new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
+  };
+  let response = await worker.fetch(authRequest(env, "/internal/portal-poll-status", "POST", {
+    status: "error", code: "HTTP 429", basin: "PIAVE", detail: "Limite richieste raggiunto",
+  }), env);
+  assert.equal((await response.json()).notified, true);
+  response = await worker.fetch(authRequest(env, "/internal/portal-poll-status", "POST", {
+    status: "error", code: "HTTP 429", basin: "PIAVE", detail: "Ancora in errore",
+  }), env);
+  assert.equal((await response.json()).notified, false);
+  response = await worker.fetch(authRequest(env, "/internal/portal-poll-status", "POST", { status: "ok" }), env);
+  assert.equal((await response.json()).recovered, true);
+  const messages = telegramCalls.filter((x) => x.url.includes("/sendMessage"));
+  assert.equal(messages.length, 2);
+  assert.match(messages[0].body.text, /Polling Osservatorio CO interrotto/);
+  assert.match(messages[1].body.text, /Polling Osservatorio CO ripristinato/);
+});
+
+test("il primo polling CO senza allarmi inizializza la baseline senza sopprimere allarmi futuri", async () => {
+  const env = makeEnv();
+  const telegramCalls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    telegramCalls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : {} });
+    return new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
+  };
+
+  let response = await worker.fetch(authRequest(env, "/internal/portal-notifications", "POST", { events: [] }), env);
+  assert.equal((await response.json()).delivered, 0);
+  assert.ok(env.rows.has("portal_alarm_baseline_v1"));
+
+  await tgUpdate(env, privateMessage("947324755", "/bacini", 110));
+  await tgUpdate(env, {
+    update_id: 111,
+    callback_query: {
+      id: "cb-basin-piave-new-alert",
+      from: { id: 947324755 },
+      data: "pb:toggle:4",
+      message: { chat: { id: 947324755, type: "private" } },
+    },
+  });
+  telegramCalls.length = 0;
+  const alarm = {
+    event_id: "allarme:4:alarm-new-after-empty-baseline",
+    kind: "allarme", basin_id: 4, data: "2026-12-30T00:00:00Z",
+    comune: "Comune test", note: "Nuovo allarme",
+  };
+  response = await worker.fetch(authRequest(env, "/internal/portal-notifications", "POST", { events: [alarm] }), env);
+  const result = await response.json();
+  assert.equal(result.delivered, 1);
+  assert.match(telegramCalls.find((x) => x.url.includes("/sendMessage")).body.text, /ALLARME — PIAVE/);
+});
+
+test("gli allarmi CO vengono inviati agli utenti che hanno selezionato il bacino", async () => {
+  const env = makeEnv();
+  const telegramCalls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    telegramCalls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : {} });
+    return new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
+  };
+
+  await tgUpdate(env, privateMessage("947324755", "/bacini", 90));
+  await tgUpdate(env, {
+    update_id: 91,
+    callback_query: {
+      id: "cb-basin-piave-alert",
+      from: { id: 947324755 },
+      data: "pb:toggle:4",
+      message: { chat: { id: 947324755, type: "private" } },
+    },
+  });
+  telegramCalls.length = 0;
+
+  const oldAlarm = {
+    event_id: "allarme:4:alarm-old",
+    kind: "allarme",
+    basin_id: 4,
+    data: "2026-12-29T00:00:00Z",
+    comune: "Comune test",
+    note: "Allarme preesistente",
+  };
+  // Il primo ciclo registra gli allarmi già presenti senza notificarli.
+  let response = await worker.fetch(authRequest(env, "/internal/portal-notifications", "POST", { events: [oldAlarm] }), env);
+  let result = await response.json();
+  assert.equal(result.baseline_suppressed, 1);
+  assert.equal(result.delivered, 0);
+
+  const alarm = {
+    event_id: "allarme:4:alarm-123",
+    kind: "allarme",
+    basin_id: 4,
+    data: "2026-12-30T00:00:00Z",
+    comune: "Comune test",
+    note: "Allarme idraulico di prova",
+  };
+  response = await worker.fetch(authRequest(env, "/internal/portal-notifications", "POST", { events: [alarm] }), env);
+  result = await response.json();
+  assert.equal(result.delivered, 1);
+  assert.equal(result.duplicates, 0);
+  const sent = telegramCalls.filter((x) => x.url.includes("/sendMessage"));
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].body.text, /ALLARME — PIAVE/);
+  assert.match(sent[0].body.text, /Comune test/);
+  assert.match(sent[0].body.text, /Allarme idraulico di prova/);
+
+  response = await worker.fetch(authRequest(env, "/internal/portal-notifications", "POST", { events: [alarm] }), env);
+  result = await response.json();
+  assert.equal(result.delivered, 0);
+  assert.equal(result.duplicates, 1);
+  assert.equal(telegramCalls.filter((x) => x.url.includes("/sendMessage")).length, 1);
 });
