@@ -5,8 +5,9 @@
  * Riutilizza bot_data(key, value, updated_at); non modifica il webhook da solo.
  */
 const INITIAL_ADMIN_ID = "947324755";
-const USER_PREF_KEYS = new Set(["filtri", "monitor_nessuna", "soglie_manuali", "pending_cmd", "pending_staz", "last_update_id"]);
-const DEFAULT_PREFS = { filtri: [], monitor_nessuna: false, soglie_manuali: {}, pending_cmd: "", pending_staz: "", last_update_id: 0 };
+const USER_PREF_KEYS = new Set(["filtri", "monitor_nessuna", "soglie_manuali", "portal_bacini", "pending_cmd", "pending_staz", "last_update_id"]);
+const DEFAULT_PREFS = { filtri: [], monitor_nessuna: false, soglie_manuali: {}, portal_bacini: [], pending_cmd: "", pending_staz: "", last_update_id: 0 };
+const PORTAL_BASINS = [{ id: 5, name: "ADIGE" }, { id: 6, name: "BRENTA" }, { id: 9, name: "LEMENE" }, { id: 3, name: "LIVENZA" }, { id: 4, name: "PIAVE" }, { id: 8, name: "TAGLIAMENTO" }];
 
 const REGION_META = {
   VEN: { label: "Protezione civile Regione del Veneto" },
@@ -633,6 +634,7 @@ async function savePrefs(env, id, prefs) {
   const safe = {
     filtri: Array.isArray(prefs.filtri) ? prefs.filtri.map(cleanText).filter(Boolean).slice(0, 200) : [],
     soglie_manuali: asObject(prefs.soglie_manuali),
+    portal_bacini: Array.isArray(prefs.portal_bacini) ? [...new Set(prefs.portal_bacini.map(Number).filter((id) => PORTAL_BASINS.some((basin) => basin.id === id)))].sort((a, b) => a - b) : [],
     pending_cmd: String(prefs.pending_cmd || "").slice(0, 40),
     pending_staz: String(prefs.pending_staz || "").slice(0, 200),
     last_update_id: Math.max(0, Number(prefs.last_update_id) || 0),
@@ -822,6 +824,7 @@ function thresholdText(value) {
 
 function helpText() {
   return "<b>Comandi disponibili</b>\n" +
+    "/bacini — scegli i bacini per segnalazioni e allarmi CO\n" +
     "/aggiungi — naviga per regione, categoria e corso d'acqua\n" +
     "/rimuovi — rimuove un filtro attivo\n" +
     "/soglia — imposta S1, S2, S3, S4 e S0 (rientro) per stazione\n" +
@@ -1096,7 +1099,30 @@ async function stationListMenu(mode, region, catIdx, subIdx, page) {
     reply_markup: { inline_keyboard: rows }
   };
 }
+function portalBasinMenu(prefs) {
+  const selected = new Set(Array.isArray(prefs.portal_bacini) ? prefs.portal_bacini.map(Number) : []);
+  const rows = PORTAL_BASINS.map((basin) => [{
+    text: (selected.has(basin.id) ? "☑️ " : "⬜ ") + basin.name,
+    callback_data: "pb:toggle:" + basin.id
+  }]);
+  rows.push([{ text: "✅ Fine", callback_data: "pb:done" }]);
+  return {
+    text: "<b>🔔 Notifiche CO — scelta bacini</b>\nSeleziona o deseleziona i bacini. Riceverai segnalazioni validate e allarmi soltanto per quelli selezionati.\n\nAttivi: " + (selected.size ? PORTAL_BASINS.filter((b) => selected.has(b.id)).map((b) => b.name).join(", ") : "nessuno"),
+    reply_markup: { inline_keyboard: rows }
+  };
+}
+
 async function menuCallback(env, data, prefs) {
+  if (data === "pb:done") return { text: "Preferenze bacini salvate.", reply_markup: null };
+  const portalToggle = /^pb:toggle:(\d+)$/.exec(data);
+  if (portalToggle) {
+    const basinId = Number(portalToggle[1]);
+    if (!PORTAL_BASINS.some((b) => b.id === basinId)) return { text: "Bacino non riconosciuto.", reply_markup: null };
+    const selected = new Set(Array.isArray(prefs.portal_bacini) ? prefs.portal_bacini.map(Number) : []);
+    if (selected.has(basinId)) selected.delete(basinId); else selected.add(basinId);
+    prefs.portal_bacini = [...selected].sort((a, b) => a - b);
+    return portalBasinMenu(prefs);
+  }
   if (data === "menucancel") {
     prefs.pending_cmd = "";
     prefs.pending_staz = "";
@@ -1431,6 +1457,10 @@ async function processText(env, text, prefs) {
     prefs.pending_cmd = "";
     prefs.pending_staz = "";
     replies.push(helpText());
+  } else if (command === "/bacini") {
+    pending = "";
+    prefs.pending_cmd = "";
+    replies.push(portalBasinMenu(prefs));
   } else if (command === "/aggiungi") {
     if (!argument) {
       pending = "";
@@ -1698,9 +1728,84 @@ async function registerWebhook(request, env) {
   return jsonResponse({ ok: true, webhook_url: webhookUrl });
 }
 
+async function dispatchPortalNotifications(env, events) {
+  const users = await listUsers(env);
+  let delivered = 0, duplicates = 0, skipped = 0, failed = 0;
+  for (const userId of users) {
+    const prefs = await getPrefs(env, userId);
+    const selected = new Set(Array.isArray(prefs.portal_bacini) ? prefs.portal_bacini.map(Number) : []);
+    if (!selected.size) { skipped += events.length; continue; }
+    const key = "portal_notified:" + userId;
+    const seen = new Set((await readJson(env, key, [])).map(String));
+    let changed = false;
+    for (const event of events) {
+      const basinId = Number(event.basin_id), eventId = String(event.event_id || "");
+      if (!selected.has(basinId) || !PORTAL_BASINS.some((b) => b.id === basinId)) { skipped++; continue; }
+      if (!eventId || eventId.length > 180) { failed++; continue; }
+      if (seen.has(eventId)) { duplicates++; continue; }
+      const basin = PORTAL_BASINS.find((b) => b.id === basinId);
+      const kind = event.kind === "allarme" ? "ALLARME" : "SEGNALAZIONE VALIDATA";
+      const dateValue = event.data ? new Date(event.data) : null;
+      const dateParts = dateValue && Number.isFinite(dateValue.getTime()) ? new Intl.DateTimeFormat("it-IT", {
+        timeZone: "Europe/Rome", day: "2-digit", month: "2-digit", year: "2-digit"
+      }).format(dateValue) : htmlEscape(event.data || "");
+      const timeParts = dateValue && Number.isFinite(dateValue.getTime()) ? new Intl.DateTimeFormat("it-IT", {
+        timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+      }).format(dateValue) : "";
+      const validCoords = event.latitudine !== "" && event.longitudine !== "" &&
+        Number.isFinite(Number(event.latitudine)) && Number.isFinite(Number(event.longitudine));
+      const lines = event.kind === "segnalazione" ? [
+        "🕗 <i>Segnalazione</i> del <b>" + dateParts + "</b>" + (timeParts ? " ore <b>" + timeParts + "</b>" : ""),
+        "🌐 <b>OSSERVATORIO DEI CITTADINI SULLE PIENE</b>",
+        "👤 <i>Richiedente:</i> <b>Cittadino</b>",
+        "⚠️ <i>Tipologia segnalazione:</i> <b>" + htmlEscape([event.categoria, event.titolo].filter(Boolean).join(" - ")) + "</b>",
+        event.livello ? "🌊 <i>Livello dell'acqua:</i> <b>" + htmlEscape(event.livello) + "</b>" : "",
+        event.note ? "📝 <i>Note:</i> <b>" + htmlEscape(event.note) + "</b>" : "",
+        event.indirizzo ? "📍 <i>Indirizzo:</i> <b>" + htmlEscape(event.indirizzo) + "</b>" : "",
+        validCoords ? "🧭 <i>Coordinate GPS WGS84 decimali:</i> <b>" + htmlEscape(Number(event.latitudine).toFixed(7) + ", " + Number(event.longitudine).toFixed(7)) + "</b>\n🗺️ <a href=\"https://www.google.com/maps?q=" + encodeURIComponent(Number(event.latitudine) + "," + Number(event.longitudine)) + "\">Apri posizione su Google Maps</a>" : "",
+        ...(event.allegati || []).map((file, index) => (index === 0 ? "📸 <i>Documentazione fotografica:</i> " : "") + "<a href=\"" + htmlEscape(file.url) + "\">" + htmlEscape(file.name) + "</a>"),
+      ].filter(Boolean) : [
+        "<b>🔔 " + kind + " — " + basin.name + "</b>",
+        event.data ? "Data: " + htmlEscape(event.data) : "",
+        event.comune ? "Comune: " + htmlEscape(event.comune) : "",
+        event.note ? htmlEscape(event.note).slice(0, 1800) : "",
+      ].filter(Boolean);
+      try {
+        await sendTelegram(env, userId, lines.join("\n"));
+        seen.add(eventId);
+        changed = true;
+        delivered++;
+      } catch (error) {
+        failed++;
+        console.error("Notifica CO non inviata a un utente:", error?.message || error);
+      }
+    }
+    if (changed) await writeJson(env, key, [...seen].slice(-5000));
+  }
+  return { users: users.length, delivered, duplicates, skipped, failed };
+}
+
 async function internal(request, env, url) {
   if (!await requireSyncAuth(request, env)) return jsonResponse({ ok: false, error: "Non autorizzato" }, 401);
   const path = url.pathname;
+
+  if (request.method === "GET" && path === "/internal/portal-session") {
+    const raw = await readRaw(env, "portal_api_session");
+    let session = null;
+    try { session = raw ? JSON.parse(raw) : null; } catch { session = null; }
+    return jsonResponse({ ok: true, session });
+  }
+  if (request.method === "POST" && path === "/internal/portal-session") {
+    const body = asObject(await request.json());
+    const token = typeof body.token === "string" ? body.token.trim() : "";
+    const cookie = typeof body.cookie === "string" ? body.cookie.trim() : "";
+    if (!token || token.length > 8192 || /[\\r\\n]/.test(token) ||
+        !cookie || cookie.length > 4096 || /[\\r\\n;]/.test(cookie)) {
+      return jsonResponse({ ok: false, error: "Sessione portale non valida" }, 400);
+    }
+    await writeRaw(env, "portal_api_session", JSON.stringify({ token, cookie, saved_at: Date.now() }));
+    return jsonResponse({ ok: true });
+  }
 
   if (request.method === "GET" && path === "/internal/dao-token") {
     const token = await readRaw(env, "dao_api_token");
@@ -1714,6 +1819,94 @@ async function internal(request, env, url) {
     }
     await writeRaw(env, "dao_api_token", token);
     return jsonResponse({ ok: true });
+  }
+
+  if (request.method === "POST" && path === "/internal/portal-poll-status") {
+    const body = asObject(await request.json());
+    const status = body.status === "error" ? "error" : body.status === "ok" ? "ok" : "";
+    if (!status) return jsonResponse({ ok: false, error: "Stato non valido" }, 400);
+    const key = "portal_poll_health";
+    const previous = await readJson(env, key, { status: "unknown" });
+    if (status === "error") {
+      const detail = cleanText(body.detail || "Errore non specificato").slice(0, 500);
+      const basin = cleanText(body.basin || "").slice(0, 80);
+      const code = cleanText(body.code || "").slice(0, 40);
+      await writeJson(env, key, { status, detail, basin, code, updated_at: Date.now() });
+      if (previous.status !== "error") {
+        const message = [
+          "⚠️ <b>Polling Osservatorio CO interrotto</b>",
+          code ? "<b>Errore:</b> " + htmlEscape(code) : "",
+          basin ? "<b>Bacino:</b> " + htmlEscape(basin) : "",
+          "<b>Dettaglio:</b> " + htmlEscape(detail),
+          "<b>Ora:</b> " + new Date().toLocaleString("it-IT", { timeZone: "Europe/Rome" }),
+          "Le normali notifiche CO restano sospese fino al ripristino."
+        ].filter(Boolean).join("\n");
+        for (const id of adminIds(env)) {
+          try { await sendTelegram(env, id, message); }
+          catch (error) { console.error("Avviso polling non inviato:", error?.message || error); }
+        }
+      }
+      return jsonResponse({ ok: true, notified: previous.status !== "error" });
+    }
+    await writeJson(env, key, { status: "ok", updated_at: Date.now() });
+    if (previous.status === "error") {
+      const message = [
+        "✅ <b>Polling Osservatorio CO ripristinato</b>",
+        "<b>Ora:</b> " + new Date().toLocaleString("it-IT", { timeZone: "Europe/Rome" }),
+        "Il controllo è tornato operativo."
+      ].join("\n");
+      for (const id of adminIds(env)) {
+        try { await sendTelegram(env, id, message); }
+        catch (error) { console.error("Avviso ripristino non inviato:", error?.message || error); }
+      }
+    }
+    return jsonResponse({ ok: true, recovered: previous.status === "error" });
+  }
+
+  if (request.method === "POST" && path === "/internal/portal-notifications") {
+    const body = asObject(await request.json());
+    const events = Array.isArray(body.events) ? body.events.slice(0, 200) : [];
+    let clean = events.filter((event) => {
+      const item = asObject(event);
+      return ["segnalazione", "allarme"].includes(item.kind) &&
+        PORTAL_BASINS.some((basin) => basin.id === Number(item.basin_id)) &&
+        typeof item.event_id === "string" && item.event_id.length > 0 && item.event_id.length <= 180;
+    }).map((event) => ({
+      kind: event.kind, basin_id: Number(event.basin_id), event_id: event.event_id,
+      data: cleanText(event.data).slice(0, 80), comune: cleanText(event.comune).slice(0, 120),
+      categoria: cleanText(event.categoria).slice(0, 120), titolo: cleanText(event.titolo).slice(0, 180),
+      livello: cleanText(event.livello).slice(0, 80), note: cleanText(event.note).slice(0, 1800),
+      indirizzo: cleanText(event.indirizzo).slice(0, 300),
+      latitudine: event.latitudine === null || event.latitudine === undefined ? "" : String(event.latitudine).slice(0, 40),
+      longitudine: event.longitudine === null || event.longitudine === undefined ? "" : String(event.longitudine).slice(0, 40),
+      allegati: Array.isArray(event.allegati) ? event.allegati.slice(0, 20).map((a) => {
+        const item = asObject(a);
+        const url = cleanText(item.url || item.href || item.downloadUrl || item.fileUrl || (typeof a === "string" ? a : "")).slice(0, 1000);
+        const name = cleanText(item.nome || item.name || item.fileName || "Allegato").slice(0, 120);
+        return /^https:\/\//i.test(url) ? { url, name } : null;
+      }).filter(Boolean) : [],
+    }));
+    // Primo ciclo: memorizza gli allarmi già presenti senza inviarli come novità.
+    // Evita notifiche arretrate al primo avvio in produzione.
+    const alarmBaselineKey = "portal_alarm_baseline_v1";
+    const alarmBaseline = await readJson(env, alarmBaselineKey, null);
+    let baselineSuppressed = 0;
+    if (alarmBaseline === null) {
+      const existingAlarmIds = clean.filter((event) => event.kind === "allarme").map((event) => event.event_id);
+      await writeJson(env, alarmBaselineKey, existingAlarmIds.slice(-10000));
+      baselineSuppressed = existingAlarmIds.length;
+      clean = clean.filter((event) => event.kind !== "allarme");
+    } else {
+      const baselineIds = new Set(Array.isArray(alarmBaseline) ? alarmBaseline.map(String) : []);
+      const before = clean.length;
+      clean = clean.filter((event) => event.kind !== "allarme" || !baselineIds.has(event.event_id));
+      baselineSuppressed = before - clean.length;
+    }
+    if (!clean.length) {
+      return jsonResponse({ ok: true, baseline_suppressed: baselineSuppressed, users: 0, delivered: 0, duplicates: 0, skipped: 0, failed: 0 });
+    }
+    const result = await dispatchPortalNotifications(env, clean);
+    return jsonResponse({ ok: true, baseline_suppressed: baselineSuppressed, ...result });
   }
 
   if (request.method === "GET" && path === "/internal/users") {
