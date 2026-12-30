@@ -233,6 +233,37 @@ def _fetch_events(session: requests.Session, since: str) -> list[dict]:
     return list(unique.values())
 
 
+def _deliver_pending_signal_test(worker_url: str, sync_secret: str, events: list[dict]) -> None:
+    """Completa una richiesta /testsegnalazione senza passare dalla deduplicazione ordinaria."""
+    if not worker_url or not sync_secret:
+        return
+    headers = {"Authorization": f"Bearer {sync_secret}"}
+    try:
+        response = requests.get(
+            f"{worker_url}/internal/portal-test-request",
+            headers=headers, timeout=TIMEOUT,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        request = payload.get("request") if isinstance(payload, dict) else None
+        if not isinstance(request, dict) or not request.get("request_id"):
+            return
+        signals = [event for event in events if event.get("kind") == "segnalazione"]
+        signals.sort(key=lambda event: str(event.get("data") or ""), reverse=True)
+        result = requests.post(
+            f"{worker_url}/internal/portal-test-result",
+            headers={**headers, "Content-Type": "application/json"},
+            json={"request_id": request["request_id"], "event": signals[0] if signals else None},
+            timeout=TIMEOUT,
+        )
+        result.raise_for_status()
+        summary = result.json()
+        print("Test segnalazione:", summary.get("delivered", 0), "messaggi inviati su", summary.get("users", 0), "utenti.")
+    except (requests.RequestException, ValueError, AttributeError) as exc:
+        print(f"Test segnalazione pendente non completato ({type(exc).__name__}).")
+        raise
+
+
 def main() -> int:
     username = os.getenv("PORTAL_USERNAME", "").strip()
     password = os.getenv("PORTAL_PASSWORD", "")
@@ -286,6 +317,8 @@ def main() -> int:
                 raise
 
     print(f"Eventi validati/validi rilevati (ultimi 30 giorni): {len(events)}")
+    if not dry_run:
+        _deliver_pending_signal_test(worker_url, sync_secret, events)
     if dry_run:
         for kind in ("segnalazione", "allarme"):
             subset = [event for event in events if event["kind"] == kind]
