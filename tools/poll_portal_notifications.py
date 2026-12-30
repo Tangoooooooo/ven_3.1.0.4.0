@@ -268,8 +268,7 @@ def main() -> int:
     print(f"Eventi validati/validi rilevati (ultimi 30 giorni): {len(events)}")
     dry_run = os.getenv("PORTAL_NOTIFY_DRY_RUN", "true").strip().lower() not in {"0", "false", "no"}
     if dry_run:
-        print("DRY-RUN: nessun messaggio Telegram inviato e nessuno stato notifiche modificato.")
-        _report_poll_status("ok")
+        print("DRY-RUN: nessun messaggio Telegram inviato e nessuno stato di salute produzione modificato.")
         return 0
 
     if not worker_url or not sync_secret:
