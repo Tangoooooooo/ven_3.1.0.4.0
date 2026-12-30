@@ -315,12 +315,18 @@ test("selezione bacini CO per utente e deduplicazione delle notifiche", async ()
     event_id: "segnalazione:4:987", kind: "segnalazione", basin_id: 4,
     data: "2026-12-30", comune: "Comune test", categoria: "Livello acqua",
     livello: "alto", descrizione: "Segnalazione di prova",
+    latitudine: 0, longitudine: 0,
+    allegati: [{ url: "https://files.example.test/foto.jpg", name: "foto.jpg" }],
   };
   let response = await worker.fetch(authRequest(env, "/internal/portal-notifications", "POST", { events: [event] }), env);
   let result = await response.json();
   assert.equal(result.delivered, 1);
   assert.equal(result.duplicates, 0);
   assert.equal(telegramCalls.filter((x) => x.url.includes("/sendMessage")).length, 1);
+  const sentText = telegramCalls.find((x) => x.url.includes("/sendMessage")).body.text;
+  assert.match(sentText, /0\\.0000000, 0\\.0000000/);
+  assert.match(sentText, /foto\.jpg/);
+  assert.match(sentText, /google\.com\/maps/);
 
   response = await worker.fetch(authRequest(env, "/internal/portal-notifications", "POST", { events: [event] }), env);
   result = await response.json();
@@ -350,6 +356,20 @@ test("gli allarmi CO vengono inviati agli utenti che hanno selezionato il bacino
   });
   telegramCalls.length = 0;
 
+  const oldAlarm = {
+    event_id: "allarme:4:alarm-old",
+    kind: "allarme",
+    basin_id: 4,
+    data: "2026-12-29T00:00:00Z",
+    comune: "Comune test",
+    note: "Allarme preesistente",
+  };
+  // Il primo ciclo registra gli allarmi già presenti senza notificarli.
+  let response = await worker.fetch(authRequest(env, "/internal/portal-notifications", "POST", { events: [oldAlarm] }), env);
+  let result = await response.json();
+  assert.equal(result.baseline_suppressed, 1);
+  assert.equal(result.delivered, 0);
+
   const alarm = {
     event_id: "allarme:4:alarm-123",
     kind: "allarme",
@@ -358,8 +378,8 @@ test("gli allarmi CO vengono inviati agli utenti che hanno selezionato il bacino
     comune: "Comune test",
     note: "Allarme idraulico di prova",
   };
-  let response = await worker.fetch(authRequest(env, "/internal/portal-notifications", "POST", { events: [alarm] }), env);
-  let result = await response.json();
+  response = await worker.fetch(authRequest(env, "/internal/portal-notifications", "POST", { events: [alarm] }), env);
+  result = await response.json();
   assert.equal(result.delivered, 1);
   assert.equal(result.duplicates, 0);
   const sent = telegramCalls.filter((x) => x.url.includes("/sendMessage"));
