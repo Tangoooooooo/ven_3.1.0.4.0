@@ -2,6 +2,12 @@ name: Prova polling CO in sola lettura
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - test/portale-auth-session
+    paths:
+      - '.github/workflows/test-portale-poll.yml'
+      - 'tools/poll_portal_notifications.py'
 
 permissions:
   contents: read
