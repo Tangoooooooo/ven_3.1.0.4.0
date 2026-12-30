@@ -56,7 +56,8 @@ class PortalPollTests(unittest.TestCase):
         ]
         with mock.patch("tools.poll_portal_notifications.requests.get", return_value=request_response) as get, \
              mock.patch("tools.poll_portal_notifications.requests.post", return_value=result_response) as post:
-            _deliver_pending_signal_test(worker_url, secret, events)
+            tested_event_id = _deliver_pending_signal_test(worker_url, secret, events)
+        self.assertEqual(tested_event_id, "segnalazione:4:new")
         self.assertIn("/internal/portal-test-request", get.call_args.args[0])
         self.assertIn("/internal/portal-test-result", post.call_args.args[0])
         self.assertEqual(post.call_args.kwargs["json"]["request_id"], "req-1")
@@ -73,7 +74,8 @@ class PortalPollTests(unittest.TestCase):
         result_response.raise_for_status.return_value = None
         with mock.patch("tools.poll_portal_notifications.requests.get", return_value=request_response), \
              mock.patch("tools.poll_portal_notifications.requests.post", return_value=result_response) as post:
-            _deliver_pending_signal_test("https://worker.example", "secret", [{"kind": "allarme"}])
+            tested_event_id = _deliver_pending_signal_test("https://worker.example", "secret", [{"kind": "allarme"}])
+        self.assertIsNone(tested_event_id)
         self.assertIsNone(post.call_args.kwargs["json"]["event"])
 
 
