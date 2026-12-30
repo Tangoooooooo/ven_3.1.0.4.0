@@ -1821,6 +1821,48 @@ async function internal(request, env, url) {
     return jsonResponse({ ok: true });
   }
 
+  if (request.method === "POST" && path === "/internal/portal-poll-status") {
+    const body = asObject(await request.json());
+    const status = body.status === "error" ? "error" : body.status === "ok" ? "ok" : "";
+    if (!status) return jsonResponse({ ok: false, error: "Stato non valido" }, 400);
+    const key = "portal_poll_health";
+    const previous = await readJson(env, key, { status: "unknown" });
+    if (status === "error") {
+      const detail = cleanText(body.detail || "Errore non specificato").slice(0, 500);
+      const basin = cleanText(body.basin || "").slice(0, 80);
+      const code = cleanText(body.code || "").slice(0, 40);
+      await writeJson(env, key, { status, detail, basin, code, updated_at: Date.now() });
+      if (previous.status !== "error") {
+        const message = [
+          "⚠️ <b>Polling Osservatorio CO interrotto</b>",
+          code ? "<b>Errore:</b> " + htmlEscape(code) : "",
+          basin ? "<b>Bacino:</b> " + htmlEscape(basin) : "",
+          "<b>Dettaglio:</b> " + htmlEscape(detail),
+          "<b>Ora:</b> " + new Date().toLocaleString("it-IT", { timeZone: "Europe/Rome" }),
+          "Le normali notifiche CO restano sospese fino al ripristino."
+        ].filter(Boolean).join("\n");
+        for (const id of adminIds(env)) {
+          try { await sendTelegram(env, id, message); }
+          catch (error) { console.error("Avviso polling non inviato:", error?.message || error); }
+        }
+      }
+      return jsonResponse({ ok: true, notified: previous.status !== "error" });
+    }
+    await writeJson(env, key, { status: "ok", updated_at: Date.now() });
+    if (previous.status === "error") {
+      const message = [
+        "✅ <b>Polling Osservatorio CO ripristinato</b>",
+        "<b>Ora:</b> " + new Date().toLocaleString("it-IT", { timeZone: "Europe/Rome" }),
+        "Il controllo è tornato operativo."
+      ].join("\n");
+      for (const id of adminIds(env)) {
+        try { await sendTelegram(env, id, message); }
+        catch (error) { console.error("Avviso ripristino non inviato:", error?.message || error); }
+      }
+    }
+    return jsonResponse({ ok: true, recovered: previous.status === "error" });
+  }
+
   if (request.method === "POST" && path === "/internal/portal-notifications") {
     const body = asObject(await request.json());
     const events = Array.isArray(body.events) ? body.events.slice(0, 200) : [];
