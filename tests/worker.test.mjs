@@ -337,6 +337,30 @@ test("selezione bacini CO per utente e deduplicazione delle notifiche", async ()
 
 
 
+
+test("gli avvisi amministratore segnalano interruzione e ripristino del polling CO", async () => {
+  const env = makeEnv();
+  const telegramCalls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    telegramCalls.push({ url: String(url), body: init.body ? JSON.parse(init.body) : {} });
+    return new Response(JSON.stringify({ ok: true, result: {} }), { status: 200 });
+  };
+  let response = await worker.fetch(authRequest(env, "/internal/portal-poll-status", "POST", {
+    status: "error", code: "HTTP 429", basin: "PIAVE", detail: "Limite richieste raggiunto",
+  }), env);
+  assert.equal((await response.json()).notified, true);
+  response = await worker.fetch(authRequest(env, "/internal/portal-poll-status", "POST", {
+    status: "error", code: "HTTP 429", basin: "PIAVE", detail: "Ancora in errore",
+  }), env);
+  assert.equal((await response.json()).notified, false);
+  response = await worker.fetch(authRequest(env, "/internal/portal-poll-status", "POST", { status: "ok" }), env);
+  assert.equal((await response.json()).recovered, true);
+  const messages = telegramCalls.filter((x) => x.url.includes("/sendMessage"));
+  assert.equal(messages.length, 2);
+  assert.match(messages[0].body.text, /Polling Osservatorio CO interrotto/);
+  assert.match(messages[1].body.text, /Polling Osservatorio CO ripristinato/);
+});
+
 test("il primo polling CO senza allarmi inizializza la baseline senza sopprimere allarmi futuri", async () => {
   const env = makeEnv();
   const telegramCalls = [];
