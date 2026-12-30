@@ -1572,6 +1572,15 @@ async function processAdminCommand(env, text, userId) {
     if (!await revoke(env, target)) return "L'amministratore iniziale non può essere revocato.";
     return "Accesso revocato per <code>" + target + "</code>.";
   }
+  if (command === "/testsegnalazione") {
+    const pending = await readJson(env, "portal_signal_test_request", null);
+    if (pending && Date.now() - Number(pending.created_at || 0) < 15 * 60 * 1000) {
+      return "È già in corso una richiesta /testsegnalazione. Attendi il prossimo polling CO.";
+    }
+    const request = { request_id: Date.now().toString(36) + "-" + String(userId), created_at: Date.now() };
+    await writeJson(env, "portal_signal_test_request", request);
+    return "🧪 Test segnalazione richiesto. Al prossimo polling CO verrà scelta la segnalazione reale più recente e inviata a tutti gli utenti autorizzati, indipendentemente dai filtri bacino. Il messaggio sarà contrassegnato come TEST e non modificherà la deduplicazione.";
+  }
   if (command === "/testallerta") {
     const users = await listUsers(env);
     const stamp = new Intl.DateTimeFormat("it-IT", {
@@ -1744,28 +1753,9 @@ async function dispatchPortalNotifications(env, events) {
       if (!eventId || eventId.length > 180) { failed++; continue; }
       if (seen.has(eventId)) { duplicates++; continue; }
       const basin = PORTAL_BASINS.find((b) => b.id === basinId);
-      const kind = event.kind === "allarme" ? "ALLARME" : "SEGNALAZIONE VALIDATA";
-      const dateValue = event.data ? new Date(event.data) : null;
-      const dateParts = dateValue && Number.isFinite(dateValue.getTime()) ? new Intl.DateTimeFormat("it-IT", {
-        timeZone: "Europe/Rome", day: "2-digit", month: "2-digit", year: "2-digit"
-      }).format(dateValue) : htmlEscape(event.data || "");
-      const timeParts = dateValue && Number.isFinite(dateValue.getTime()) ? new Intl.DateTimeFormat("it-IT", {
-        timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
-      }).format(dateValue) : "";
-      const validCoords = event.latitudine !== "" && event.longitudine !== "" &&
-        Number.isFinite(Number(event.latitudine)) && Number.isFinite(Number(event.longitudine));
-      const lines = event.kind === "segnalazione" ? [
-        "🕗 <i>Segnalazione</i> del <b>" + dateParts + "</b>" + (timeParts ? " ore <b>" + timeParts + "</b>" : ""),
-        "🌐 <b>OSSERVATORIO DEI CITTADINI SULLE PIENE</b>",
-        "👤 <i>Richiedente:</i> <b>Cittadino</b>",
-        "⚠️ <i>Tipologia segnalazione:</i> <b>" + htmlEscape([event.categoria, event.titolo].filter(Boolean).join(" - ")) + "</b>",
-        event.livello ? "🌊 <i>Livello dell'acqua:</i> <b>" + htmlEscape(event.livello) + "</b>" : "",
-        event.note ? "📝 <i>Note:</i> <b>" + htmlEscape(event.note) + "</b>" : "",
-        event.indirizzo ? "📍 <i>Indirizzo:</i> <b>" + htmlEscape(event.indirizzo) + "</b>" : "",
-        validCoords ? "🧭 <i>Coordinate GPS WGS84 decimali:</i> <b>" + htmlEscape(Number(event.latitudine).toFixed(7) + ", " + Number(event.longitudine).toFixed(7)) + "</b>\n🗺️ <a href=\"https://www.google.com/maps?q=" + encodeURIComponent(Number(event.latitudine) + "," + Number(event.longitudine)) + "\">Apri posizione su Google Maps</a>" : "",
-        ...(event.allegati || []).map((file, index) => (index === 0 ? "📸 <i>Documentazione fotografica:</i> " : "") + "<a href=\"" + htmlEscape(file.url) + "\">" + htmlEscape(file.name) + "</a>"),
-      ].filter(Boolean) : [
-        "<b>🔔 " + kind + " — " + basin.name + "</b>",
+      const basin = PORTAL_BASINS.find((b) => b.id === basinId);
+      const lines = event.kind === "segnalazione" ? [formatPortalSignal(event)] : [
+        "<b>🔔 ALLARME — " + basin.name + "</b>",
         event.data ? "Data: " + htmlEscape(event.data) : "",
         event.comune ? "Comune: " + htmlEscape(event.comune) : "",
         event.note ? htmlEscape(event.note).slice(0, 1800) : "",
@@ -1785,9 +1775,76 @@ async function dispatchPortalNotifications(env, events) {
   return { users: users.length, delivered, duplicates, skipped, failed };
 }
 
+function formatPortalSignal(event, testMode = false) {
+  const basin = PORTAL_BASINS.find((b) => b.id === Number(event.basin_id));
+  const dateValue = event.data ? new Date(event.data) : null;
+  const dateParts = dateValue && Number.isFinite(dateValue.getTime()) ? new Intl.DateTimeFormat("it-IT", {
+    timeZone: "Europe/Rome", day: "2-digit", month: "2-digit", year: "2-digit"
+  }).format(dateValue) : htmlEscape(event.data || "");
+  const timeParts = dateValue && Number.isFinite(dateValue.getTime()) ? new Intl.DateTimeFormat("it-IT", {
+    timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+  }).format(dateValue) : "";
+  const validCoords = event.latitudine !== "" && event.longitudine !== "" &&
+    Number.isFinite(Number(event.latitudine)) && Number.isFinite(Number(event.longitudine));
+  const lines = [
+    testMode ? "🧪 <b>TEST SEGNALAZIONE REALE — NON È UNA NUOVA ALLERTA</b>" : "",
+    "🕗 <i>Segnalazione</i> del <b>" + dateParts + "</b>" + (timeParts ? " ore <b>" + timeParts + "</b>" : ""),
+    "🌐 <b>OSSERVATORIO DEI CITTADINI SULLE PIENE</b>",
+    "👤 <i>Richiedente:</i> <b>Cittadino</b>",
+    "⚠️ <i>Tipologia segnalazione:</i> <b>" + htmlEscape([event.categoria, event.titolo].filter(Boolean).join(" - ")) + "</b>",
+    event.livello ? "🌊 <i>Livello dell'acqua:</i> <b>" + htmlEscape(event.livello) + "</b>" : "",
+    event.note ? "📝 <i>Note:</i> <b>" + htmlEscape(event.note) + "</b>" : "",
+    event.indirizzo ? "📍 <i>Indirizzo:</i> <b>" + htmlEscape(event.indirizzo) + "</b>" : "",
+    validCoords ? "🧭 <i>Coordinate GPS WGS84 decimali:</i> <b>" + htmlEscape(Number(event.latitudine).toFixed(7) + ", " + Number(event.longitudine).toFixed(7)) + "</b>\n🗺️ <a href=\"https://www.google.com/maps?q=" + encodeURIComponent(Number(event.latitudine) + "," + Number(event.longitudine)) + "\">Apri posizione su Google Maps</a>" : "",
+    ...(event.allegati || []).map((file, index) => (index === 0 ? "📸 <i>Documentazione fotografica:</i> " : "") + "<a href=\"" + htmlEscape(file.url) + "\">" + htmlEscape(file.name) + "</a>"),
+  ].filter(Boolean);
+  return lines.join("\n");
+}
 async function internal(request, env, url) {
   if (!await requireSyncAuth(request, env)) return jsonResponse({ ok: false, error: "Non autorizzato" }, 401);
   const path = url.pathname;
+
+  if (request.method === "GET" && path === "/internal/portal-test-request") {
+    const pending = await readJson(env, "portal_signal_test_request", null);
+    const fresh = pending && Date.now() - Number(pending.created_at || 0) < 15 * 60 * 1000;
+    return jsonResponse({ ok: true, request: fresh ? pending : null });
+  }
+  if (request.method === "POST" && path === "/internal/portal-test-result") {
+    const body = asObject(await request.json());
+    const pending = await readJson(env, "portal_signal_test_request", null);
+    if (!pending || body.request_id !== pending.request_id) return jsonResponse({ ok: false, error: "Richiesta test non valida o scaduta" }, 409);
+    await writeJson(env, "portal_signal_test_request", null);
+    const event = asObject(body.event);
+    if (event.kind !== "segnalazione" || !PORTAL_BASINS.some((b) => b.id === Number(event.basin_id)) ||
+        typeof event.event_id !== "string" || !event.event_id || event.event_id.length > 180) {
+      for (const id of await listUsers(env)) {
+        try { await sendTelegram(env, id, "🧪 <b>TEST SEGNALAZIONE</b>\nNessuna segnalazione reale validata disponibile negli ultimi 30 giorni. Nessun dato di esempio è stato inviato."); }
+        catch (error) { console.error("Esito test segnalazione non inviato:", error?.message || error); }
+      }
+      return jsonResponse({ ok: true, delivered: 0, reason: "no_signal" });
+    }
+    const clean = {
+      ...event, basin_id: Number(event.basin_id),
+      data: cleanText(event.data).slice(0, 80), comune: cleanText(event.comune).slice(0, 120),
+      categoria: cleanText(event.categoria).slice(0, 120), titolo: cleanText(event.titolo).slice(0, 180),
+      livello: cleanText(event.livello).slice(0, 80), note: cleanText(event.note).slice(0, 1800),
+      indirizzo: cleanText(event.indirizzo).slice(0, 300),
+      latitudine: event.latitudine == null ? "" : String(event.latitudine).slice(0, 40),
+      longitudine: event.longitudine == null ? "" : String(event.longitudine).slice(0, 40),
+      allegati: Array.isArray(event.allegati) ? event.allegati.slice(0, 20).map((a) => {
+        const item = asObject(a), url = cleanText(item.url).slice(0, 1000);
+        return /^https:\/\//i.test(url) ? { url, name: cleanText(item.name || "Allegato").slice(0, 120) } : null;
+      }).filter(Boolean) : [],
+    };
+    const users = await listUsers(env);
+    let delivered = 0, failed = 0;
+    const message = formatPortalSignal(clean, true);
+    for (const id of users) {
+      try { await sendTelegram(env, id, message); delivered++; }
+      catch (error) { failed++; console.error("Test segnalazione non inviato:", error?.message || error); }
+    }
+    return jsonResponse({ ok: true, users: users.length, delivered, failed });
+  }
 
   if (request.method === "GET" && path === "/internal/portal-session") {
     const raw = await readRaw(env, "portal_api_session");
