@@ -1,20 +1,23 @@
 name: Controllo Idrometri Veneto e FVG
 
 on:
-  schedule:
-    # Idrometri: ogni 15 minuti ai minuti 7, 22, 37 e 52 (UTC).
-    - cron: '7,22,37,52 * * * *'
-    # Segnalazioni CO: ogni 10 minuti (UTC), gestite da un job indipendente.
-    - cron: '*/10 * * * *'
   workflow_dispatch:
+    inputs:
+      target:
+        description: Processo da avviare tramite Cloudflare
+        required: true
+        type: choice
+        options:
+          - idrometri
+          - co
+        default: idrometri
 
 permissions:
   contents: read
 
 jobs:
   run-bot:
-    # Mantiene la cadenza originale degli idrometri; il dispatch manuale resta disponibile.
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '7,22,37,52 * * * *')
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'idrometri'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -56,8 +59,7 @@ jobs:
           git diff --staged --quiet || (git commit -m "Aggiorna stato e preferenze [skip ci]" && git pull --rebase origin main && git push)
 
   polling-co:
-    # Il polling CO usa lo stesso scheduler GitHub, ma non dipende dal job idrometri.
-    if: github.event_name == 'schedule' && github.event.schedule == '*/10 * * * *' && vars.CO_POLLING_ENABLED == 'attiva-CO-10m-2026-12-30'
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'co'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
