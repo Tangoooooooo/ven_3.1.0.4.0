@@ -2,8 +2,8 @@
  * Scheduler Cloudflare per i workflow GitHub del monitor idrico.
  *
  * Cron Trigger richiesti:
- *   */15 * * * *  -> idrometri (ogni 15 minuti)
- *   */10 * * * *  -> CO (ogni 10 minuti)
+ *   Trigger ogni 15 minuti -> idrometri
+ *   Trigger ogni 10 minuti -> CO
  *
  * Secret Cloudflare: GITHUB_TOKEN (fine-grained PAT con Actions: Read and write
  * limitato al repository Tangoooooooo/ven_3.1.0.4.0).
