@@ -1,10 +1,30 @@
 import unittest
 from unittest.mock import Mock
 
-from tools.poll_portal_notifications import attachment_rows, event_from, fetch_rows, _deliver_pending_signal_test
+from tools.poll_portal_notifications import attachment_rows, event_from, fetch_rows, _deliver_pending_signal_test, _safe_auth_error
 
 
 class PortalPollTests(unittest.TestCase):
+    def test_auth_error_diagnostics_redact_credentials_and_tokens(self):
+        response = Mock()
+        response.status_code = 401
+        response.headers = {
+            "Content-Type": "application/json; charset=utf-8",
+            "X-Request-ID": "req-safe-123",
+        }
+        response.json.return_value = {
+            "message": "Login failed for user@example.com",
+            "error": "password=secret-pass token=eyJhbGciOi.test.signature",
+        }
+        summary = _safe_auth_error(response, "user@example.com", "secret-pass")
+        self.assertIn("HTTP 401", summary)
+        self.assertIn("Content-Type=application/json", summary)
+        self.assertIn("req-safe-123", summary)
+        self.assertNotIn("user@example.com", summary)
+        self.assertNotIn("secret-pass", summary)
+        self.assertNotIn("eyJhbGciOi", summary)
+        self.assertIn("[redatto]", summary)
+
     def test_zero_coordinates_are_preserved(self):
         event = event_from("segnalazione", 4, {
             "id": 12, "latitudine": 0, "longitudine": 0,
