@@ -239,6 +239,12 @@ def _apply_cached_session(session: requests.Session, token: str, cookie: str) ->
     session.cookies.set("sl-session", cookie, domain="www.amicoalpiorientali.eu", path="/")
 
 
+def _clear_cached_session(session: requests.Session) -> None:
+    """Rimuove ogni residuo della sessione scaduta prima del login pulito."""
+    session.headers.pop("Authorization", None)
+    session.cookies.clear()
+
+
 def _fetch_events(session: requests.Session, since: str) -> list[dict]:
     events: list[dict] = []
     for basin_name, basin_id in BASINS:
@@ -332,7 +338,9 @@ def main() -> int:
             status = getattr(exc.response, "status_code", None)
             if status == 401 and used_cache:
                 print("401: sessione CO scaduta. Rinnovo una sola volta.")
-                session.cookies.clear()
+                # Il Bearer della cache scaduta non deve essere riutilizzato
+                # sulla chiamata /authenticate: alcuni server rispondono 401.
+                _clear_cached_session(session)
                 token, cookie = _login(session, username, password)
                 _apply_cached_session(session, token, cookie)
                 if not dry_run:
