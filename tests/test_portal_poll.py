@@ -1,7 +1,13 @@
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
-from tools.poll_portal_notifications import attachment_rows, event_from, fetch_rows, _deliver_pending_signal_test, _safe_auth_error, _apply_cached_session, _clear_cached_session
+import requests
+
+from tools.poll_portal_notifications import (
+    attachment_rows, event_from, fetch_rows, _deliver_pending_signal_test,
+    _safe_auth_error, _apply_cached_session, _clear_cached_session,
+    _fetch_events_with_renewal,
+)
 
 
 class PortalPollTests(unittest.TestCase):
@@ -12,6 +18,52 @@ class PortalPollTests(unittest.TestCase):
         _clear_cached_session(session)
         self.assertNotIn("Authorization", session.headers)
         session.cookies.clear.assert_called_once_with()
+
+    @patch("tools.poll_portal_notifications._fetch_events")
+    def test_cached_session_401_clears_old_auth_then_relogs_and_resumes(self, fetch_events):
+        session = Mock()
+        session.headers = {"Accept": "application/json"}
+        session.cookies = requests.cookies.RequestsCookieJar()
+        _apply_cached_session(session, "expired-token", "expired-cookie")
+
+        unauthorized = requests.Response()
+        unauthorized.status_code = 401
+        unauthorized.url = "https://www.amicoalpiorientali.eu/api/segnalaziones"
+        fetch_events.side_effect = [
+            requests.HTTPError("401", response=unauthorized),
+            [{"event_id": "segnalazione:5:123"}],
+        ]
+
+        login_response = Mock()
+        login_response.ok = True
+        login_response.json.return_value = {"id_token": "fresh-token"}
+
+        def login_post(*args, **kwargs):
+            self.assertNotIn("Authorization", session.headers)
+            self.assertFalse(session.cookies)
+            session.cookies.set(
+                "sl-session", "fresh-cookie",
+                domain="www.amicoalpiorientali.eu", path="/",
+            )
+            return login_response
+
+        session.post.side_effect = login_post
+
+        result = _fetch_events_with_renewal(
+            session, "2026-12-01T00:00:00+00:00",
+            used_cache=True, username="portal-user", password="portal-pass",
+            dry_run=True,
+        )
+
+        self.assertEqual(result, [{"event_id": "segnalazione:5:123"}])
+        self.assertEqual(session.post.call_count, 1)
+        self.assertEqual(session.post.call_args.args[0].rsplit("/", 1)[-1], "authenticate")
+        self.assertEqual(session.headers["Authorization"], "Bearer fresh-token")
+        self.assertEqual(
+            session.cookies.get("sl-session", domain="www.amicoalpiorientali.eu", path="/"),
+            "fresh-cookie",
+        )
+        self.assertEqual(fetch_events.call_count, 2)
 
     def test_auth_error_diagnostics_redact_credentials_and_tokens(self):
         response = Mock()
