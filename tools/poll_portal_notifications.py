@@ -208,8 +208,8 @@ def _safe_auth_error(response: requests.Response, username: str = "", password: 
             summary = summary.replace(secret, "[redatto]")
     import re
     summary = re.sub(r"(?i)(bearer\s+)[A-Za-z0-9._~+/-]+=*", r"\1[redatto]", summary)
-    summary = re.sub(r"(?i)(token|cookie|password|authorization)\\?[\"']?\\?s*[:=]\\?[\"']?[^\\s,\"']+", r"\1=[redatto]", summary)
-    summary = re.sub(r"(?i)[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}", "[email redatta]", summary)
+    summary = re.sub(r"(?i)(token|cookie|password|authorization)\\s*[:=]\\s*[^,\\s]+", r"\\1=[redatto]", summary)
+    summary = re.sub(r"(?i)\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b", "[email redatta]", summary)
     summary = summary[:240]
     metadata = f"HTTP {status or 'n/d'}, Content-Type={content_type}"
     if request_id:
