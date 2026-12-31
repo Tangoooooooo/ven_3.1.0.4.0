@@ -1,10 +1,18 @@
 import unittest
 from unittest.mock import Mock
 
-from tools.poll_portal_notifications import attachment_rows, event_from, fetch_rows, _deliver_pending_signal_test, _safe_auth_error
+from tools.poll_portal_notifications import attachment_rows, event_from, fetch_rows, _deliver_pending_signal_test, _safe_auth_error, _apply_cached_session, _clear_cached_session
 
 
 class PortalPollTests(unittest.TestCase):
+    def test_expired_cached_session_is_fully_cleared_before_relogin(self):
+        session = Mock()
+        session.headers = {"Accept": "application/json", "Authorization": "Bearer expired-token"}
+        session.cookies = Mock()
+        _clear_cached_session(session)
+        self.assertNotIn("Authorization", session.headers)
+        session.cookies.clear.assert_called_once_with()
+
     def test_auth_error_diagnostics_redact_credentials_and_tokens(self):
         response = Mock()
         response.status_code = 401
