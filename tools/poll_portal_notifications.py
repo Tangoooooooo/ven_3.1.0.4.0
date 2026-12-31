@@ -185,12 +185,46 @@ def _report_poll_status(status: str, detail: str = "", code: str = "", basin: st
         print(f"Avviso: invio stato polling non riuscito ({type(exc).__name__}).")
 
 
+def _safe_auth_error(response: requests.Response, username: str = "", password: str = "") -> str:
+    """Riepilogo diagnostico senza stampare credenziali, cookie o token."""
+    status = getattr(response, "status_code", None)
+    headers = getattr(response, "headers", {}) or {}
+    content_type = str(headers.get("Content-Type", "n/d")).split(";")[0][:80]
+    request_id = str(headers.get("X-Request-ID") or headers.get("X-Correlation-ID") or "")[:100]
+    details = []
+    try:
+        payload = response.json()
+    except (ValueError, AttributeError):
+        payload = None
+    if isinstance(payload, dict):
+        for key in ("message", "error", "title", "detail"):
+            value = payload.get(key)
+            if isinstance(value, str) and value.strip():
+                details.append(" ".join(value.split())[:180])
+    summary = " | ".join(details)
+    # Rimuove credenziali eventualmente riflesse dal server e stringhe simili a token.
+    for secret in (username, password):
+        if secret:
+            summary = summary.replace(secret, "[redatto]")
+    import re
+    summary = re.sub(r"(?i)(bearer\s+)[A-Za-z0-9._~+/-]+=*", r"\1[redatto]", summary)
+    summary = re.sub(r"(?i)(token|cookie|password|authorization)\\?[\"']?\\?s*[:=]\\?[\"']?[^\\s,\"']+", r"\1=[redatto]", summary)
+    summary = re.sub(r"(?i)[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}", "[email redatta]", summary)
+    summary = summary[:240]
+    metadata = f"HTTP {status or 'n/d'}, Content-Type={content_type}"
+    if request_id:
+        metadata += f", request-id={request_id}"
+    return metadata + (f", risposta={summary}" if summary else ", nessun messaggio JSON standard")
+
+
 def _login(session: requests.Session, username: str, password: str) -> tuple[str, str]:
     response = session.post(
         f"{BASE_URL}/authenticate",
         json={"username": username, "password": password},
         timeout=TIMEOUT,
     )
+    if not response.ok:
+        print("Diagnostica login CO:", _safe_auth_error(response, username, password))
     response.raise_for_status()
     payload = response.json()
     token = payload.get("id_token") if isinstance(payload, dict) else None
