@@ -245,6 +245,33 @@ def _clear_cached_session(session: requests.Session) -> None:
     session.cookies.clear()
 
 
+def _fetch_events_with_renewal(
+    session: requests.Session,
+    since: str,
+    *,
+    used_cache: bool,
+    username: str,
+    password: str,
+    worker_url: str = "",
+    sync_secret: str = "",
+    dry_run: bool = True,
+) -> list[dict]:
+    """Legge gli eventi e rinnova una sola volta una sessione in cache scaduta."""
+    try:
+        return _fetch_events(session, since)
+    except requests.HTTPError as exc:
+        status = getattr(exc.response, "status_code", None)
+        if status != 401 or not used_cache:
+            raise
+        print("401: sessione CO scaduta. Rinnovo una sola volta.")
+        _clear_cached_session(session)
+        token, cookie = _login(session, username, password)
+        _apply_cached_session(session, token, cookie)
+        if not dry_run:
+            _save_cached_session(worker_url, sync_secret, token, cookie)
+        return _fetch_events(session, since)
+
+
 def _fetch_events(session: requests.Session, since: str) -> list[dict]:
     events: list[dict] = []
     for basin_name, basin_id in BASINS:
@@ -333,20 +360,15 @@ def main() -> int:
                 _save_cached_session(worker_url, sync_secret, token, cookie)
 
         try:
-            events = _fetch_events(session, since)
+            events = _fetch_events_with_renewal(
+                session, since, used_cache=used_cache,
+                username=username, password=password,
+                worker_url=worker_url, sync_secret=sync_secret,
+                dry_run=dry_run,
+            )
         except requests.HTTPError as exc:
             status = getattr(exc.response, "status_code", None)
-            if status == 401 and used_cache:
-                print("401: sessione CO scaduta. Rinnovo una sola volta.")
-                # Il Bearer della cache scaduta non deve essere riutilizzato
-                # sulla chiamata /authenticate: alcuni server rispondono 401.
-                _clear_cached_session(session)
-                token, cookie = _login(session, username, password)
-                _apply_cached_session(session, token, cookie)
-                if not dry_run:
-                    _save_cached_session(worker_url, sync_secret, token, cookie)
-                events = _fetch_events(session, since)
-            elif status == 403:
+            if status == 403:
                 print("403: accesso negato dal portale. Interrompo il ciclo senza riprovare.")
                 _report_poll_status("error", "Il portale ha negato l'accesso; ciclo interrotto senza nuovi tentativi.", "HTTP 403", getattr(exc, "portal_basin", ""))
                 return 10
